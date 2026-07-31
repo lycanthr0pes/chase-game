@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／Actor/Catチェックポイント承認待ち |
+| 現在フェーズ | Figma Phase 3／Actor/Mouseチェックポイント承認待ち |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 35 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 36 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -45,7 +45,8 @@
 - [ ] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
 - [x] `FIG-05` 猫スプライトを32×32pxフレーム、非透明領域最大24×24px、共通anchor、4方向×3フレームで作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
   - `Actor/Cat` component set [`25:466`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-466)、sprite sheet [`26:77`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=26-77)。構造、1x PNG寸法、binary alpha、全フレームbbox、行列順、左右ミラー、2x目視を検証済み。正規化RGBA SHA-256は `e9fcd73f07b0d7c20f03fe19fddd2ab3d629bf905c65064d847d226d7ce64246`。
-- [ ] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
+- [x] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
+  - `Actor/Mouse` component set [`30:1255`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1255)、sprite sheet [`30:1257`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1257)。構造、1x PNG寸法、binary alpha、全フレームbbox、行列順、左右ミラー、2x目視を検証済み。正規化RGBA SHA-256は `351635207d070f5b0d9e0ec932d4c92ed90f7782fd86c60794d8a4a788a92c01`。
 - [ ] `FIG-07` 非暴力的な捕獲演出を32×32px×4フレームで作成し、128×32pxの1x PNGとして書き出す。`depends: FIG-03`
 - [ ] `FIG-08` floor、wall、obstacleを各32×32px、PixelIconを各16×16px、scrimを4×4pxのbinary-alpha PNGとして作成する。`depends: FIG-03`
   - 進行中: `PixelIcon` 8種はcomponent set [`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、floor／wall／obstacleは`Tile` component set [`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79) として構造検証・1x PNG binary-alpha検証・2x目視検証まで完了。scrimは未着手。
