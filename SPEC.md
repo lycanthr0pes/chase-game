@@ -28,10 +28,10 @@
 | Desktop正規フレームnode ID | 8状態分 | 未登録 |
 | Mobile正規フレームnode ID | 8状態分 | 未登録 |
 | 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | 未登録 |
-| Pixel Foundations node ID | Pixel Grid、パレット、輪郭、影、書き出し規約 | 未登録 |
-| Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | 未登録 |
+| Pixel Foundations node ID | Pixel Grid、パレット、輪郭、影、書き出し規約 | [`8:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=8-2) |
+| Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | `PixelIcon`=[`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)／その他は未登録 |
 | Pixel Asset Export Manifest | 各PNGのnode ID、1x寸法、ファイル名、SHA-256 | 未登録 |
-| DotGothic16固定版 | Figmaとコードで同一の版、配布元、WOFF2 SHA-256 | 未登録 |
+| DotGothic16固定版 | Figmaとコードで同一の版、配布元、WOFF2 SHA-256 | 検証済み／実装登録待ち: Google Fonts `Version 1.100`、commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76`、WOFF2 SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32` |
 | SPECとの最終同期日 | `YYYY-MM-DD` | 未登録 |
 | UI実装ゲート | 全項目登録後に `OPEN` | `CLOSED` |
 
@@ -398,6 +398,7 @@ v1は単一ライトテーマとする。暖色系オフホワイトのcanvas、
 Figma名からCSS Custom Property名への変換は、先頭へ `--` を付け、`/` を `-` に置換する。例: `color/canvas` は `--color-canvas`、`motion/actor` は `--motion-actor` とする。Figma variableとCSS variableはこの変換規則で1対1対応させる。
 
 - 本文、ボタン、数値、可変ラベルは選択可能なライブテキストとし、固定版の `DotGothic16 Regular` を使用する。Figmaとコードは同一フォントファイルを使用し、配布元、版、WOFF2のSHA-256をDesign Source表へ記録する。参考: [Figmaフォントカタログ](https://www.figma.com/fonts/dotgothic16/)、[Google Fonts登録情報](https://github.com/google/fonts/issues/7056)
+- v1の正規フォントソースはGoogle Fonts commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76` の `ofl/dotgothic16/DotGothic16-Regular.ttf`（`Version 1.100`、2,069,236 bytes、SHA-256 `3ad9af88726d42b40f7f365f0dcac785af73cf20ea6f1d5b44e57cc21150b8f1`）とする。CPython 3.12.11、FontTools 4.63.0、Brotli 1.2.0で単一WOFF2へ変換し、500,340 bytes、SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32` のファイルだけを正規実装へ登録する。著作権表示とOFL 1.1原文を同梱する。
 - ライブテキストは16px以上、ウェイト400のみとし、`font-synthesis: none` で疑似太字・疑似斜体を禁止する。OS／ブラウザによる文字ラスタライズ差はアクセシビリティ上の明示的な例外として許容する。
 - 数値表示はtabular numeralsを使用する。
 - ゲームロゴと固定の主要見出しだけを、Figmaでピクセル単位に作成した1x PNGとする。対象はゲームタイトル、ステージ選択、遊び方、ステージクリア、ゲームクリアとし、ボタン、本文、状態通知、手数、ステージ番号などの可変文字は画像化しない。

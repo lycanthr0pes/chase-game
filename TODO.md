@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | エンジン・保存・表示状態機械完了／Figma Phase 1承認待ち |
+| 現在フェーズ | Figma Phase 3／PixelIconチェックポイント承認待ち |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 32 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 34 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -40,13 +40,14 @@
 ## 1. Figma Design Sourceとピクセルアセット
 
 - [x] `FIG-01` Figma MCPの接続先、権限、利用可能な既存ライブラリ、Variables、Styles、Componentsを調査する。
-- [ ] `FIG-02` Figma MCPで単一のDesignファイルを作成し、`00 Cover & Flow`〜`04 Prototype & Handoff` の5ページを用意する。`depends: FIG-01`
-- [ ] `FIG-03` `01 Foundations` にPixel Grid、ライトテーマ、semantic Variables／Styles、DotGothic16、stroke、focus、ハードシャドウ、固定motion値を作成する。`depends: FIG-02`
+- [x] `FIG-02` Figma MCPで単一のDesignファイルを作成し、`00 Cover & Flow`〜`04 Prototype & Handoff` の5ページを用意する。`depends: FIG-01`
+- [x] `FIG-03` `01 Foundations` にPixel Grid、ライトテーマ、semantic Variables／Styles、DotGothic16、stroke、focus、ハードシャドウ、固定motion値を作成する。`depends: FIG-02`
 - [ ] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
 - [ ] `FIG-05` 猫スプライトを32×32pxフレーム、非透明領域最大24×24px、共通anchor、4方向×3フレームで作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
 - [ ] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
 - [ ] `FIG-07` 非暴力的な捕獲演出を32×32px×4フレームで作成し、128×32pxの1x PNGとして書き出す。`depends: FIG-03`
 - [ ] `FIG-08` floor、wall、obstacleを各32×32px、PixelIconを各16×16px、scrimを4×4pxのbinary-alpha PNGとして作成する。`depends: FIG-03`
+  - 進行中: `PixelIcon` 8種はcomponent set [`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2) として構造検証・1x export設定・2x目視検証まで完了。floor、wall、obstacle、scrimは未着手。
 - [ ] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
 - [ ] `FIG-10` 全Pixel Assetで整数座標、binary alpha、禁止effect不使用、1x原本と整数拡大した2x検証instanceを確認する。`depends: FIG-05, FIG-06, FIG-07, FIG-08, FIG-09`
 - [ ] `FIG-11` Button、IconButton、DPad、KeyHint、Tile、Actor、Board、HUD、StageCard、StatusBanner、Dialog、ResultCard、Scrimを再利用component／variant setとして作成する。`depends: FIG-03, FIG-10`
