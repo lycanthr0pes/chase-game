@@ -6,7 +6,7 @@
 | 仕様バージョン | 1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 文書の状態 | ゲーム仕様確定／Figma Design Source未登録のためUI実装は開始不可 |
+| 文書の状態 | ゲーム仕様確定／Figma Design Source登録未完了のためUI実装は開始不可 |
 | 対象読者 | 企画、Figma担当、Next.js実装者、QA |
 
 本書は、2D見下ろし型のターン制追跡パズル（以下「本ゲーム」）の挙動、コンテンツ、UI設計、実装、および受入試験に関する正規仕様である。
@@ -23,7 +23,7 @@
 
 | 項目 | 必須値 | 現在値 |
 | --- | --- | --- |
-| FigmaファイルURL | `https://www.figma.com/design/...` 形式 | 未登録 |
+| FigmaファイルURL | `https://www.figma.com/design/...` 形式 | [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz) |
 | Figma固定バージョン名 | 実装対象を一意に識別できる名前 | 未登録 |
 | Desktop正規フレームnode ID | 8状態分 | 未登録 |
 | Mobile正規フレームnode ID | 8状態分 | 未登録 |
