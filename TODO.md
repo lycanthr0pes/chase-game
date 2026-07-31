@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／PixelHeadingチェックポイント承認待ち |
+| 現在フェーズ | Figma Phase 3／FIG-10全Pixel Asset監査完了（次: FIG-04） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 39 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 40 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -53,7 +53,10 @@
   - `PixelIcon` 8種はcomponent set [`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、floor／wall／obstacleは`Tile` component set [`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79)、scrimはcomponent [`40:2000`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=40-2000) として完成。Scrimは4×4px、50% checker dither、binary alpha `{0,255}`、正確な2x拡大、native反復境界を検証済み。正規化RGBA SHA-256は `6cbd3bc6cfeb09538377b328c7deb7d19c04b73b79f411c6f637d8ee3fabf056`。
 - [x] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
   - `PixelHeading` component set [`45:2964`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=45-2964)。DotGothic16由来の16×16 1-bit字形、字間1px、右下1pxハードシャドウを整数矩形だけで構成し、正規文言5種、token binding、1x PNG、binary alpha `{0,255}`、fixture差分0、正確な2x instance、スクリーンショットを検証済み。各variantの寸法／正規化RGBA SHA-256は `title=209×16/d1411c8e6192f127734094decb0065e5c9aab9db204219527baaeafdc1c75768`、`stage-select=135×16/fd73083755f1ff37bcd4e3c4586285a29ba4e9ec03f33c7ca407c40f75fcc56a`、`help=83×16/9ccc7545ffd337dc79e5a248b0aefd755af8a02271f16eb722f27c7209734d9e`、`stage-clear=117×16/6dd019399351d0e60a925633d174d19926ebc471dfc3229b5c6ba3b24a573470`、`game-clear=100×16/b294081d99ded76446b0ec283f8823bd385e3d25fbd7b8e1613348e8ed1caebc`。
-- [ ] `FIG-10` 全Pixel Assetで整数座標、binary alpha、禁止effect不使用、1x原本と整数拡大した2x検証instanceを確認する。`depends: FIG-05, FIG-06, FIG-07, FIG-08, FIG-09`
+- [x] `FIG-10` 全Pixel Assetで整数座標、binary alpha、禁止effect不使用、1x原本と整数拡大した2x検証instanceを確認する。`depends: FIG-05, FIG-06, FIG-07, FIG-08, FIG-09`
+  - 監査記録は [`52:2947`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=52-2947)。正規20 nodeを横断し、整数座標、回転0、opacity 1、SOLID矩形のみ、禁止effectなしを確認した。Plugin APIの透明PNG 1x／2xを40件書き出し、全寸法、binary alpha、既知RGBA SHA-256 12件を再検証し、1xの最近傍2倍との不一致channel byteは全20件で0。
+  - PixelIcon 8種の正規化RGBA SHA-256は `undo=832a208dd6e532a9fa564167d3267bd7c603df53005f6768d0c9689e94e16e78`、`restart=1c7b407094c22ebf4325d3793de4039b0f0b426c39a7e802de908777ecf27002`、`help=117dd0dd7b658218929aa108da75624ffc25a1ba5f91964914116d18ec19792f`、`close=af2edf7494102ab28dd9c7fb88b82afb501c2b772c62a44aa55432b4a2e9d660`、`up=4159608ff3f235c28fe9f8117ca0067bab12fe5b07cdb97b9d8e7797163a8b95`、`right=3e649899f6fba5e122a7a3e12017db0053fa2f58aae470cfb0cbb853b57f2a51`、`down=05b00c1dc386df69e2b163918e6a1607d5e7aef6295aa5364028e07a3703518f`、`left=013bfee08e5c66a21b66e2050019df5ab6559f9c0bdba53d9aea815e3ef0056d`。
+  - 監査でMouse 12件とCapture 4件の2x previewが単純resizeになっていることを検出し、正規Component instanceの `rescale(2)` へ置換した。1x正規nodeと既知hashは変更していない。
 - [ ] `FIG-11` Button、IconButton、DPad、KeyHint、Tile、Actor、Board、HUD、StageCard、StatusBanner、Dialog、ResultCard、Scrimを再利用component／variant setとして作成する。`depends: FIG-03, FIG-10`
 - [ ] `FIG-12` Desktop 1440×900とMobile 390×844の8状態ずつ、合計16正規フレームを本番コピーで作成する。`depends: FIG-11`
 - [ ] `FIG-13` 進捗読み込み中、進捗リセット確認、保存失敗の補助状態をDesktop／Mobileで作成する。`depends: FIG-11`
