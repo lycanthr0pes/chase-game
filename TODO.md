@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／Actor/Mouseチェックポイント承認待ち |
+| 現在フェーズ | Figma Phase 3／Actor/Captureチェックポイント承認待ち |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 36 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 37 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -47,7 +47,8 @@
   - `Actor/Cat` component set [`25:466`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-466)、sprite sheet [`26:77`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=26-77)。構造、1x PNG寸法、binary alpha、全フレームbbox、行列順、左右ミラー、2x目視を検証済み。正規化RGBA SHA-256は `e9fcd73f07b0d7c20f03fe19fddd2ab3d629bf905c65064d847d226d7ce64246`。
 - [x] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
   - `Actor/Mouse` component set [`30:1255`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1255)、sprite sheet [`30:1257`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1257)。構造、1x PNG寸法、binary alpha、全フレームbbox、行列順、左右ミラー、2x目視を検証済み。正規化RGBA SHA-256は `351635207d070f5b0d9e0ec932d4c92ed90f7782fd86c60794d8a4a788a92c01`。
-- [ ] `FIG-07` 非暴力的な捕獲演出を32×32px×4フレームで作成し、128×32pxの1x PNGとして書き出す。`depends: FIG-03`
+- [x] `FIG-07` 非暴力的な捕獲演出を32×32px×4フレームで作成し、128×32pxの1x PNGとして書き出す。`depends: FIG-03`
+  - `Actor/Capture` component set [`34:1828`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1828)、capture strip [`34:1830`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1830)。整数矩形170個、4 variant、非暴力的な遷移、1x PNG `128×32`、binary alpha `{0,255}`、4フレームの一意性・bbox・列順、2x目視を検証済み。正規化RGBA SHA-256は `96b9e9d22825174a5d831ab02051daaaa2da1db6c73904dc938de2daf5cf247b`。
 - [ ] `FIG-08` floor、wall、obstacleを各32×32px、PixelIconを各16×16px、scrimを4×4pxのbinary-alpha PNGとして作成する。`depends: FIG-03`
   - 進行中: `PixelIcon` 8種はcomponent set [`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、floor／wall／obstacleは`Tile` component set [`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79) として構造検証・1x PNG binary-alpha検証・2x目視検証まで完了。scrimは未着手。
 - [ ] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
