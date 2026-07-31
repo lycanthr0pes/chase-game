@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／FIG-10全Pixel Asset監査完了（次: FIG-04） |
+| 現在フェーズ | Figma Phase 3／FIG-04固定フォント登録完了（次: FIG-11） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 40 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 41 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -42,7 +42,8 @@
 - [x] `FIG-01` Figma MCPの接続先、権限、利用可能な既存ライブラリ、Variables、Styles、Componentsを調査する。
 - [x] `FIG-02` Figma MCPで単一のDesignファイルを作成し、`00 Cover & Flow`〜`04 Prototype & Handoff` の5ページを用意する。`depends: FIG-01`
 - [x] `FIG-03` `01 Foundations` にPixel Grid、ライトテーマ、semantic Variables／Styles、DotGothic16、stroke、focus、ハードシャドウ、固定motion値を作成する。`depends: FIG-02`
-- [ ] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
+- [x] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
+  - Google Fonts commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76` の `Version 1.100` TTF（SHA-256 `3ad9af88726d42b40f7f365f0dcac785af73cf20ea6f1d5b44e57cc21150b8f1`）から、固定toolchainで単一full-font WOFF2を生成した。正規実装は [`public/fonts/DotGothic16-Regular.woff2`](./public/fonts/DotGothic16-Regular.woff2)（500,340 bytes、SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32`）、ライセンス原文は [`public/fonts/DotGothic16-OFL.txt`](./public/fonts/DotGothic16-OFL.txt)（4,492 bytes、SHA-256 `b6630c61ea078cacd7fabe37d14ffe557a0b45b06683374a9aa9e24262993e33`）。Figma引き継ぎは [`Font / Implementation Handoff`（node `56:2`）](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=56-2)。ファイル整合性、Figma構造、文字切れ・重なりなしを検証済み。`next/font/local` への接続はFIG-GATE後の `UI-02` で行う。
 - [x] `FIG-05` 猫スプライトを32×32pxフレーム、非透明領域最大24×24px、共通anchor、4方向×3フレームで作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
   - `Actor/Cat` component set [`25:466`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-466)、sprite sheet [`26:77`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=26-77)。構造、1x PNG寸法、binary alpha、全フレームbbox、行列順、左右ミラー、2x目視を検証済み。正規化RGBA SHA-256は `e9fcd73f07b0d7c20f03fe19fddd2ab3d629bf905c65064d847d226d7ce64246`。
 - [x] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
