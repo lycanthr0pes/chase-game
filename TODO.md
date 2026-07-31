@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／Scrimチェックポイント承認待ち |
+| 現在フェーズ | Figma Phase 3／PixelHeadingチェックポイント承認待ち |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 38 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 39 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -51,7 +51,8 @@
   - `Actor/Capture` component set [`34:1828`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1828)、capture strip [`34:1830`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1830)。整数矩形170個、4 variant、非暴力的な遷移、1x PNG `128×32`、binary alpha `{0,255}`、4フレームの一意性・bbox・列順、2x目視を検証済み。正規化RGBA SHA-256は `3d151e99e956e72a62ac23f0f0e1a40168afea32521edff84bcb54040db1c65e`。
 - [x] `FIG-08` floor、wall、obstacleを各32×32px、PixelIconを各16×16px、scrimを4×4pxのbinary-alpha PNGとして作成する。`depends: FIG-03`
   - `PixelIcon` 8種はcomponent set [`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、floor／wall／obstacleは`Tile` component set [`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79)、scrimはcomponent [`40:2000`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=40-2000) として完成。Scrimは4×4px、50% checker dither、binary alpha `{0,255}`、正確な2x拡大、native反復境界を検証済み。正規化RGBA SHA-256は `6cbd3bc6cfeb09538377b328c7deb7d19c04b73b79f411c6f637d8ee3fabf056`。
-- [ ] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
+- [x] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
+  - `PixelHeading` component set [`45:2964`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=45-2964)。DotGothic16由来の16×16 1-bit字形、字間1px、右下1pxハードシャドウを整数矩形だけで構成し、正規文言5種、token binding、1x PNG、binary alpha `{0,255}`、fixture差分0、正確な2x instance、スクリーンショットを検証済み。各variantの寸法／正規化RGBA SHA-256は `title=209×16/d1411c8e6192f127734094decb0065e5c9aab9db204219527baaeafdc1c75768`、`stage-select=135×16/fd73083755f1ff37bcd4e3c4586285a29ba4e9ec03f33c7ca407c40f75fcc56a`、`help=83×16/9ccc7545ffd337dc79e5a248b0aefd755af8a02271f16eb722f27c7209734d9e`、`stage-clear=117×16/6dd019399351d0e60a925633d174d19926ebc471dfc3229b5c6ba3b24a573470`、`game-clear=100×16/b294081d99ded76446b0ec283f8823bd385e3d25fbd7b8e1613348e8ed1caebc`。
 - [ ] `FIG-10` 全Pixel Assetで整数座標、binary alpha、禁止effect不使用、1x原本と整数拡大した2x検証instanceを確認する。`depends: FIG-05, FIG-06, FIG-07, FIG-08, FIG-09`
 - [ ] `FIG-11` Button、IconButton、DPad、KeyHint、Tile、Actor、Board、HUD、StageCard、StatusBanner、Dialog、ResultCard、Scrimを再利用component／variant setとして作成する。`depends: FIG-03, FIG-10`
 - [ ] `FIG-12` Desktop 1440×900とMobile 390×844の8状態ずつ、合計16正規フレームを本番コピーで作成する。`depends: FIG-11`
