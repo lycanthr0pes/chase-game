@@ -1,0 +1,153 @@
+# 猫とネズミのターン制追跡パズル TODO
+
+| 項目 | 内容 |
+| --- | --- |
+| 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
+| 最終更新日 | 2026-07-31 |
+| 対象リリース | Web版 v1 |
+| 現在フェーズ | プロジェクト基盤完了／Figma Design Source作成待ち |
+| UI実装ゲート | `CLOSED` |
+| 必須タスク進捗 | 10 / 81（変更時だけ使う反復タスク4件を除外） |
+
+本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
+
+## 運用ルール
+
+- `[ ]` は未完了、`[x]` は検証まで完了したタスクを表す。
+- チェック状態を更新した時は、先頭の必須タスク進捗と最終更新日も同じ変更で更新する。
+- タスクを完了にする前に、その項目に記載した成果物とテスト結果を確認する。
+- `depends:` があるタスクは、依存先がすべて完了するまで開始しない。
+- `UI-*` は `FIG-GATE` が完了するまで開始しない。仮デザインやコードだけの視覚値で先行しない。
+- Figmaの作成・変更・書き出しはすべてFigma MCP経由で行う。手動編集はレビュー、コメント、承認に限る。
+- ゲームエンジン、ステージデータ、保存処理、Figma値に依存しない純粋な表示状態機械はFigma作業と並行して進めてよいが、画面、renderer、CSS、アセット接続へFigma未登録の値を持ち込まない。
+- タスクを追加する場合は、v1非目標（`SPEC.md` 2.4）へ該当しないことを確認する。
+
+## 現在の状態
+
+| Gate | 状態 | 解除条件 |
+| --- | --- | --- |
+| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.0確定、全10面の再検証済み |
+| `FIG-GATE` | `CLOSED` | Figma URL、固定版、全node ID、Export Manifest、フォント版、同期日を登録 |
+| `UI-GATE` | `BLOCKED` | `FIG-GATE` 完了 |
+| `RELEASE-GATE` | `BLOCKED` | 本書の全必須タスクと `SPEC.md` 16章の完了条件を達成 |
+
+### 完了済み
+
+- [x] `DOC-01` `SPEC.md` v1.1.0を作成し、猫＝`player`、ネズミ＝`enemy` の契約を確定する。
+- [x] `DOC-02` 全10ステージのマップ、QA入力列、BFS最短手数を再検証する。
+- [x] `DOC-03` ピクセルアート、表示専用型、RGBA SHA-256、Visual／A11yの仕様整合性を監査する。
+
+## 1. Figma Design Sourceとピクセルアセット
+
+- [ ] `FIG-01` Figma MCPの接続先、権限、利用可能な既存ライブラリ、Variables、Styles、Componentsを調査する。
+- [ ] `FIG-02` Figma MCPで単一のDesignファイルを作成し、`00 Cover & Flow`〜`04 Prototype & Handoff` の5ページを用意する。`depends: FIG-01`
+- [ ] `FIG-03` `01 Foundations` にPixel Grid、ライトテーマ、semantic Variables／Styles、DotGothic16、stroke、focus、ハードシャドウ、固定motion値を作成する。`depends: FIG-02`
+- [ ] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
+- [ ] `FIG-05` 猫スプライトを32×32pxフレーム、非透明領域最大24×24px、共通anchor、4方向×3フレームで作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
+- [ ] `FIG-06` ネズミスプライトを猫と同じフレーム契約で作成し、96×128pxの1x PNGとして書き出す。`depends: FIG-03`
+- [ ] `FIG-07` 非暴力的な捕獲演出を32×32px×4フレームで作成し、128×32pxの1x PNGとして書き出す。`depends: FIG-03`
+- [ ] `FIG-08` floor、wall、obstacleを各32×32px、PixelIconを各16×16px、scrimを4×4pxのbinary-alpha PNGとして作成する。`depends: FIG-03`
+- [ ] `FIG-09` `title`、`stage-select`、`help`、`stage-clear`、`game-clear` の固定PixelHeadingを正規文字列どおり作成する。`depends: FIG-03`
+- [ ] `FIG-10` 全Pixel Assetで整数座標、binary alpha、禁止effect不使用、1x原本と整数拡大した2x検証instanceを確認する。`depends: FIG-05, FIG-06, FIG-07, FIG-08, FIG-09`
+- [ ] `FIG-11` Button、IconButton、DPad、KeyHint、Tile、Actor、Board、HUD、StageCard、StatusBanner、Dialog、ResultCard、Scrimを再利用component／variant setとして作成する。`depends: FIG-03, FIG-10`
+- [ ] `FIG-12` Desktop 1440×900とMobile 390×844の8状態ずつ、合計16正規フレームを本番コピーで作成する。`depends: FIG-11`
+- [ ] `FIG-13` 進捗読み込み中、進捗リセット確認、保存失敗の補助状態をDesktop／Mobileで作成する。`depends: FIG-11`
+- [ ] `FIG-14` 320×568、768×1024、844×390、1280×720で整数倍率、横向きサイドレール、safe area、重なり・切れなしを検証する。`depends: FIG-12, FIG-13`
+- [ ] `FIG-15` happy path、Help、Restart、Undo、進捗リセット、ステージ選択のprototypeとDev Mode annotationを作成する。`depends: FIG-12, FIG-13`
+- [ ] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
+- [ ] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
+- [ ] `FIG-GATE` `SPEC.md` 1.1のDesign Source表へFigma URL、固定版、全正規node ID、Manifest、フォント版、同期日を登録し、UI実装ゲートを `OPEN` にする。`depends: FIG-17`
+
+## 2. プロジェクト基盤
+
+- [x] `BASE-01` Gitリポジトリを初期化し、Node.js 24、npm、実行バージョン、lockfileの固定方法を設定する。
+- [x] `BASE-02` Next.js 16.2.11以上の16.2系、App Router、strict TypeScript、CSS Modulesでプロジェクトを初期化する。`depends: BASE-01`
+- [x] `BASE-03` `output: "export"`、公開ルート `/`、バックエンドなしの静的構成を設定する。`depends: BASE-02`
+- [x] `BASE-04` ESLint、typecheck、Vitest、React component test、Playwright、axeの実行環境とnpm scriptsを設定する。`depends: BASE-02`
+- [x] `BASE-05` `app`、`components/game`、`components/game/presentation`、`lib/game`、`lib/visual`、`tests` の責務境界を作る。`depends: BASE-02`
+- [x] `BASE-06` CIまたは同等の自動検証でlint、typecheck、Unit、E2E、production buildを実行する。`depends: BASE-04`
+- [x] `BASE-07` `lib/game` からReact、DOM、`components`、`lib/visual` へのimportを禁止するlint ruleまたは境界testを追加する。`depends: BASE-05`
+
+## 3. 純粋ゲームエンジンとステージ
+
+- [ ] `ENG-01` `Direction`、`Position`、`Tile`、`GamePhase`、`LevelDefinition`、`GameState`、`TurnEvent` など12.1のドメイン型を実装する。`depends: BASE-05`
+- [ ] `ENG-02` 15章の10ステージを変更せず実装データへ転記する。`depends: ENG-01`
+- [ ] `ENG-03` map parser、`validateLevel()`、`validateLevelSet()` と構造・連結性検証を実装する。`depends: ENG-02`
+- [ ] `ENG-04` 壁・障害物込みBFSと、距離最大・同率時up→right→down→leftの `chooseEnemyMove()` を純粋関数で実装する。`depends: ENG-01`
+- [ ] `ENG-05` 無効入力、有効手、即時捕獲、ネズミ移動／待機、順序付きeventを処理する `resolveTurn()` を実装する。`depends: ENG-03, ENG-04`
+- [ ] `ENG-06` `createInitialState()`、`undoTurn()`、`restartStage()`、不変条件検査と `GameInvariantError` を実装する。`depends: ENG-05`
+- [ ] `ENG-07` ステージ解放、ベスト手数、Stage 10全クリアを処理する `completeStage()` と `enterGameCleared()` を実装する。`depends: ENG-06`
+- [ ] `ENG-08` `(player, enemy)` の複合状態BFSを使う `solveLevel()` を開発・テスト専用として実装する。`depends: ENG-04`
+- [ ] `ENG-09` 全ターン規則、AI、Undo、Restart、進行、不変条件のUnit testを実装する。`depends: ENG-06, ENG-07`
+- [ ] `ENG-10` 全10面の長方形性、記号、P／E、連結性、可解性、最短手数、QA入力列をContent testで自動検証する。`depends: ENG-02, ENG-03, ENG-08`
+
+## 4. 進捗と保存
+
+- [ ] `SAVE-01` `ProgressV1`、初期値、保存キー `chase-game:progress:v1` を実装する。`depends: ENG-01`
+- [ ] `SAVE-02` フィールド間不変条件を検査する `decodeProgress()` と決定的な `encodeProgress()` を実装する。`depends: SAVE-01`
+- [ ] `SAVE-03` localStorage adapterと、破損データ、I/O例外、容量超過時の既定値／memory-only fallbackを実装する。`depends: SAVE-02`
+- [ ] `SAVE-04` 初回、再訪、クリア保存、ベスト更新、同一セッション1回の保存失敗通知を実装する。`depends: SAVE-03, ENG-07`
+- [ ] `SAVE-05` 確認付き進捗リセットと、保存キー・実行時進捗・選択ステージの初期化を実装する。`depends: SAVE-04`
+- [ ] `SAVE-06` 正常、欠損、破損、version不一致、保存不能、フィールド不整合をUnit／Integration testで網羅する。`depends: SAVE-05`
+
+## 5. Figma非依存の表示状態機械
+
+この章では純粋関数とfake timer testだけを作成し、画面、CSS、Figma asset、視覚値を実装しない。
+
+- [ ] `PRES-01` `PixelScale`、`CharacterVisual`、`SpriteFrame`、`PresentationState` など12.4の表示専用型を `lib/game` の外へ実装する。`depends: BASE-05, ENG-01`
+- [ ] `PRES-02` 初期向きの横優先規則、移動後の向き、待機・無効入力の維持、historyからのUndo向き再構築を純粋関数化する。`depends: PRES-01, ENG-06`
+- [ ] `PRES-03` `TurnEvent[]` を `catMove → mouseMove` または `catMove → capture → captured` へ変換し、jumpとframe列を生成する状態機械を実装する。`depends: PRES-01, ENG-05`
+- [ ] `PRES-04` reduced motionの即時最終状態、epoch更新、timer cleanup、古いcallback無効化の契約を実装する。`depends: PRES-02, PRES-03`
+- [ ] `PRES-05` fake timerで160／320／400ms、入力ロック、capture discriminated union、Restart、遷移、unmountをUnit testする。`depends: PRES-04`
+
+## 6. UIとピクセル表示
+
+この章はすべて `FIG-GATE` に依存する。
+
+- [ ] `UI-01` Figma Variablesを変換規則どおりCSS Custom Propertiesへ同期し、コードだけの視覚値がない状態を作る。`depends: FIG-GATE, BASE-05`
+- [ ] `UI-02` 固定DotGothic16 WOFF2を `next/font/local` で読み込み、Regular、16px以上、`font-synthesis: none` を適用する。`depends: FIG-GATE, BASE-03`
+- [ ] `UI-03` Figma書き出しPNGを正規pathへ配置し、`PixelAssetManifest`、正規化RGBA hash検証、ファイル存在・寸法検証を実装する。`depends: FIG-GATE, BASE-05`
+- [ ] `UI-04` 進捗読み込み中、初回タイトル、ステージ選択、プレイ、全クリアの単一ページscreen stateを実装する。`depends: UI-01, UI-02, SAVE-04`
+- [ ] `UI-05` DOM＋CSS Gridの盤面、32／64pxセル、地形layer、Actor layer、`image-rendering` を実装する。`depends: UI-03, ENG-02`
+- [ ] `UI-06` HUD、StageCard、StatusBanner、Undo、Restart、Help、Arrow／WASD／D-pad入力をFigma componentと一致させる。`depends: UI-04, UI-05`
+- [ ] `UI-07` 純粋な表示状態機械をBoard、Actor、GameAppへ接続し、初期向き、待機、無効入力、Undo、Restartを描画へ反映する。`depends: UI-05, PRES-05`
+- [ ] `UI-08` 猫160ms→ネズミ160msの4段階整数移動、入力ロック、入力破棄、epochによるcallback無効化をDOMへ接続する。`depends: UI-07`
+- [ ] `UI-09` 捕獲240ms、`capture → captured`、frame-4保持、演出完了後のステージクリアDialogを実装する。`depends: UI-08, ENG-07`
+- [ ] `UI-10` `prefers-reduced-motion` の即時同期、捕獲frame-4、ロック解除、Dialog表示を実装する。`depends: UI-09`
+- [ ] `UI-11` Help、ステージクリア、進捗リセットDialogのフォーカストラップ、Escape、起点復帰、背面入力無効化を実装する。`depends: UI-06`
+- [ ] `UI-12` PixelHeading PNGと同一文言のsemantic heading、猫／ネズミの盤面要約、`aria-live` 通知を実装する。`depends: UI-04, UI-05`
+- [ ] `UI-13` mobile、compact、desktop、低高さlandscapeの配置と、1倍／2倍の最大整数倍率選択を実装する。`depends: UI-06`
+- [ ] `UI-14` 320×568、390×844、768×1024、844×390、1280×720、1440×900でsafe area、hit target、横スクロール、重なり、切れを確認する。`depends: UI-13`
+
+## 7. テストと品質保証
+
+- [ ] `QA-01` Component testで全画面状態、入力手段、入力ロック、Dialog、StageCard、保存通知を確認する。`depends: UI-14, SAVE-06`
+- [ ] `QA-02` 猫／ネズミの全方向・全frame、共通anchor、整数offset、待機、Undo、捕獲、reduced motionをComponent testで確認する。`depends: UI-10, PRES-05`
+- [ ] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
+- [ ] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
+- [ ] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
+- [ ] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
+- [ ] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
+- [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
+- [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
+- [ ] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
+
+## 8. リリース判定
+
+- [ ] `REL-01` Figma正規node、実装、Visual baseline、Pixel Asset Manifest、RGBA SHA-256、SPEC版を最終同期する。`depends: QA-05, QA-06`
+- [ ] `REL-02` release candidateの最終状態で `npm run lint` を成功させる。`depends: BASE-06, QA-04, QA-08`
+- [ ] `REL-03` release candidateの最終状態で `npm run typecheck` を成功させる。`depends: BASE-06, QA-04, QA-08`
+- [ ] `REL-04` `npm test` を成功させる。`depends: ENG-09, ENG-10, SAVE-06, QA-01, QA-02, QA-03`
+- [ ] `REL-05` `npm run test:e2e` を成功させる。`depends: QA-04, QA-07, QA-08`
+- [ ] `REL-06` `npm run build` を成功させ、`out/index.html` を静的HTTPサーバーで配信して主要フローを再確認する。`depends: REL-02, REL-03, REL-04, REL-05`
+- [ ] `REL-07` コンソールの未処理例外、hydration error、重大なアクセシビリティエラーが0件であることを確認する。`depends: REL-06`
+- [ ] `REL-08` `SPEC.md` 16章の全完了条件と本書の全必須taskをレビューし、`RELEASE-GATE` を `OPEN` にする。`depends: REL-01, REL-07, QA-09, QA-10`
+
+## 変更時の追随タスク
+
+この章は変更が発生した時だけ複製して使用する反復チェックリストであり、変更がない場合はv1の `RELEASE-GATE` 判定対象に含めない。
+
+- [ ] `CHANGE-01` 視覚値変更時はFigma→固定版→実装→Visual確認の順で同期する。
+- [ ] `CHANGE-02` Pixel Asset変更時はFigma node→1x PNG→Manifest／RGBA SHA-256→baselineを同一変更で更新する。
+- [ ] `CHANGE-03` 挙動変更時はSPEC→Figma prototype→実装→テストの順で同期する。
+- [ ] `CHANGE-04` ステージ変更時はmap、`optimalMoves`、QA入力列、solver testを同一変更で更新する。
