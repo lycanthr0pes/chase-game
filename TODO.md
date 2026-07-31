@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-07-31 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | プロジェクト基盤完了／Figma Design Source作成待ち |
+| 現在フェーズ | エンジン・保存・表示状態機械完了／Figma Phase 1承認待ち |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 10 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 32 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -39,7 +39,7 @@
 
 ## 1. Figma Design Sourceとピクセルアセット
 
-- [ ] `FIG-01` Figma MCPの接続先、権限、利用可能な既存ライブラリ、Variables、Styles、Componentsを調査する。
+- [x] `FIG-01` Figma MCPの接続先、権限、利用可能な既存ライブラリ、Variables、Styles、Componentsを調査する。
 - [ ] `FIG-02` Figma MCPで単一のDesignファイルを作成し、`00 Cover & Flow`〜`04 Prototype & Handoff` の5ページを用意する。`depends: FIG-01`
 - [ ] `FIG-03` `01 Foundations` にPixel Grid、ライトテーマ、semantic Variables／Styles、DotGothic16、stroke、focus、ハードシャドウ、固定motion値を作成する。`depends: FIG-02`
 - [ ] `FIG-04` DotGothic16 Regularの配布元、固定版、WOFF2、SHA-256を確定し、Figmaと実装で使用する同一ファイルを登録する。`depends: FIG-03`
@@ -70,35 +70,35 @@
 
 ## 3. 純粋ゲームエンジンとステージ
 
-- [ ] `ENG-01` `Direction`、`Position`、`Tile`、`GamePhase`、`LevelDefinition`、`GameState`、`TurnEvent` など12.1のドメイン型を実装する。`depends: BASE-05`
-- [ ] `ENG-02` 15章の10ステージを変更せず実装データへ転記する。`depends: ENG-01`
-- [ ] `ENG-03` map parser、`validateLevel()`、`validateLevelSet()` と構造・連結性検証を実装する。`depends: ENG-02`
-- [ ] `ENG-04` 壁・障害物込みBFSと、距離最大・同率時up→right→down→leftの `chooseEnemyMove()` を純粋関数で実装する。`depends: ENG-01`
-- [ ] `ENG-05` 無効入力、有効手、即時捕獲、ネズミ移動／待機、順序付きeventを処理する `resolveTurn()` を実装する。`depends: ENG-03, ENG-04`
-- [ ] `ENG-06` `createInitialState()`、`undoTurn()`、`restartStage()`、不変条件検査と `GameInvariantError` を実装する。`depends: ENG-05`
-- [ ] `ENG-07` ステージ解放、ベスト手数、Stage 10全クリアを処理する `completeStage()` と `enterGameCleared()` を実装する。`depends: ENG-06`
-- [ ] `ENG-08` `(player, enemy)` の複合状態BFSを使う `solveLevel()` を開発・テスト専用として実装する。`depends: ENG-04`
-- [ ] `ENG-09` 全ターン規則、AI、Undo、Restart、進行、不変条件のUnit testを実装する。`depends: ENG-06, ENG-07`
-- [ ] `ENG-10` 全10面の長方形性、記号、P／E、連結性、可解性、最短手数、QA入力列をContent testで自動検証する。`depends: ENG-02, ENG-03, ENG-08`
+- [x] `ENG-01` `Direction`、`Position`、`Tile`、`GamePhase`、`LevelDefinition`、`GameState`、`TurnEvent` など12.1のドメイン型を実装する。`depends: BASE-05`
+- [x] `ENG-02` 15章の10ステージを変更せず実装データへ転記する。`depends: ENG-01`
+- [x] `ENG-03` map parser、`validateLevel()`、`validateLevelSet()` と構造・連結性検証を実装する。`depends: ENG-02`
+- [x] `ENG-04` 壁・障害物込みBFSと、距離最大・同率時up→right→down→leftの `chooseEnemyMove()` を純粋関数で実装する。`depends: ENG-01`
+- [x] `ENG-05` 無効入力、有効手、即時捕獲、ネズミ移動／待機、順序付きeventを処理する `resolveTurn()` を実装する。`depends: ENG-03, ENG-04`
+- [x] `ENG-06` `createInitialState()`、`undoTurn()`、`restartStage()`、不変条件検査と `GameInvariantError` を実装する。`depends: ENG-05`
+- [x] `ENG-07` ステージ解放、ベスト手数、Stage 10全クリアを処理する `completeStage()` と `enterGameCleared()` を実装する。`depends: ENG-06`
+- [x] `ENG-08` `(player, enemy)` の複合状態BFSを使う `solveLevel()` を開発・テスト専用として実装する。`depends: ENG-04`
+- [x] `ENG-09` 全ターン規則、AI、Undo、Restart、進行、不変条件のUnit testを実装する。`depends: ENG-06, ENG-07`
+- [x] `ENG-10` 全10面の長方形性、記号、P／E、連結性、可解性、最短手数、QA入力列をContent testで自動検証する。`depends: ENG-02, ENG-03, ENG-08`
 
 ## 4. 進捗と保存
 
-- [ ] `SAVE-01` `ProgressV1`、初期値、保存キー `chase-game:progress:v1` を実装する。`depends: ENG-01`
-- [ ] `SAVE-02` フィールド間不変条件を検査する `decodeProgress()` と決定的な `encodeProgress()` を実装する。`depends: SAVE-01`
-- [ ] `SAVE-03` localStorage adapterと、破損データ、I/O例外、容量超過時の既定値／memory-only fallbackを実装する。`depends: SAVE-02`
-- [ ] `SAVE-04` 初回、再訪、クリア保存、ベスト更新、同一セッション1回の保存失敗通知を実装する。`depends: SAVE-03, ENG-07`
-- [ ] `SAVE-05` 確認付き進捗リセットと、保存キー・実行時進捗・選択ステージの初期化を実装する。`depends: SAVE-04`
-- [ ] `SAVE-06` 正常、欠損、破損、version不一致、保存不能、フィールド不整合をUnit／Integration testで網羅する。`depends: SAVE-05`
+- [x] `SAVE-01` `ProgressV1`、初期値、保存キー `chase-game:progress:v1` を実装する。`depends: ENG-01`
+- [x] `SAVE-02` フィールド間不変条件を検査する `decodeProgress()` と決定的な `encodeProgress()` を実装する。`depends: SAVE-01`
+- [x] `SAVE-03` localStorage adapterと、破損データ、I/O例外、容量超過時の既定値／memory-only fallbackを実装する。`depends: SAVE-02`
+- [x] `SAVE-04` 初回、再訪、クリア保存、ベスト更新、同一セッション1回の保存失敗通知を実装する。`depends: SAVE-03, ENG-07`
+- [x] `SAVE-05` 確認付き進捗リセットと、保存キー・実行時進捗・選択ステージの初期化を実装する。`depends: SAVE-04`
+- [x] `SAVE-06` 正常、欠損、破損、version不一致、保存不能、フィールド不整合をUnit／Integration testで網羅する。`depends: SAVE-05`
 
 ## 5. Figma非依存の表示状態機械
 
 この章では純粋関数とfake timer testだけを作成し、画面、CSS、Figma asset、視覚値を実装しない。
 
-- [ ] `PRES-01` `PixelScale`、`CharacterVisual`、`SpriteFrame`、`PresentationState` など12.4の表示専用型を `lib/game` の外へ実装する。`depends: BASE-05, ENG-01`
-- [ ] `PRES-02` 初期向きの横優先規則、移動後の向き、待機・無効入力の維持、historyからのUndo向き再構築を純粋関数化する。`depends: PRES-01, ENG-06`
-- [ ] `PRES-03` `TurnEvent[]` を `catMove → mouseMove` または `catMove → capture → captured` へ変換し、jumpとframe列を生成する状態機械を実装する。`depends: PRES-01, ENG-05`
-- [ ] `PRES-04` reduced motionの即時最終状態、epoch更新、timer cleanup、古いcallback無効化の契約を実装する。`depends: PRES-02, PRES-03`
-- [ ] `PRES-05` fake timerで160／320／400ms、入力ロック、capture discriminated union、Restart、遷移、unmountをUnit testする。`depends: PRES-04`
+- [x] `PRES-01` `PixelScale`、`CharacterVisual`、`SpriteFrame`、`PresentationState` など12.4の表示専用型を `lib/game` の外へ実装する。`depends: BASE-05, ENG-01`
+- [x] `PRES-02` 初期向きの横優先規則、移動後の向き、待機・無効入力の維持、historyからのUndo向き再構築を純粋関数化する。`depends: PRES-01, ENG-06`
+- [x] `PRES-03` `TurnEvent[]` を `catMove → mouseMove` または `catMove → capture → captured` へ変換し、jumpとframe列を生成する状態機械を実装する。`depends: PRES-01, ENG-05`
+- [x] `PRES-04` reduced motionの即時最終状態、epoch更新、timer cleanup、古いcallback無効化の契約を実装する。`depends: PRES-02, PRES-03`
+- [x] `PRES-05` fake timerで160／320／400ms、入力ロック、capture discriminated union、Restart、遷移、unmountをUnit testする。`depends: PRES-04`
 
 ## 6. UIとピクセル表示
 
