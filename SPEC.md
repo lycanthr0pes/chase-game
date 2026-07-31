@@ -29,7 +29,7 @@
 | Mobile正規フレームnode ID | 8状態分 | 未登録 |
 | 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | 未登録 |
 | Pixel Foundations node ID | Pixel Grid、パレット、輪郭、影、書き出し規約 | [`8:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=8-2) |
-| Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | `PixelIcon`=[`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)／その他は未登録 |
+| Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | `PixelIcon`=[`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、`Tile`=[`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79)／その他は未登録 |
 | Pixel Asset Export Manifest | 各PNGのnode ID、1x寸法、ファイル名、SHA-256 | 未登録 |
 | DotGothic16固定版 | Figmaとコードで同一の版、配布元、WOFF2 SHA-256 | 検証済み／実装登録待ち: Google Fonts `Version 1.100`、commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76`、WOFF2 SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32` |
 | SPECとの最終同期日 | `YYYY-MM-DD` | 未登録 |
