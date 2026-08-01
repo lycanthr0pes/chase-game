@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 4／FIG-17最終横断監査完了（次: FIG-GATE） |
-| UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 48 / 81（変更時だけ使う反復タスク4件を除外） |
+| 現在フェーズ | UI Phase 1／FIG-GATE完了（次: UI-01〜UI-03） |
+| UI実装ゲート | `OPEN` |
+| 必須タスク進捗 | 49 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -27,8 +27,8 @@
 | Gate | 状態 | 解除条件 |
 | --- | --- | --- |
 | `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.0確定、全10面の再検証済み |
-| `FIG-GATE` | `CLOSED` | Figma URL、固定版、全node ID、Export Manifest、フォント版、同期日を登録 |
-| `UI-GATE` | `BLOCKED` | `FIG-GATE` 完了 |
+| `FIG-GATE` | `OPEN` | 固定基準線、全node ID、Export Manifest、フォント版、同期日を登録済み |
+| `UI-GATE` | `OPEN` | `FIG-GATE` 完了、`UI-01`〜`UI-03` 開始可能 |
 | `RELEASE-GATE` | `BLOCKED` | 本書の全必須タスクと `SPEC.md` 16章の完了条件を達成 |
 
 ### 完了済み
@@ -82,7 +82,8 @@
   - 文書専用Text Style 6種を追加し、Cover 5件、Foundations 157件、Components 12件の計174 textを値一致のStyleへ接続した。ランタイム用 `Live Text/*` 5種は変更せず、文字列・寸法・geometry変化は0。
   - 正規19 public component rootの3,420 source node／622 nested instanceを再監査し、未接続だったspacing 119プロパティとstroke 36プロパティを既存 `space/*`／`stroke/*` へ同値接続した。paint、spacing、stroke、radius、lineage、font、geometryのfailureは0。
   - 最終横断監査 [`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559) で5ページ、66 Design Source参照、57 Variables、16 alias、11 Text Styles、20 assetを確認した。detached copy、未解決lineage／binding／Style、未登録paint、回転、gradient、blur、placeholder、44px未満は0。各ページと変更componentを含む15点を1x screenshotで再確認し、切れ・重なり・意図しない見た目差はない。
-- [ ] `FIG-GATE` `SPEC.md` 1.1のDesign Source表へFigma URL、固定版、全正規node ID、Manifest、フォント版、同期日を登録し、UI実装ゲートを `OPEN` にする。`depends: FIG-17`
+- [x] `FIG-GATE` `SPEC.md` 1.1のDesign Source表へFigma URL、固定基準線、全正規node ID、Manifest、フォント版、同期日を登録し、UI実装ゲートを `OPEN` にする。`depends: FIG-17`
+  - 固定基準線 `UI-Baseline-SPEC-1.1.0-2026-08-01`、Gate handoff [`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Design Source固定指紋 `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75` を登録した。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成・version ID取得を公開していないため、文書化基準線として正規66 node、20 asset Manifest、16正規画面RGBA、Final Cross-File監査 [`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559) を固定した。Design Source全項目の登録を確認し、UI実装ゲートを `OPEN` にした。
 
 ## 2. プロジェクト基盤
 

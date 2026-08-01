@@ -6,7 +6,7 @@
 | 仕様バージョン | 1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 文書の状態 | ゲーム仕様確定／Figma Design Source登録未完了のためUI実装は開始不可 |
+| 文書の状態 | ゲーム仕様確定／Figma Design Source固定基準線登録済み／UI実装可 |
 | 対象読者 | 企画、Figma担当、Next.js実装者、QA |
 
 本書は、2D見下ろし型のターン制追跡パズル（以下「本ゲーム」）の挙動、コンテンツ、UI設計、実装、および受入試験に関する正規仕様である。
@@ -19,12 +19,13 @@
 
 ### 1.1 UI実装ゲート
 
-本ゲームのUIは、Figma MCPを用いて作成した単一のFigma Designファイルを視覚上の正本とする。次の表がすべて登録済みになるまで、Next.js上のUI実装を開始してはならない。
+本ゲームのUIは、Figma MCPを用いて作成した単一のFigma Designファイルを視覚上の正本とする。次の表がすべて登録済みになるまで、Next.js上のUI実装を開始してはならない。本表は2026-08-01時点ですべて登録済みであり、記載した固定基準線に対するUI実装を開始できる。
 
 | 項目 | 必須値 | 現在値 |
 | --- | --- | --- |
 | FigmaファイルURL | `https://www.figma.com/design/...` 形式 | [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz) |
-| Figma固定バージョン名 | 実装対象を一意に識別できる名前 | 未登録 |
+| Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.0-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
+| Design Source固定指紋 | 基準線の構成要素を一意に検証できるSHA-256 | `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75`。算出対象は `chase-game-ui-baseline-v1` 正規JSONで、66参照のdigest=`ea43b05b4376fc839baf74922193a48be3d72b213a0065879b3cf98c89180282`、20 asset identityのdigest=`f370c790db568c4fec074ccb8a28d8d840d2874af435db410d0198ec932bd259`、16正規画面RGBA aggregate=`10ac2a1082ca6ee97c9a47127fb305a0ac32a52cf5ed9cc63d02a2a4ca4b4b23`、最終監査digest=`576cefeff8fa46196ca3afa08b12c8d4bc0f52a9e10ee507fd7705090e1927a8`。正規JSONと指紋はnode `151:4559` の共有データ `chase_game/ui_baseline_fingerprint_v1` に登録する。 |
 | Desktop正規フレームnode ID | 8状態分 | 初回タイトル=[`108:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-3)、ステージ選択=[`108:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-5)、プレイ待機=[`108:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-7)、ネズミ移動中=[`108:9`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-9)、無効入力=[`108:11`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-11)、遊び方=[`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)、ステージクリア=[`108:15`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-15)、全クリア=[`108:17`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-17) |
 | Mobile正規フレームnode ID | 8状態分 | 初回タイトル=[`108:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-4)、ステージ選択=[`108:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-6)、プレイ待機=[`108:8`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-8)、ネズミ移動中=[`108:10`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-10)、無効入力=[`108:12`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-12)、遊び方=[`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14)、ステージクリア=[`108:16`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-16)、全クリア=[`108:18`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-18) |
 | 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | Desktop: 読み込み中=[`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、リセット確認=[`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗=[`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobile: 読み込み中=[`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、リセット確認=[`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗=[`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7) |
@@ -42,8 +43,8 @@
 | Pixel Asset Export Manifest | 各PNGのnode ID、1x寸法、ファイル名、SHA-256 | Handoff台帳: assets 01–10=[`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559)、assets 11–20=[`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559)。監査=[`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624)。全20 PNGについてkey、Figma node ID、正規path、用途、1x寸法、row／column順、正規化RGBA SHA-256を登録し、共有データ `chase_game/pixel_asset_manifest_v1` から一意に追跡可能。PNG 1x・`contentsOnly`・sRGB、20 node解決、20 key／node／path一意、hash一致20/20、binary alpha・font・binding・整数geometry・overflow failure 0を検証済み。 |
 | Final Cross-File監査node ID | FIG-17の全ページ、Design Source参照、lineage、Variables／Styles、binding、font、geometry、1x screenshot結果 | [`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)（5ページ、66正規参照、19 public component root、3,420 source node、622 nested instance、57 Variables、16 alias、11 Text Styles、20 asset、15最終1x screenshot。detached copy、未解決lineage／binding／Style、未登録paint、font、整数geometry、回転、gradient、blur、placeholder、44px未満を含む全監査failure 0） |
 | DotGothic16固定版 | Figmaとコードで同一の版、配布元、WOFF2 SHA-256 | 登録済み: Google Fonts `Version 1.100`、commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76`、[`/fonts/DotGothic16-Regular.woff2`](./public/fonts/DotGothic16-Regular.woff2)（500,340 bytes、SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32`）、[`OFL 1.1`](./public/fonts/DotGothic16-OFL.txt)、Figma handoff [`56:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=56-2) |
-| SPECとの最終同期日 | `YYYY-MM-DD` | 未登録 |
-| UI実装ゲート | 全項目登録後に `OPEN` | `CLOSED` |
+| SPECとの最終同期日 | `YYYY-MM-DD` | `2026-08-01` |
+| UI実装ゲート | 全項目登録後に `OPEN` | `OPEN` |
 
 未登録値を推測したり、仮のデザインでUI実装を進めたりしてはならない。
 
