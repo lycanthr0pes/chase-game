@@ -7,6 +7,8 @@ import { describe, expect, it } from "vitest";
 const FONT_DIRECTORY = path.join(process.cwd(), "public", "fonts");
 const FONT_PATH = path.join(FONT_DIRECTORY, "DotGothic16-Regular.woff2");
 const LICENSE_PATH = path.join(FONT_DIRECTORY, "DotGothic16-OFL.txt");
+const LAYOUT_PATH = path.join(process.cwd(), "app", "layout.tsx");
+const TYPOGRAPHY_PATH = path.join(process.cwd(), "app", "typography.css");
 
 const EXPECTED_FONT_SIZE = 500_340;
 const EXPECTED_FONT_SHA256 =
@@ -38,5 +40,25 @@ describe("pinned DotGothic16 assets", () => {
       "Copyright 2020 The DotGothic16 Project Authors",
     );
     expect(licenseText).toContain("SIL OPEN FONT LICENSE Version 1.1");
+  });
+
+  it("applies the approved Regular face to live application text", async () => {
+    const [layout, typography] = await Promise.all([
+      readFile(LAYOUT_PATH, "utf8"),
+      readFile(TYPOGRAPHY_PATH, "utf8"),
+    ]);
+
+    expect(layout).toContain('from "next/font/local"');
+    expect(layout).toContain(
+      'src: "../public/fonts/DotGothic16-Regular.woff2"',
+    );
+    expect(layout).toContain('style: "normal"');
+    expect(layout).toContain('weight: "400"');
+    expect(layout).toContain("className={dotGothic16.className}");
+
+    expect(typography).toMatch(/html\s*{[^}]*font-size:\s*16px;/);
+    expect(typography).toMatch(/body\s*{[^}]*font-size:\s*1rem;/);
+    expect(typography).toMatch(/body\s*{[^}]*font-weight:\s*400;/);
+    expect(typography).toMatch(/body\s*{[^}]*font-synthesis:\s*none;/);
   });
 });

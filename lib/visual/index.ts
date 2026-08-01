@@ -1,4 +1,9 @@
-// Figma由来のtokenとPixel Asset ManifestはDesign Source登録後に配置する。
+export {
+  CAPTURE_FRAME_ORDER,
+  PIXEL_ASSET_MANIFEST,
+  SPRITE_CELL_SIZE,
+} from "./pixel-assets";
+
 export {
   PresentationTimelinePlayer,
   createIdlePresentation,

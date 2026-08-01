@@ -1,0 +1,69 @@
+/*
+ * Figma token source: pFQr7kaDlATR3MP9YDf1Xz
+ * Foundations: 8:2
+ * Representative screen: 108:7
+ */
+:root {
+  /* Primitives / Value */
+  --primitive-parchment-50: #f8eed8;
+  --primitive-parchment-0: #fffaf0;
+  --primitive-sand-300: #eacf9a;
+  --primitive-sand-400: #ddbe83;
+  --primitive-sand-600: #b49a6c;
+  --primitive-charcoal-800: #38313a;
+  --primitive-charcoal-900: #29262e;
+  --primitive-charcoal-950: #25232a;
+  --primitive-umber-500: #79644d;
+  --primitive-umber-700: #6b513d;
+  --primitive-orange-700: #c0501c;
+  --primitive-slate-600: #5b708d;
+  --primitive-taupe-700: #5f5961;
+  --primitive-green-700: #39734f;
+  --primitive-red-700: #b83e48;
+  --primitive-cobalt-700: #1b55c9;
+
+  /* Semantic Colors / Light */
+  --color-canvas: var(--primitive-parchment-50);
+  --color-surface: var(--primitive-parchment-0);
+  --color-board: var(--primitive-sand-400);
+  --color-floor: var(--primitive-sand-300);
+  --color-wall: var(--primitive-charcoal-900);
+  --color-obstacle: var(--primitive-umber-700);
+  --color-cat: var(--primitive-orange-700);
+  --color-mouse: var(--primitive-slate-600);
+  --color-success: var(--primitive-green-700);
+  --color-invalid: var(--primitive-red-700);
+  --color-text-primary: var(--primitive-charcoal-950);
+  --color-text-muted: var(--primitive-taupe-700);
+  --color-border-subtle: var(--primitive-sand-600);
+  --color-border-control: var(--primitive-charcoal-800);
+  --color-grid: var(--primitive-umber-500);
+  --color-focus: var(--primitive-cobalt-700);
+  --color-scrim: var(--primitive-charcoal-950);
+  --color-action-primary: var(--primitive-cobalt-700);
+  --color-action-disabled: var(--primitive-sand-300);
+  --color-action-highlight: var(--primitive-parchment-0);
+  --color-text-on-action: var(--primitive-parchment-0);
+  --color-text-disabled: var(--primitive-charcoal-800);
+
+  /* Metrics / Value */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --size-pixel-base: 1px;
+  --size-tile: 32px;
+  --size-actor: 24px;
+  --size-icon: 16px;
+  --size-control-min: 44px;
+  --radius-none: 0px;
+  --stroke-thin: 1px;
+  --stroke-focus: 2px;
+  --stroke-heavy: 4px;
+  --motion-button: 0ms;
+  --motion-actor: 160ms;
+  --motion-dialog: 0ms;
+  --motion-capture: 240ms;
+}

@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | UI Phase 1／FIG-GATE完了（次: UI-01〜UI-03） |
+| 現在フェーズ | UI Phase 2／UI-01〜UI-05、QA-03完了（次: UI-06〜UI-07） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 49 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 55 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -131,11 +131,16 @@
 
 この章はすべて `FIG-GATE` に依存する。
 
-- [ ] `UI-01` Figma Variablesを変換規則どおりCSS Custom Propertiesへ同期し、コードだけの視覚値がない状態を作る。`depends: FIG-GATE, BASE-05`
-- [ ] `UI-02` 固定DotGothic16 WOFF2を `next/font/local` で読み込み、Regular、16px以上、`font-synthesis: none` を適用する。`depends: FIG-GATE, BASE-03`
-- [ ] `UI-03` Figma書き出しPNGを正規pathへ配置し、`PixelAssetManifest`、正規化RGBA hash検証、ファイル存在・寸法検証を実装する。`depends: FIG-GATE, BASE-05`
-- [ ] `UI-04` 進捗読み込み中、初回タイトル、ステージ選択、プレイ、全クリアの単一ページscreen stateを実装する。`depends: UI-01, UI-02, SAVE-04`
-- [ ] `UI-05` DOM＋CSS Gridの盤面、32／64pxセル、地形layer、Actor layer、`image-rendering` を実装する。`depends: UI-03, ENG-02`
+- [x] `UI-01` Figma Variablesを変換規則どおりCSS Custom Propertiesへ同期し、コードだけの視覚値がない状態を作る。`depends: FIG-GATE, BASE-05`
+  - Foundations [`8:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=8-2) のPrimitives 16件、Semantic Colors 22件、Metrics 19件を [`app/globals.css`](./app/globals.css) の57 Custom Propertiesへ同期した。semantic alias、resolved値、単位、未登録token 0をContent test 3件で固定した。
+- [x] `UI-02` 固定DotGothic16 WOFF2を `next/font/local` で読み込み、Regular、16px以上、`font-synthesis: none` を適用する。`depends: FIG-GATE, BASE-03`
+  - 固定WOFF2を`next/font/local`の400／normalでroot layoutへ接続し、ライブテキスト16px基準、フォーム要素の継承、`font-synthesis: none`を適用した。入力・出力WOFF2のSHA-256一致とproduction buildを確認した。
+- [x] `UI-03` Figma書き出しPNGを正規pathへ配置し、`PixelAssetManifest`、正規化RGBA hash検証、ファイル存在・寸法検証を実装する。`depends: FIG-GATE, BASE-05`
+  - Manifest [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559)／[`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559) の透明1x原本20件を `public/assets/pixel` の正規pathへ配置し、[`PIXEL_ASSET_MANIFEST`](./lib/visual/pixel-assets.ts) とnode／path／寸法／row-column順／binary alpha／正規化RGBA hash検証を実装した。Figma原本とのbyte一致は20/20。
+- [x] `UI-04` 進捗読み込み中、初回タイトル、ステージ選択、プレイ、全クリアの単一ページscreen stateを実装する。`depends: UI-01, UI-02, SAVE-04`
+  - Desktop／Mobileの正規10 nodeをdesign contextとして、`ProgressSession`を使う `loading → title | stageSelect → play | gameClear` reducerとClient `GameApp`を実装した。初回・再訪・locked stage・明示全クリアをComponent test 5件、Playwright、1x screenshotで確認した。
+- [x] `UI-05` DOM＋CSS Gridの盤面、32／64pxセル、地形layer、Actor layer、`image-rendering` を実装する。`depends: UI-03, ENG-02`
+  - Board [`79:8318`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=79-8318) に準拠し、DOM＋CSS Grid、4px／8px外枠、地形・Actor二層、scale `1 | 2`、sprite crop、整数jump、`crisp-edges`／`pixelated`、盤面要約を実装した。Canvas使用0、Component test 6件を確認した。
 - [ ] `UI-06` HUD、StageCard、StatusBanner、Undo、Restart、Help、Arrow／WASD／D-pad入力をFigma componentと一致させる。`depends: UI-04, UI-05`
 - [ ] `UI-07` 純粋な表示状態機械をBoard、Actor、GameAppへ接続し、初期向き、待機、無効入力、Undo、Restartを描画へ反映する。`depends: UI-05, PRES-05`
 - [ ] `UI-08` 猫160ms→ネズミ160msの4段階整数移動、入力ロック、入力破棄、epochによるcallback無効化をDOMへ接続する。`depends: UI-07`
@@ -150,7 +155,8 @@
 
 - [ ] `QA-01` Component testで全画面状態、入力手段、入力ロック、Dialog、StageCard、保存通知を確認する。`depends: UI-14, SAVE-06`
 - [ ] `QA-02` 猫／ネズミの全方向・全frame、共通anchor、整数offset、待機、Undo、捕獲、reduced motionをComponent testで確認する。`depends: UI-10, PRES-05`
-- [ ] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
+- [x] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
+  - 20 PNGのidentity／寸法／alpha／hashに加え、猫・ネズミ全24 cropの非空・最大24×24・中央anchor・接地下端、sheet coverage、捕獲4 frameの非空・一意性、tile／icon／heading bboxを26 testで検証した。
 - [ ] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
 - [ ] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
 - [ ] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`

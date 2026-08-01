@@ -1,0 +1,46 @@
+.board {
+  position: relative;
+  display: block;
+  width: fit-content;
+  height: fit-content;
+  box-sizing: content-box;
+  overflow: hidden;
+  background: var(--color-grid);
+  contain: layout paint;
+}
+
+.content {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.terrainLayer {
+  z-index: 0;
+}
+
+.actorLayer {
+  z-index: 1;
+}
+
+.tile,
+.actor {
+  box-sizing: border-box;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.actor {
+  position: relative;
+}

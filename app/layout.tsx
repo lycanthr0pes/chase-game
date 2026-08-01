@@ -1,5 +1,16 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
+
+import "./globals.css";
+import "./typography.css";
+
+const dotGothic16 = localFont({
+  src: "../public/fonts/DotGothic16-Regular.woff2",
+  display: "swap",
+  style: "normal",
+  weight: "400",
+});
 
 export const metadata: Metadata = {
   title: "猫とネズミの おいかけっこ",
@@ -13,7 +24,7 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="ja">
-      <body>{children}</body>
+      <body className={dotGothic16.className}>{children}</body>
     </html>
   );
 }

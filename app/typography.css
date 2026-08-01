@@ -1,0 +1,19 @@
+html {
+  font-size: 16px;
+}
+
+body {
+  margin: 0;
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-synthesis: none;
+}
