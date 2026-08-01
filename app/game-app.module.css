@@ -43,6 +43,10 @@
   gap: var(--space-lg);
 }
 
+.stageSelectPanel {
+  gap: var(--space-xl);
+}
+
 .copy,
 .copy p,
 .muted {
@@ -85,11 +89,13 @@
 }
 
 .stageGrid {
-  inline-size: 100%;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   display: grid;
   grid-template-columns: repeat(5, 144px);
   justify-content: center;
   gap: var(--space-lg);
+  overflow: hidden;
 }
 
 .visuallyHidden {
@@ -123,6 +129,18 @@
     gap: var(--space-lg);
   }
 
+  .stageSelectHint {
+    display: none;
+  }
+
+  .stageSelectPanel .pixelHeading {
+    inline-size: 136px;
+  }
+
+  .stageSelectCopy {
+    inline-size: min(100%, 304px);
+  }
+
   .gameClearPanel,
   .actions.gameClearActions {
     gap: var(--space-sm);
@@ -149,6 +167,10 @@
   .panel {
     position: relative;
     top: var(--space-sm);
+  }
+
+  .actions.gameClearActions {
+    overflow: hidden;
   }
 }
 

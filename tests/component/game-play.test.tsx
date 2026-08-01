@@ -104,6 +104,7 @@ describe("GamePlay responsive composition", () => {
       const root = screen.getByTestId("game-play");
       expect(root).toHaveAttribute("data-layout-mode", responsiveMode);
       expect(root).toHaveAttribute("data-arrangement", arrangement);
+      expect(root).toHaveAttribute("data-board-geometry", "5x5");
       expect(root).toHaveAttribute("data-pixel-scale", String(scale));
       expect(root).toHaveAttribute("data-utility-layout", utilityLayout);
       expect(
@@ -147,6 +148,8 @@ describe("GamePlay responsive composition", () => {
     expect(css).toContain(
       '.gamePlay[data-layout-mode="mobile"] .statusSlot',
     );
+    expect(css).toContain('[data-board-geometry="7x7"]');
+    expect(css).not.toContain('[data-stage-index="2"]');
     expect(css).toContain("clip: rect(0 0 0 0);");
 
     render(

@@ -320,6 +320,11 @@ export function GamePlay({
   const phase = hudPhase(session);
   const status = statusView(session);
   const announcement = accessibleStatusMessage(session);
+  const activeLevel = levels[session.game.stageIndex];
+  if (activeLevel === undefined) {
+    throw new RangeError(`Missing stage ${session.game.stageIndex + 1}.`);
+  }
+  const boardGeometry = `${activeLevel.map.length}x${activeLevel.map[0]?.length ?? 0}`;
   const allControlsDisabled =
     interactionDisabled ||
     gate.inputLocked ||
@@ -334,6 +339,7 @@ export function GamePlay({
         aria-busy={gate.inputLocked || undefined}
         className={classes}
         data-arrangement={resolvedArrangement}
+        data-board-geometry={boardGeometry}
         data-input-locked={gate.inputLocked}
         data-layout-mode={responsiveMode}
         data-pixel-scale={scale}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "figmaFileKey": "pFQr7kaDlATR3MP9YDf1Xz",
+  "designBaseline": "UI-Baseline-SPEC-1.1.0-2026-08-01",
+  "sourceRevision": {
+    "baseFingerprint": "2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75",
+    "amendments": [
+      "chase_game/ui_baseline_amendment_help_v1",
+      "chase_game/ui_baseline_amendment_stage3_board_v1"
+    ]
+  },
+  "capturedAt": "2026-08-01",
+  "captureContract": {
+    "format": "png",
+    "scale": "css",
+    "desktop": { "width": 1440, "height": 900 },
+    "mobile": { "width": 390, "height": 844 }
+  },
+  "screens": [
+    { "name": "title-desktop", "nodeId": "108:3", "width": 1440, "height": 900, "encodedSha256": "2d00648bbdd9011fd94dffb6636a650136035c1cbbf1793c63b5406eef0d9257" },
+    { "name": "title-mobile", "nodeId": "108:4", "width": 390, "height": 844, "encodedSha256": "b01ba0ba686f19da603f4bc5ed9c833e35d9a26535f6ae468ec0d69c5fcc1e6f" },
+    { "name": "stage-select-desktop", "nodeId": "108:5", "width": 1440, "height": 900, "encodedSha256": "1ef9a16b0a482de82eced1ce7277479f9b9741928d06acce2a113dbffea797d7" },
+    { "name": "stage-select-mobile", "nodeId": "108:6", "width": 390, "height": 844, "encodedSha256": "180fb1f80413d0742fcadcb92677bd64c909db1b2c7a1bc7e9507d3183fc53db" },
+    { "name": "play-ready-desktop", "nodeId": "108:7", "width": 1440, "height": 900, "encodedSha256": "4ef41604516caf9e0dc1b206fc56b0e293feaff0c340863f49bcef09ccfd572b" },
+    { "name": "play-ready-mobile", "nodeId": "108:8", "width": 390, "height": 844, "encodedSha256": "e03bf66a58e797e4bf8b4ca6d0289ae08b9227e0a3a6be8ec733b0b73386de64" },
+    { "name": "mouse-moving-desktop", "nodeId": "108:9", "width": 1440, "height": 900, "encodedSha256": "5142552e691297d88d46b12545d0632cdfb78dd8a7ac2b51939eae8307548824" },
+    { "name": "mouse-moving-mobile", "nodeId": "108:10", "width": 390, "height": 844, "encodedSha256": "fc2fede6c854826f7159d212974627a95c4a0a135479cc7f87d837056aba23df" },
+    { "name": "invalid-desktop", "nodeId": "108:11", "width": 1440, "height": 900, "encodedSha256": "420d30475fd055e442f94d89740218f5b0adabff2fd988db2bd8a52dffb775b5" },
+    { "name": "invalid-mobile", "nodeId": "108:12", "width": 390, "height": 844, "encodedSha256": "14e74eefca5a1cba4aee414372b058af5b86fe9fac47e044a17124939575695a" },
+    { "name": "help-desktop", "nodeId": "108:13", "width": 1440, "height": 900, "encodedSha256": "e5a7227ade8cbaa20b06df44c7fc2e00fea374239c991d7767e5a41d021be7b0" },
+    { "name": "help-mobile", "nodeId": "108:14", "width": 390, "height": 844, "encodedSha256": "c8177768a806f05a10e46fe4c3690dbaf42f3a1c69fe2e28ffa42b1b37a29909" },
+    { "name": "stage-clear-desktop", "nodeId": "108:15", "width": 1440, "height": 900, "encodedSha256": "f4a6352716231c20dccb38dab5bc334918562374d291602320f5804d64d35513" },
+    { "name": "stage-clear-mobile", "nodeId": "108:16", "width": 390, "height": 844, "encodedSha256": "e7417d4cc06cba57ad9d5daa48253520a9f84320475b4ece01f37c87c6f5881f" },
+    { "name": "game-clear-desktop", "nodeId": "108:17", "width": 1440, "height": 900, "encodedSha256": "cc5f13fafce96f24b4aeaea54a6b83fde4347a565402aea65183184573cd983d" },
+    { "name": "game-clear-mobile", "nodeId": "108:18", "width": 390, "height": 844, "encodedSha256": "fe0b5db321374511d155ce45863d6b75b31dea481a36315660b18328a5a0c1c1" }
+  ]
+}

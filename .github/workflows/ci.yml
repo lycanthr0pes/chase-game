@@ -52,5 +52,8 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e
 
+      - name: Canonical Figma visual regression
+        run: npm run test:e2e:visual
+
       - name: Production build and static export E2E
         run: npm run test:e2e:static

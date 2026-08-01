@@ -148,6 +148,19 @@
   flex: 0 0 48px;
 }
 
+/* Figma 97:7489 fixes a two-line label to 24px and lets its glyphs overflow.
+   Keep the live DOM text reflowable, but preserve the canonical y=604 action
+   without overlapping layout boxes. All values derive from registered tokens. */
+.dialogDesktop[data-dialog-variant="help"] .compactCopy:last-of-type {
+  line-height: calc(
+    var(--space-lg) + var(--stroke-thin) + var(--stroke-thin)
+  );
+}
+
+.dialogDesktop[data-dialog-variant="help"] .dialogActions {
+  margin-block-start: calc(-1 * var(--space-md));
+}
+
 .resultRow {
   display: flex;
   width: 100%;

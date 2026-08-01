@@ -195,18 +195,18 @@ function StageSelectScreen({
   const continueStageIndex = state.session.progress.highestUnlocked - 1;
   const completed = new Set(state.session.progress.completed);
   const allStagesCompleted = LEVELS.every((level) => completed.has(level.id));
-  const { dialogLayout, headingScale } = useScreenVisualContract();
+  const { dialogLayout, headingScale, isMobile } = useScreenVisualContract();
 
   return (
     <section className={styles.screen} data-screen="stage-select">
-      <Panel wide>
+      <Panel className={styles.stageSelectPanel} wide>
         <PixelHeading
           className={styles.pixelHeading}
           heading="stage-select"
           level={1}
           scale={headingScale}
         />
-        <p className={styles.copy}>
+        <p className={`${styles.copy} ${styles.stageSelectCopy}`}>
           クリアしたステージは何度でも遊べます。自己ベストを更新しよう！
         </p>
         <StageGrid dispatch={dispatch} state={state} />
@@ -216,6 +216,7 @@ function StageSelectScreen({
               onClick={() =>
                 dispatch({ type: "startStage", stageIndex: continueStageIndex })
               }
+              size={isMobile ? "compact" : "standard"}
               width="fill"
             >
               続きから
@@ -225,13 +226,14 @@ function StageSelectScreen({
             aria-expanded={state.session.resetConfirmationOpen}
             aria-haspopup="dialog"
             onClick={() => dispatch({ type: "requestProgressReset" })}
+            size={isMobile ? "compact" : "standard"}
             variant="secondary"
             width="fill"
           >
             進捗をリセット
           </Button>
         </div>
-        <p className={styles.muted}>
+        <p className={`${styles.muted} ${styles.stageSelectHint}`}>
           自己ベストはクリアしたステージに表示されます
         </p>
       </Panel>
@@ -414,7 +416,9 @@ function GameClearScreen({ dispatch, state }: ScreenProps) {
           猫とネズミの追いかけっこを遊んでくれてありがとう。
         </p>
         <p className={`${styles.copy} ${styles.mobileOnly}`}>
-          全10ステージ クリア！ 遊んでくれてありがとう。
+          全10ステージ クリア！{" "}
+          <br />
+          遊んでくれてありがとう。
         </p>
         <StatusBanner
           announce={false}

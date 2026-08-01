@@ -450,9 +450,16 @@
   width: 144px;
   height: 104px;
   padding: 0;
+  clip-path: inset(0 calc(-1 * var(--stroke-heavy)) 0 0);
   color: var(--color-text-primary);
   text-align: left;
   background: var(--color-surface);
+}
+
+.stageCard:disabled {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border-color: var(--color-border-control);
 }
 
 .stageCardContent {

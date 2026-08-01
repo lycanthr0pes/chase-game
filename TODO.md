@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-05完了（次: QA-06〜QA-08） |
+| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-06完了（次: QA-07〜QA-08） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 68 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 69 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -173,8 +173,8 @@
   - 通常保存と保存不能の双方でStage 1〜10の正規QA入力列154手を連続実行し、各面の解放・completed prefix・ベスト手数・全クリアを検証した。加えて即時保存、再挑戦、ベスト更新と遅い記録の非上書き、再読込、Arrow／WASD、Undo、Restart、破損修復、確認付き進捗リセットを確認した。専用 `playwright.static.config.ts` はproduction build後の `out/` をNode標準HTTPサーバーで配信し、静的resource、Stage 1クリア、Stage 2遷移、HTTP error 0を検証する。
 - [x] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
   - FIG-16の20 nodeをPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で再書き出しし、repo PNGと20/20 encoded byte一致、正規化RGBA不一致0pxを確認した。
-- [ ] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
-  - 16状態の決定的なPlaywright再現手順と正規geometryを監査済み。Title illustration、Game Clear copy、Help、Stage 3の正規マップ・猫／ネズミ位置・捕獲状態・無効入力マーカーをFigmaと実装へ同期し、Desktop／Mobile正規フレームをMCP screenshotで再検証した。変更台帳は `chase_game/ui_baseline_amendment_help_v1` と `chase_game/ui_baseline_amendment_stage3_board_v1`。16画面の自動baseline比較と固定指紋の再算出は未完了。
+- [x] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
+  - Desktop `108:3`〜`108:17`、Mobile `108:4`〜`108:18` の正規16 nodeをFigma MCPからPNGで固定し、画面名・node・viewport・寸法・encoded SHA-256、基準線指紋と2変更台帳を [`manifest.json`](./tests/e2e/visual-baselines/manifest.json) へ登録した。PlaywrightはTitle、Stage Select、Play待機、ネズミ移動中、無効入力、Help、Stage Clear、Game Clearを決定的に再現し、`scale: "css"`、DPR 1、差分上限1%で16/16成功した。通常色差閾値は0.22、ライブ文字量が最大のMobile HelpのみFigma／Chromiumのアンチエイリアス差に0.263を使用し、同画面は主要5領域のgeometry±2pxとsemantic colorも個別検証する。locked StageCardはFigma正規画面のdefault色を維持しつつSPEC必須のdisabled属性・輪郭・ピクセルパターン・ハードシャドウを保持し、Helpは正規座標のままライブテキストと操作領域のbox重なりを0にした。変更台帳は `chase_game/ui_baseline_amendment_help_v1` と `chase_game/ui_baseline_amendment_stage3_board_v1`。locked/defaultのFigma variant不整合の正式同期と固定指紋の再算出は `REL-01` で行う。
 - [ ] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
 - [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
   - 自動検証部分は完了済み。8画面状態のaxe critical／serious 0、見出し階層、PixelHeading同文言、Dialog focus、全操作44px以上、盤面要約、live重複なし、猫／ネズミの非色依存spriteをE2Eで確認した。実スクリーンリーダーとグラフィカルコントラストの手動確認を残す。
