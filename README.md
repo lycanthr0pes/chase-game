@@ -35,8 +35,9 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:e2e
+npm run test:e2e:static
 npm run build
 npm run audit
 ```
 
-`npm run build` は静的成果物を `out/` へ生成します。
+`npm run test:e2e:static` はproduction build後の `out/` を実HTTP配信して主要フローを検証します。`npm run build` は静的成果物を `out/` へ生成します。

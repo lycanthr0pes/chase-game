@@ -52,5 +52,5 @@ jobs:
       - name: End-to-end tests
         run: npm run test:e2e
 
-      - name: Production build
-        run: npm run build
+      - name: Production build and static export E2E
+        run: npm run test:e2e:static

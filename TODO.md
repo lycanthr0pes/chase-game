@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-03・QA-05完了（次: QA-04、QA-06〜QA-08） |
+| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-05完了（次: QA-06〜QA-08） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 67 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 68 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -169,8 +169,8 @@
   - 猫／ネズミ×4方向×3 frame×1x／2xの48描画、両Actor・両倍率・4方向のjump 0〜4、捕獲4 frame×両倍率をComponent testで網羅した。共通anchor、待機、Undo、reduced motionはPixel Asset／PlaySession／GamePlay testと合わせて確認した。
 - [x] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
   - 20 PNGのidentity／寸法／alpha／hashに加え、猫・ネズミ全24 cropの非空・最大24×24・中央anchor・接地下端、sheet coverage、捕獲4 frameの非空・一意性、tile／icon／heading bboxを26 testで検証した。
-- [ ] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
-  - Stage 1／10の正規QA列、即時保存、再挑戦、解放、再読込、Arrow／WASD、Undo、Restart、破損修復、Stage 1のmemory-only継続はE2E確認済み。全10面を順に解くフロー、ベスト更新、リセット確定、保存不能での全クリア、静的配信下の全シナリオを残す。
+- [x] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
+  - 通常保存と保存不能の双方でStage 1〜10の正規QA入力列154手を連続実行し、各面の解放・completed prefix・ベスト手数・全クリアを検証した。加えて即時保存、再挑戦、ベスト更新と遅い記録の非上書き、再読込、Arrow／WASD、Undo、Restart、破損修復、確認付き進捗リセットを確認した。専用 `playwright.static.config.ts` はproduction build後の `out/` をNode標準HTTPサーバーで配信し、静的resource、Stage 1クリア、Stage 2遷移、HTTP error 0を検証する。
 - [x] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
   - FIG-16の20 nodeをPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で再書き出しし、repo PNGと20/20 encoded byte一致、正規化RGBA不一致0pxを確認した。
 - [ ] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
