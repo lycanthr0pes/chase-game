@@ -279,9 +279,9 @@ async function openApp(
   }
 
   await page.clock.install({ time: CLOCK_START });
+  await page.clock.pauseAt(CLOCK_PAUSE);
   await page.goto("/");
   await expect(page.locator(`[data-screen="${expectedScreen}"]`)).toBeVisible();
-  await page.clock.pauseAt(CLOCK_PAUSE);
 }
 
 function playRoot(page: Page) {
