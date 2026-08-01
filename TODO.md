@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 4／FIG-15プロトタイプ・注釈完了（次: FIG-16） |
+| 現在フェーズ | Figma Phase 4／FIG-16 Pixel Asset Export Manifest完了（次: FIG-17） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 46 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 47 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -75,7 +75,9 @@
   - Cover Flow [`138:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=138-2) にDesktop／MobileのTitle→Play→Mouse Move→Stage Clear→次面loop／Game Clear終端と、Help、Undo、Restart、Stage Select、Progress Reset、Invalid Moveを実node IDで登録した。`03 Screens` に6件、`04 Prototype & Handoff` に2件のflow startを持ち、80 reaction source、16透明hotspotをnative prototypeへ接続した。遷移はinstant、Mouse Moveは320ms、Invalid Moveは160msで、AIは再実装していない。
   - Figmaのprototypeが単一ページ単位であるため、進捗リセットはlineageを保ったentry mirror Desktop [`134:3027`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-3027)／Mobile [`134:3808`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-3808) を使用する。Undoは手数4→3のDesktop [`136:16190`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=136-16190)／Mobile [`136:16792`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=136-16792)、Restartは手数0・Undo disabledのDesktop [`134:19107`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-19107)／Mobile [`134:19709`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-19709) で意味を明示した。
   - 19 public component、16 canonical screen、6 auxiliary screen、4 responsive frame、8 prototype-only targetの計53 nodeへ98件のDev Mode annotationを付与し、property名、component-set default、product-use default、focus順、disabled条件、status copy、breakpoint、motion／a11yを登録した。横断監査 [`139:21382`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=139-21382) でsame-page destination、self navigation、timeout、44px hotspot、annotation coverage、token、font、整数geometryを含む全分類のfailureは0。
-- [ ] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
+- [x] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
+  - Handoff台帳はassets 01–10 [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559) とassets 11–20 [`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559)。全20 PNGのkey、Figma node ID、正規path、用途、1x寸法、row／column順、正規化RGBA SHA-256を共有データ `chase_game/pixel_asset_manifest_v1` と同一内容で登録した。
+  - Plugin APIの透明PNGを `1x`・`contentsOnly`・sRGBで再書き出しし、正規化RGBA hash一致20/20、alpha値は全件 `{0,255}` のみ、20 key／node／path一意、source node解決20/20、寸法・export設定一致20/20を確認した。監査 [`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624) でfont、paint binding、整数geometry、overflowを含む全分類のfailureは0。
 - [ ] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
 - [ ] `FIG-GATE` `SPEC.md` 1.1のDesign Source表へFigma URL、固定版、全正規node ID、Manifest、フォント版、同期日を登録し、UI実装ゲートを `OPEN` にする。`depends: FIG-17`
 
