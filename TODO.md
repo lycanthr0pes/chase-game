@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 3／FIG-11再利用コンポーネント完了（次: FIG-12） |
+| 現在フェーズ | Figma Phase 4／FIG-12正規16画面完了（次: FIG-13） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 42 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 43 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -61,7 +61,10 @@
 - [x] `FIG-11` Button、IconButton、DPad、KeyHint、Tile、Actor、Board、HUD、StageCard、StatusBanner、Dialog、ResultCard、Scrimを再利用component／variant setとして作成する。`depends: FIG-03, FIG-10`
   - 正規component setは`Button/Primary` [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080)、`Button/Secondary` [`61:3214`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3214)、`IconButton` [`66:3300`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=66-3300)、`DirectionButton` [`69:3277`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=69-3277)、`KeyHint` [`73:3446`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=73-3446)、`Board` [`79:8318`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=79-8318)、`HUD` [`84:7281`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=84-7281)、`StageCard` [`87:7568`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=87-7568)、`StatusBanner` [`88:7306`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=88-7306)、`ResultCard` [`89:7368`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=89-7368)、`Dialog` [`100:8098`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=100-8098)。単体componentは`DPad` [`70:3358`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=70-3358) と既登録の`Scrim` [`40:2000`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=40-2000)。Tile、Actor、PixelIcon、PixelHeadingはFIG-05〜09の正規componentを再利用した。
   - 横断監査は [`106:8098`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=106-8098)。19 public component（17 set＋2 standalone）、193 variant、622 nested canonical instanceを確認し、未登録視覚値、小数座標、回転、detached copy、未解決binding、重なりは0。操作領域は44×44px以上、有効テキストの最小contrastは5.398:1で合格した。
-- [ ] `FIG-12` Desktop 1440×900とMobile 390×844の8状態ずつ、合計16正規フレームを本番コピーで作成する。`depends: FIG-11`
+- [x] `FIG-12` Desktop 1440×900とMobile 390×844の8状態ずつ、合計16正規フレームを本番コピーで作成する。`depends: FIG-11`
+  - Desktop正規nodeは初回タイトル [`108:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-3)、ステージ選択 [`108:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-5)、プレイ待機 [`108:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-7)、ネズミ移動中 [`108:9`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-9)、無効入力 [`108:11`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-11)、遊び方 [`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)、ステージクリア [`108:15`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-15)、全クリア [`108:17`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-17)。
+  - Mobile正規nodeは初回タイトル [`108:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-4)、ステージ選択 [`108:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-6)、プレイ待機 [`108:8`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-8)、ネズミ移動中 [`108:10`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-10)、無効入力 [`108:12`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-12)、遊び方 [`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14)、ステージクリア [`108:16`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-16)、全クリア [`108:18`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-18)。
+  - 横断監査は [`121:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=121-2)。8,562 node、815 linked instance、132操作対象を確認し、detached instance、未登録paint、小数座標、回転、opacity逸脱、blur、font／text style欠落、16px未満、44×44px未満、placeholder、viewport外、倍率不一致はすべて0。全16画面を1xスクリーンショットで目視確認した。
 - [ ] `FIG-13` 進捗読み込み中、進捗リセット確認、保存失敗の補助状態をDesktop／Mobileで作成する。`depends: FIG-11`
 - [ ] `FIG-14` 320×568、768×1024、844×390、1280×720で整数倍率、横向きサイドレール、safe area、重なり・切れなしを検証する。`depends: FIG-12, FIG-13`
 - [ ] `FIG-15` happy path、Help、Restart、Undo、進捗リセット、ステージ選択のprototypeとDev Mode annotationを作成する。`depends: FIG-12, FIG-13`
