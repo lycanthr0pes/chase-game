@@ -4,7 +4,7 @@
 | --- | --- |
 | 文書名 | `SPEC.md` |
 | 仕様バージョン | 1.1.0 |
-| 最終更新日 | 2026-07-31 |
+| 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
 | 文書の状態 | ゲーム仕様確定／Figma Design Source登録未完了のためUI実装は開始不可 |
 | 対象読者 | 企画、Figma担当、Next.js実装者、QA |
@@ -31,6 +31,8 @@
 | Pixel Foundations node ID | Pixel Grid、パレット、輪郭、影、書き出し規約 | [`8:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=8-2) |
 | Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | `PixelIcon`=[`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、`Tile`=[`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79)、`Actor/Cat`=[`25:466`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-466)、`Actor/Mouse`=[`30:1255`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1255)、`Actor/Capture`=[`34:1828`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1828)、`Scrim`=[`40:2000`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=40-2000)、`PixelHeading`=[`45:2964`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=45-2964) |
 | Pixel Asset監査node ID | FIG-10の構造、binary alpha、1x／2x一致結果 | [`52:2947`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=52-2947)（正規20 asset、差分channel byte 0） |
+| Reusable UI component node ID | FIG-11の操作・構成コンポーネント | `Button/Primary`=[`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080)、`Button/Secondary`=[`61:3214`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3214)、`IconButton`=[`66:3300`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=66-3300)、`DirectionButton`=[`69:3277`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=69-3277)、`DPad`=[`70:3358`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=70-3358)、`KeyHint`=[`73:3446`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=73-3446)、`Board`=[`79:8318`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=79-8318)、`HUD`=[`84:7281`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=84-7281)、`StageCard`=[`87:7568`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=87-7568)、`StatusBanner`=[`88:7306`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=88-7306)、`ResultCard`=[`89:7368`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=89-7368)、`Dialog`=[`100:8098`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=100-8098) |
+| Component Library監査node ID | FIG-11の構造、lineage、token binding、geometry、contrast結果 | [`106:8098`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=106-8098)（19 public component、193 variant、未登録視覚値・小数座標・回転・detached copy・未解決binding・重なり0） |
 | Pixel Asset Export Manifest | 各PNGのnode ID、1x寸法、ファイル名、SHA-256 | 未登録 |
 | DotGothic16固定版 | Figmaとコードで同一の版、配布元、WOFF2 SHA-256 | 登録済み: Google Fonts `Version 1.100`、commit `9a6cc6b8ce992aff77b69c857c46af0b42cdff76`、[`/fonts/DotGothic16-Regular.woff2`](./public/fonts/DotGothic16-Regular.woff2)（500,340 bytes、SHA-256 `ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32`）、[`OFL 1.1`](./public/fonts/DotGothic16-OFL.txt)、Figma handoff [`56:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=56-2) |
 | SPECとの最終同期日 | `YYYY-MM-DD` | 未登録 |
@@ -415,7 +417,7 @@ Figma名からCSS Custom Property名への変換は、先頭へ `--` を付け�
 
 最低限、次をFigmaコンポーネントとして作成する。画面レイアウト用コンポーネントはAuto Layoutを使用し、固定ピクセルアセットは整数寸法のフレームとvariant setを使用する。
 
-- `Button`: hierarchy、size、state、leadingIcon、width
+- `Button`: hierarchy、size、state、leadingIcon、width。hierarchyは正規component set identityの `Button/Primary`／`Button/Secondary` で表し、残りの軸を各setのvariant propertyとする
 - `IconButton`: undo、restart、help、closeと各state。内部に `PixelIcon` を使用する
 - `DirectionButton`／`DPad`: 4方向と各state
 - `KeyHint`: Arrow／WASD、default／active
