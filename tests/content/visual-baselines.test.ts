@@ -142,6 +142,8 @@ interface VisualBaselineManifest {
 
 const EXPECTED_FINGERPRINT =
   "d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277";
+const CURRENT_SPEC_VERSION = "1.1.4";
+const VISUAL_BASELINE_SPEC_VERSION = "1.1.3";
 const EXPECTED_REGISTRY_SHA256 =
   "dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe";
 const EXPECTED_ASSET_IDENTITY_SHA256 =
@@ -367,7 +369,7 @@ describe("Figma visual baselines", () => {
     }).toEqual({
       schema: "chase-game-ui-baseline-v2",
       baseline: manifest.designBaseline,
-      specVersion: "1.1.3",
+      specVersion: VISUAL_BASELINE_SPEC_VERSION,
       syncDate: "2026-08-01",
       figmaFileKey: manifest.figmaFileKey,
       pages: EXPECTED_PAGES,
@@ -393,12 +395,16 @@ describe("Figma visual baselines", () => {
     expect(canonical.registrySha256).toBe(EXPECTED_REGISTRY_SHA256);
   });
 
-  it("keeps SPEC 1.1.3 synchronized with the v2 fingerprint and digests", async () => {
+  it("keeps SPEC 1.1.4 synchronized with the inherited v2 visual baseline", async () => {
     const manifest = await readManifest();
     const spec = await readFile(SPEC_PATH, "utf8");
     const { canonical } = manifest.sourceRevision;
 
-    expect(spec).toMatch(/\| \u4ed5\u69d8\u30d0\u30fc\u30b8\u30e7\u30f3 \| 1\.1\.3 \|/);
+    expect(spec).toContain(
+      `| \u4ed5\u69d8\u30d0\u30fc\u30b8\u30e7\u30f3 | ${CURRENT_SPEC_VERSION} |`,
+    );
+    expect(canonical.specVersion).toBe(VISUAL_BASELINE_SPEC_VERSION);
+    expect(spec).toContain("本書1.1.4は16.1のWeb v1リリースwaiverだけを追加");
     expect(spec).toContain(manifest.designBaseline);
     expect(spec).toContain(manifest.sourceRevision.fingerprint);
     expect(spec).toContain(canonical.registrySha256);

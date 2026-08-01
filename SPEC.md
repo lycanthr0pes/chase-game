@@ -3,10 +3,10 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | `SPEC.md` |
-| 仕様バージョン | 1.1.3 |
+| 仕様バージョン | 1.1.4 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 文書の状態 | ゲーム仕様確定／Figma Design Source固定基準線登録済み／UI実装可 |
+| 文書の状態 | Web v1リリース受入確定／Figma Design Source固定基準線登録済み／完成 |
 | 対象読者 | 企画、Figma担当、Next.js実装者、QA |
 
 本書は、2D見下ろし型のターン制追跡パズル（以下「本ゲーム」）の挙動、コンテンツ、UI設計、実装、および受入試験に関する正規仕様である。
@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | FigmaファイルURL | `https://www.figma.com/design/...` 形式 | [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz) |
 | Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.3-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。`Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) のQA-08 focus補正、Welcome shellのDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596) に加え、Help、Stage 3 Board、favicon、`StageCard` locked／disabled（set `87:7568`、variant `87:7344`）の計6補正を統合した。補正契約は `chase_game/ui_baseline_amendment_help_v1`、`chase_game/ui_baseline_amendment_stage3_board_v1`、`chase_game/ui_baseline_amendment_qa08_focus_v1`、`chase_game/qa10_loading_shell_v1`、`chase_game/favicon_asset_v1`、`chase_game/ui_baseline_amendment_stagecard_locked_v1` に記録する。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
-| Design Source固定指紋 | 基準線の構成要素を一意に検証できるSHA-256 | `d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277`。算出対象は [`manifest.json`](./tests/e2e/visual-baselines/manifest.json) の `sourceRevision.canonical` に保持する `chase-game-ui-baseline-v2` 正規JSON。Design Source registryは74参照／69 unique node、digest=`dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe`、21 asset identity digest=`4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a`、16正規画面RGBA aggregate=`44cb62e7a249a9b379a457e0d1c71957e9daa48be05e4cd98bb47674e4f44ffe`、6補正aggregate=`7d33641b96f4020e318528f6ae620d8e45526d3e69730bd479c439d5880306d9`、FIG-16監査digest=`fd670029f5f7b394d0e3574ffef1cf412561b27c0ad9c516afd25690707bdf1b`、FIG-17監査digest=`8547582443c4b0d6803552bc9d9b7aa3dc92ff91e8880316678813ef2f4fbf4b`。正規JSONと指紋はnode `151:4559` の共有データ `chase_game/fig_gate_v2` と `chase_game/ui_baseline_fingerprint_v2` に登録する。旧v1指紋 `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75` は履歴証跡としてのみ保持し、現行実装基準には使用しない。 |
+| Design Source固定指紋 | 基準線の構成要素を一意に検証できるSHA-256 | `d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277`。算出対象は [`manifest.json`](./tests/e2e/visual-baselines/manifest.json) の `sourceRevision.canonical` に保持する `chase-game-ui-baseline-v2` 正規JSON。Design Source registryは74参照／69 unique node、digest=`dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe`、21 asset identity digest=`4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a`、16正規画面RGBA aggregate=`44cb62e7a249a9b379a457e0d1c71957e9daa48be05e4cd98bb47674e4f44ffe`、6補正aggregate=`7d33641b96f4020e318528f6ae620d8e45526d3e69730bd479c439d5880306d9`、FIG-16監査digest=`fd670029f5f7b394d0e3574ffef1cf412561b27c0ad9c516afd25690707bdf1b`、FIG-17監査digest=`8547582443c4b0d6803552bc9d9b7aa3dc92ff91e8880316678813ef2f4fbf4b`。正規JSONと指紋はnode `151:4559` の共有データ `chase_game/fig_gate_v2` と `chase_game/ui_baseline_fingerprint_v2` に登録する。旧v1指紋 `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75` は履歴証跡としてのみ保持し、現行実装基準には使用しない。本書1.1.4は16.1のWeb v1リリースwaiverだけを追加する受入条件更新であり、UI、ゲーム挙動、アセットに変更はない。そのため視覚上の正本は `UI-Baseline-SPEC-1.1.3-2026-08-01` と本指紋を変更せず継承する。 |
 | Desktop正規フレームnode ID | 8状態分 | 初回タイトル=[`108:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-3)、ステージ選択=[`108:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-5)、プレイ待機=[`108:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-7)、ネズミ移動中=[`108:9`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-9)、無効入力=[`108:11`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-11)、遊び方=[`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)、ステージクリア=[`108:15`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-15)、全クリア=[`108:17`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-17) |
 | Mobile正規フレームnode ID | 8状態分 | 初回タイトル=[`108:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-4)、ステージ選択=[`108:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-6)、プレイ待機=[`108:8`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-8)、ネズミ移動中=[`108:10`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-10)、無効入力=[`108:12`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-12)、遊び方=[`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14)、ステージクリア=[`108:16`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-16)、全クリア=[`108:18`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-18) |
 | 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | Desktop: 読み込み中=[`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、リセット確認=[`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗=[`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobile: 読み込み中=[`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、リセット確認=[`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗=[`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7)。読み込み中の共有導入文はDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596) |
@@ -962,7 +962,7 @@ JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表
 - 各projectで、production response header、起動・Help・必須asset・実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを確認する。
 - branded Chrome／EdgeがlocalhostのDevTools自動Workspace探索で要求する `/.well-known/appspecific/com.chrome.devtools.json` は、テスト用static serverがworkspaceを公開せず `204` で受理する。このブラウザ内部要求だけをアプリassetの404監査対象外とし、それ以外のconsole error、page error、request failure、HTTP 4xx／5xxは0件を必須とする。
 
-PlaywrightのFirefox／WebKitとiPhone emulationは互換性の早期検出用であり、branded macOS Safariまたは実iOS Safariを認証するものではない。branded Chrome／Edge stableも最新1版だけのpreflightである。したがってQA-09の完了には、自動preflightに加えて、リリース時点の各ブラウザ最新2メジャーと実機のmacOS Safari／iOS Safariで主要フローを手動確認しなければならない。
+PlaywrightのFirefox／WebKitとiPhone emulationは互換性の早期検出用であり、branded macOS Safariまたは実iOS Safariを認証するものではない。branded Chrome／Edge stableも最新1版だけのpreflightである。対象ブラウザ最新2メジャーと実機のmacOS Safari／iOS Safariによる手動確認を原則として推奨するが、Web v1では16.1のリリースwaiverを適用し、上記7 projectのproduction preflight成功をリリース受入証跡とする。実機・最新2メジャーの適合を確認済みまたは認証済みとは扱わない。
 
 ### 13.2 性能
 
@@ -1067,7 +1067,7 @@ QA-10の再現可能な計測契約を次のとおり固定する。
 - 保存不可でもゲームを完了できること
 - `next build` の `out/` を静的HTTPサーバーで配信した状態で全シナリオが動作すること
 - QA-09の各自動preflight projectでproduction static exportを開き、response header、起動／Help／asset、Stage 1主要フローと保存復元、Stage 8の9×9盤面、viewport／44px操作領域／整数pixel scaleが成立し、console error、page error、request failure、HTTP 4xx／5xxが0件であること
-- QA-09の自動preflightとは別に、対象ブラウザ最新2メジャー、実macOS Safari、実iOS Safariで主要フローを確認すること
+- 対象ブラウザ最新2メジャー、実macOS Safari、実iOS Safariの主要フロー確認は原則として推奨する。Web v1では16.1のリリースwaiver対象とし、未実施のままPASSとは記録しない
 - production static exportで直接計測したLCP／CLS、CPU 4倍throttling下20回の入力フィードバックp95、geometry、gameplay CLS増分が13.2の必須予算を満たすこと
 - Lighthouse 13.3.0を3回以上実行し、中央値、正規目標の成否、退行guardrailの成否を機械可読JSONへ保存すること
 
@@ -1085,7 +1085,7 @@ QA-10の再現可能な計測契約を次のとおり固定する。
 - computed styleで `image-rendering`、セル寸法32／64px、整数background position、整数translate、補間のない段階移動を確認する。
 - DPR 2では追加で `scale: "device"` の画像を取得し、元画像1pixelが表示倍率に応じた均一なdevice-pixel blockへ複製され、block内部へ補間色が発生しないことを検査する。このcrispness検査にはFigma baselineとの全画面diffを使用しない。
 - hover、pressed、focus、disabled、locked、blocked、capturedを再現できること。
-- axeの `critical` と `serious` を0件とする。自動検査に加え、キーボード、スクリーンリーダー、reduced motion、猫／ネズミの読み上げ、画像見出しの同一文言、色なしでのActor識別を手動確認する。
+- axeの `critical` と `serious` を0件とする。キーボード完結操作、アクセシビリティツリー、focus、単一live region、reduced motion、猫／ネズミの読み上げ名、画像見出しの同一文言、contrast、色なしでのActor識別を自動検査する。実NVDA／VoiceOverによる聴取確認は原則として推奨するが、Web v1では16.1のリリースwaiver対象とし、自動検査だけで包括的な実機適合を認証したとは扱わない。
 
 ---
 
@@ -1261,7 +1261,21 @@ QA-10の再現可能な計測契約を次のとおり固定する。
 
 ## 16. 完了条件
 
-v1は次をすべて満たした時だけ完了とする。
+### 16.1 Web v1リリースwaiver
+
+2026-08-01、リリース責任者であるユーザーの明示指示により、次の手動確認をWeb v1の完了を阻害しないwaiver対象とする。
+
+- 実NVDA／VoiceOverによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認
+- Chrome、Edge、Firefox、Safari、iOS Safariの最新2メジャーを用いる手動確認
+- 実macOS Safariおよび実iOS Safariによる主要フロー確認
+
+これらは未実施であり、PASS、実機適合、最新2メジャー適合、または包括的なWCAG適合の認証とは記録しない。残余リスクを受容したWeb v1限定のリリース判断であり、次版では改めて実施要否を判断する。代替するリリース証跡として、14章の自動アクセシビリティ検査、7 projectのproduction browser preflight、Visual／DPR検査、production static export E2Eをすべて成功させなければならない。
+
+本waiverは受入条件だけを変更し、UI、ゲーム挙動、アセット、Figma nodeに変更を加えない。そのためFigmaの `UI-Baseline-SPEC-1.1.3-2026-08-01` とDesign Source固定指紋を本書1.1.4でもそのまま継承する。
+
+### 16.2 判定条件
+
+v1は上記waiverと次の条件をすべて満たした時だけ完了とする。
 
 - Design Source表がすべて登録済みで、UI実装ゲートが `OPEN`。
 - 本書のターン処理、ネズミAI、保存、進行を実装している。
@@ -1271,8 +1285,8 @@ v1は次をすべて満たした時だけ完了とする。
 - DotGothic16の固定版とWOFF2 SHA-256がFigmaと実装で一致し、ライブテキストと画像見出しのアクセシブルな同一文言が揃っている。
 - コード内の視覚値が9.3の変換規則でFigma semantic tokenへ対応している。
 - 全10ステージが本書のマップ、最短手数、QA入力列と一致する。
-- WCAG 2.2 AAの必須条件を満たす。
-- 対象viewportとブラウザで重大な表示・操作不具合がない。
+- 自動検証可能なWCAG 2.2 AAの必須条件を満たす。実スクリーンリーダー聴取は16.1のwaiverに従い、包括的な実機適合は認証しない。
+- 対象viewportと自動preflight対象ブラウザで重大な表示・操作不具合がない。実macOS／iOS Safariと最新2メジャーの適合は16.1のwaiverに従い未認証とする。
 - コンソールに未処理例外、hydration error、アクセシビリティ上の重大エラーがない。
 - `next build` が静的成果物 `out/index.html` を生成し、バックエンドなしで配信できる。
 - 次のコマンドがすべて成功する。
@@ -1298,3 +1312,4 @@ npm run build
 - 本書とFigmaが同期していない状態ではリリースしない。
 - Pixel Assetの変更は、Figma正規node→1x PNG export→manifestとRGBA SHA-256→Visual baselineの順に同じ変更単位で更新する。書き出し後のPNGだけを手作業で修正してはならない。
 - 正規ステージを変更する場合は、マップ、`optimalMoves`、QA入力列、solverテストを同じ変更で更新する。
+- UI、ゲーム挙動、アセットを変えない受入条件だけの変更は、変更内容と継承するFigma基準線を本書へ明記すれば、Figma基準線と固定指紋を変更せず継承できる。

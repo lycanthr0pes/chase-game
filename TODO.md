@@ -2,12 +2,12 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 正本 | [`SPEC.md`](./SPEC.md) v1.1.3 |
+| 正本 | [`SPEC.md`](./SPEC.md) v1.1.4 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Release Phase／REL-01・REL-04完了（QA-08実スクリーンリーダー／QA-09実機・最新2メジャー確認待ち） |
+| 現在フェーズ | Release Complete／Web v1.0.0完成（実機項目は明示的waiver） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 73 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 81 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -17,6 +17,7 @@
 - チェック状態を更新した時は、先頭の必須タスク進捗と最終更新日も同じ変更で更新する。
 - タスクを完了にする前に、その項目に記載した成果物とテスト結果を確認する。
 - `depends:` があるタスクは、依存先がすべて完了するまで開始しない。
+- 手動確認をwaiverで完了扱いにする場合は、適用リリース、未実施範囲、残余リスク、代替する自動証跡を先に `SPEC.md` へ記録し、PASSまたは実機適合済みとは表記しない。
 - `UI-*` は `FIG-GATE` が完了するまで開始しない。仮デザインやコードだけの視覚値で先行しない。
 - Figmaの作成・変更・書き出しはすべてFigma MCP経由で行う。手動編集はレビュー、コメント、承認に限る。
 - ゲームエンジン、ステージデータ、保存処理、Figma値に依存しない純粋な表示状態機械はFigma作業と並行して進めてよいが、画面、renderer、CSS、アセット接続へFigma未登録の値を持ち込まない。
@@ -26,10 +27,10 @@
 
 | Gate | 状態 | 解除条件 |
 | --- | --- | --- |
-| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.3確定、全10面の再検証済み |
+| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.4確定、全10面の再検証済み |
 | `FIG-GATE` | `OPEN` | 固定基準線、全node ID、Export Manifest、フォント版、同期日を登録済み |
 | `UI-GATE` | `OPEN` | `FIG-GATE` 完了、`UI-01`〜`UI-03` 開始可能 |
-| `RELEASE-GATE` | `BLOCKED` | 本書の全必須タスクと `SPEC.md` 16章の完了条件を達成 |
+| `RELEASE-GATE` | `OPEN` | 81/81完了、`SPEC.md` 16章のwaiverと完了条件を達成 |
 
 ### 完了済み
 
@@ -181,16 +182,16 @@
   - 専用 [`playwright.qa07.config.ts`](./playwright.qa07.config.ts) と [`qa07-pixel-states.spec.ts`](./tests/e2e/qa07-pixel-states.spec.ts) を追加し、4環境×3 testの12/12に成功した。`scale: "device"` をSharpでRGBA展開し、Mobile PixelScale 1はDPR 1=`1×1`／DPR 2=`2×2`、Desktop PixelScale 2はDPR 1=`2×2`／DPR 2=`4×4` の全block内channel不一致0、CSS／device sampled RGBA不一致0を確認した。
   - 5種すべてのPixelHeading、8種すべてのPixelIcon、title illustration、obstacle Tile、Scrim、ready Board、猫の0／40／80／120／160ms整数jump、blockedの8 corner bracket、captured frame 4を実Chromiumで検証した。監査中に見つけたMobile titleの0.5px中央配置は、Figma整数整列slot [`120:10861`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=120-10861) と同じ1px単位のfloor配置へ修正し、SSR Loadingにも同じslotを適用した。Panel／Dialog／GamePlayを偶数幅へ量子化して中央余白をfloorし、title illustration／Buttonも含めて整数座標を維持する。700px幅のPixelScale 2、指定横画面844×390、奇数幅375／393pxのLoading／Title／Stage Select、393pxのHelp Dialog、375pxのStage 3 Board／操作群、1441pxのStage 8 Desktop BoardをDPR 1／2で固定した。
   - `Button/Primary`、`Button/Secondary`、`IconButton`、`DirectionButton`、`StageCard` のhover／pointer-down pressed／keyboard focus、disabled pattern、Board locked／blocked／capturedをFigma MCPで解決したstate variantへ照合した。色、border、固定寸法、整数配置、4px hard-shadow、highlight／disabled pattern座標、StageCard content offsetを検証し、Buttonはstandard／compact、hug／fillを含む内側stroke相当のpadding補正で全stateの外形とcontent位置を不変にした。DirectionButtonには正本root `69:3277` を付与した。locked StageCardは正規画面とcomponent variant `87:7344` を正式同期し、native disabled・2 patternを維持する。専用QA-07は4環境×3 testの12/12成功。
-- [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
+- [x] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー向けsemantics、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
   - 390×844／1440×900のタイトル・プレイ画面と、無効入力・ネズミ移動中を文書全体でaxe監査し、critical／serious違反0件を確認した。見出し階層、PixelHeading同文言、Dialog focus trap／復元、全操作44×44px以上、盤面要約、恒久main名、アクセシビリティツリーの重複なしも自動検証した。
   - プレイ画面のpolite／atomic live regionを正確に1個へ統合し、可視の保存失敗bannerをアクセシビリティツリーから除外してターン結果との結合通知だけを公開した。Undo／Restartなど同一文言の再通知も別render opportunityで検証した。キーボードだけで開始からクリアまで操作し、入力ロック・key repeat中の矢印スクロール抑止、active modal内の矢印scroll維持、移動後の操作focus復元も確認した。
   - semantic token 15組のWCAG 2.2 AA contrastを自動計算した。猫／ネズミ全frameはalpha silhouette差20%以上（最小24.50%）、外周形状差50%以上（最小74.66%）、床に露出する外周pixelの95%以上が3:1以上（猫最小96.94%、ネズミ最小98.78%）であり、色なしでも識別可能であることを確認した。
   - Figmaの `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) に二色focus ringを同期し、focus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）と共有補正 `chase_game/ui_baseline_amendment_qa08_focus_v1` を登録した。Dialog／Game Clearのaction containerによる外側ringの切り取りを解消し、4環境で祖先clipなしを検証した。この補正はREL-01でv2固定指紋へ統合済み。
-  - 実スクリーンリーダーによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認は未実施のため、QA-08自体は未完了のままとする。NVDA／VoiceOverを利用できる実機で確認後に完了へ更新する。
-- [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
+  - 実NVDA／VoiceOverによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認は未実施である。ユーザーの明示指示に基づく `SPEC.md` 16.1のWeb v1限定waiverとして残余リスクを受容し、QA-08を完了扱いとする。これは実スクリーンリーダー適合または包括的なWCAG適合のPASS認証ではない。
+- [x] `QA-09` 7-project自動preflightとWeb v1 waiverにより、対象ブラウザの主要フロー受入を確認する。`depends: QA-04, QA-08`
   - [`playwright.qa09.config.ts`](./playwright.qa09.config.ts) と [`qa09-cross-browser.spec.ts`](./tests/e2e/qa09-cross-browser.spec.ts) にChromium engine、branded Chrome stable、branded Edge stable、Firefox engine、Linux WebKit、iPhone 16 portrait／landscape WebKit emulationの7 projectを登録した。production static exportに対し、各projectでresponse header、起動／Help／必須asset／実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを実行する。branded Chrome／Edgeのlocalhost限定DevTools自動Workspace探索は専用pathを `204` で受理し、アプリassetの404と混同しない。
   - Playwright 1.62.1でproduction static exportのChromiumは3/3、公式Linuxコンテナ上のChrome 151／Edge 151は計6/6、iPhone 16 portrait／landscapeは計6/6成功した。先行engine監査ではFirefox／Desktop WebKitも各3/3成功している。監査で検出した393×659の0.5px配置、734×343の非プレイ画面での誤った9×9 fit判定、同viewportでStage 7〜10の上下余白を過大計算する問題を修正し、production版のStage 8回帰を追加した。branded Chrome／Edgeが暗黙取得していた未登録`/favicon.ico`は、Figma node `25:262`由来の明示的なPNG metadataへ置換し、HTTP 200、`image/png`、console error 0を固定した。全7 projectは専用CI jobで継続実行する。
-  - Linux WebKitとiPhone emulationは実macOS Safari／実iOS Safariの認証ではなく、branded Chrome／Edge preflightも最新1版だけである。QA-08の実スクリーンリーダー確認、対象5ブラウザの最新2メジャー、実macOS Safari、実iOS Safariの主要フローが未確認のため、QA-09は未完了のままとする。
+  - 固定Node.js 24.18.0のCIで7 project×3シナリオの21/21に成功した。Linux WebKitとiPhone emulationは実macOS Safari／実iOS Safariの認証ではなく、branded Chrome／Edge preflightも最新1版だけである。対象5ブラウザの最新2メジャー、実macOS Safari、実iOS Safariは未実施だが、ユーザーの明示指示に基づく `SPEC.md` 16.1のWeb v1限定waiverとして残余リスクを受容し、QA-09を完了扱いとする。実機または最新2メジャー適合を確認済みとは扱わない。
 - [x] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
   - [`performance.test.ts`](./tests/unit/performance.test.ts) でNode.js 24.18.0、9×9盤面、履歴30件、warm-up 500回後2,000 sampleの通常ターンp95を16ms未満に固定した。代表実測p95は約0.11msだった。
   - [`qa10-performance.spec.ts`](./tests/e2e/qa10-performance.spec.ts) でproduction static exportのLCP 2,500ms未満／CLS 0.1未満と、Chromium CPU 4倍throttling下20回のinput-to-mutation／input-to-next-RAF p95 100ms未満を自動化した。実測はLCP 124ms／CLS 0.021967、input-to-mutation p95 7.7ms／input-to-next-RAF p95 14.3msで、盤面／D-pad geometry不変、gameplay CLS増分0も確認した。
@@ -201,14 +202,20 @@
 
 - [x] `REL-01` Figma正規node、実装、Visual baseline、Pixel Asset Manifest、RGBA SHA-256、SPEC版を最終同期する。`depends: QA-05, QA-06`
   - 固定基準線 `UI-Baseline-SPEC-1.1.3-2026-08-01` と `chase-game-ui-baseline-v2` 正規JSONをFigma Gate、SPEC、repo manifestへ同一内容で登録した。固定指紋は `d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277`。Design Source 74参照／69 unique node、21 asset、16正規画面、6補正、FIG-16／FIG-17監査をdigestで再現検証し、Stage Selectのlockedカードを正式variant `87:7344` と新しいDesktop／Mobile PNGへ同期した。Visualは4環境×8画面の32/32、QA-07は12/12、基準線content testは6/6成功した。
-- [ ] `REL-02` release candidateの最終状態で `npm run lint` を成功させる。`depends: BASE-06, QA-04, QA-08`
-- [ ] `REL-03` release candidateの最終状態で `npm run typecheck` を成功させる。`depends: BASE-06, QA-04, QA-08`
+- [x] `REL-02` release candidateの最終状態で `npm run lint` を成功させる。`depends: BASE-06, QA-04, QA-08`
+  - Node.js 24.18.0／npm 11.14.1のrelease candidateでESLintを成功させた。
+- [x] `REL-03` release candidateの最終状態で `npm run typecheck` を成功させる。`depends: BASE-06, QA-04, QA-08`
+  - strict TypeScriptの `tsc --noEmit` をrelease candidateで成功させた。
 - [x] `REL-04` `npm test` を成功させる。`depends: ENG-09, ENG-10, SAVE-06, QA-01, QA-02, QA-03`
-  - release candidateのVitestを再実行し、24 test file／315 testがすべて成功した。
-- [ ] `REL-05` `npm run test:e2e` を成功させる。`depends: QA-04, QA-07, QA-08`
-- [ ] `REL-06` `npm run build` を成功させ、`out/index.html` を静的HTTPサーバーで配信して主要フローを再確認する。`depends: REL-02, REL-03, REL-04, REL-05`
-- [ ] `REL-07` コンソールの未処理例外、hydration error、重大なアクセシビリティエラーが0件であることを確認する。`depends: REL-06`
-- [ ] `REL-08` `SPEC.md` 16章の全完了条件と本書の全必須taskをレビューし、`RELEASE-GATE` を `OPEN` にする。`depends: REL-01, REL-07, QA-09, QA-10`
+  - Web v1.0.0 release candidateのVitestをNode.js 24.18.0で再実行し、25 test file／318 testがすべて成功した。
+- [x] `REL-05` `npm run test:e2e` を成功させる。`depends: QA-04, QA-07, QA-08`
+  - 通常E2Eは39件成功・static専用1件を意図的skip、同じrelease candidateのstatic専用suiteは1/1成功した。Visual 32/32、QA-07 12/12、QA-09 preflight 21/21も成功した。
+- [x] `REL-06` `npm run build` を成功させ、`out/index.html` を静的HTTPサーバーで配信して主要フローを再確認する。`depends: REL-02, REL-03, REL-04, REL-05`
+  - Next.js 16.2.12 production buildで3/3 static pageを生成し、`out/index.html` の実HTTP配信、Stage 1クリア、Stage 2遷移、resource／HTTP error 0をstatic E2E 1/1で確認した。
+- [x] `REL-07` コンソールの未処理例外、hydration error、重大なアクセシビリティエラーが0件であることを確認する。`depends: REL-06`
+  - QA-09の全21シナリオでconsole error、page error、request failure、HTTP 4xx／5xxが0件。標準E2Eの15回のaxe全document scanでcritical／serious 0件、hydration error 0件を確認した。
+- [x] `REL-08` `SPEC.md` 16章の全完了条件と本書の全必須taskをレビューし、`RELEASE-GATE` を `OPEN` にする。`depends: REL-01, REL-07, QA-09, QA-10`
+  - `SPEC.md` 16.1に未実施範囲と残余リスクを明記し、16.2の全コマンド、必須タスク81/81、production成果物をレビューした。Web v1.0.0の `RELEASE-GATE` を `OPEN` とする。
 
 ## 変更時の追随タスク
 
