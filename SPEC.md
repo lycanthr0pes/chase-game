@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | `SPEC.md` |
-| 仕様バージョン | 1.1.1 |
+| 仕様バージョン | 1.1.2 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
 | 文書の状態 | ゲーム仕様確定／Figma Design Source固定基準線登録済み／UI実装可 |
@@ -24,11 +24,11 @@
 | 項目 | 必須値 | 現在値 |
 | --- | --- | --- |
 | FigmaファイルURL | `https://www.figma.com/design/...` 形式 | [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz) |
-| Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.0-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。QA-08補正として `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) のfocus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）に二色focus ringとEffect Style `focus/primary` を登録し、共有データ `chase_game/ui_baseline_amendment_qa08_focus_v1` へ補正契約を記録した。統合指紋の再算出は `REL-01` で行う。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
+| Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.0-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。QA-08補正として `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) のfocus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）に二色focus ringとEffect Style `focus/primary` を登録し、共有データ `chase_game/ui_baseline_amendment_qa08_focus_v1` へ補正契約を記録した。QA-10補正として、読み込み中と初回タイトルで共有する導入文をDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596) へ登録し、共有データ `chase_game/qa10_loading_shell_v1` にWelcome shellの継続DOM、LCP候補、font preload無効、固定フォント不変の契約を記録した。統合指紋の再算出は `REL-01` で行う。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
 | Design Source固定指紋 | 基準線の構成要素を一意に検証できるSHA-256 | `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75`。算出対象は `chase-game-ui-baseline-v1` 正規JSONで、66参照のdigest=`ea43b05b4376fc839baf74922193a48be3d72b213a0065879b3cf98c89180282`、20 asset identityのdigest=`f370c790db568c4fec074ccb8a28d8d840d2874af435db410d0198ec932bd259`、16正規画面RGBA aggregate=`10ac2a1082ca6ee97c9a47127fb305a0ac32a52cf5ed9cc63d02a2a4ca4b4b23`、最終監査digest=`576cefeff8fa46196ca3afa08b12c8d4bc0f52a9e10ee507fd7705090e1927a8`。正規JSONと指紋はnode `151:4559` の共有データ `chase_game/ui_baseline_fingerprint_v1` に登録する。 |
 | Desktop正規フレームnode ID | 8状態分 | 初回タイトル=[`108:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-3)、ステージ選択=[`108:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-5)、プレイ待機=[`108:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-7)、ネズミ移動中=[`108:9`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-9)、無効入力=[`108:11`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-11)、遊び方=[`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)、ステージクリア=[`108:15`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-15)、全クリア=[`108:17`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-17) |
 | Mobile正規フレームnode ID | 8状態分 | 初回タイトル=[`108:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-4)、ステージ選択=[`108:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-6)、プレイ待機=[`108:8`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-8)、ネズミ移動中=[`108:10`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-10)、無効入力=[`108:12`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-12)、遊び方=[`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14)、ステージクリア=[`108:16`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-16)、全クリア=[`108:18`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-18) |
-| 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | Desktop: 読み込み中=[`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、リセット確認=[`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗=[`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobile: 読み込み中=[`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、リセット確認=[`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗=[`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7) |
+| 補助状態フレームnode ID | 読み込み中、進捗リセット確認、保存失敗をDesktop／Mobile各1件 | Desktop: 読み込み中=[`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、リセット確認=[`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗=[`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobile: 読み込み中=[`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、リセット確認=[`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗=[`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7)。読み込み中の共有導入文はDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596) |
 | Pixel Foundations node ID | Pixel Grid、パレット、輪郭、影、書き出し規約 | [`8:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=8-2) |
 | Pixel Asset component node ID | `Actor/Cat`、`Actor/Mouse`、`Actor/Capture`、`Tile`、`PixelIcon`、`PixelHeading`、`Scrim` | `PixelIcon`=[`15:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=15-2)、`Tile`=[`19:79`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=19-79)、`Actor/Cat`=[`25:466`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-466)、`Actor/Mouse`=[`30:1255`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=30-1255)、`Actor/Capture`=[`34:1828`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=34-1828)、`Scrim`=[`40:2000`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=40-2000)、`PixelHeading`=[`45:2964`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=45-2964) |
 | Pixel Asset監査node ID | FIG-10の構造、binary alpha、1x／2x一致結果 | [`52:2947`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=52-2947)（正規20 asset、差分channel byte 0） |
@@ -275,7 +275,8 @@ interface ProgressV1 {
 
 - `localStorage` はClient Componentのマウント後にのみ読む。
 - SSRと初回Client描画では `progressStatus: "loading"` とし、初回／再訪のどちらとも断定しない中立的な画面シェルを表示する。
-- 中立シェルは本画面と同じ外枠寸法を確保し、「進捗を読み込み中」と支援技術へ通知する。操作可能な開始CTAは表示しない。
+- 中立シェルと初回タイトルは同じ `WelcomeScreen` を使用し、同一のsemantic heading「猫とネズミの おいかけっこ」と、1行目「猫を動かすと、ネズミも1マス逃げる。」／2行目「壁と行き止まりを使って、つかまえよう！」の導入文を同じDOMとして継続させる。導入文のFigma正本はDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596) とする。
+- 中立シェルは本画面と同じ外枠寸法を確保し、「進捗を読み込み中」と支援技術へ通知する。操作可能な開始CTAは表示せず、初回タイトルでのみ開始操作と遊び方を表示する。
 - 読み込み完了後に `progressStatus: "ready"` とし、初回タイトルまたはステージ選択を表示する。これによりhydration mismatch、画面のちらつき、主要なレイアウトシフトを防ぐ。
 - 保存不能へ移行した場合は `progressStatus: "memoryOnly"` とするが、ゲーム操作は `ready` と同様に継続する。
 - JSON解析失敗、version不一致、型不正、範囲外値、フィールド間の不変条件違反がある場合は全体を既定値へ戻す。
@@ -476,7 +477,7 @@ Desktop `1440×900` とMobile `390×844` で、次の8状態をそれぞれ作�
 7. ステージクリア
 8. 全クリア
 
-進捗読み込み中、進捗リセット確認、保存失敗bannerは、Desktop `1440×900` とMobile `390×844` の補助状態フレームとして `04 Prototype & Handoff` に作成する。
+進捗読み込み中、進捗リセット確認、保存失敗bannerは、Desktop `1440×900` とMobile `390×844` の補助状態フレームとして `04 Prototype & Handoff` に作成する。読み込み中には6.4の共有導入文を配置し、その正規nodeをDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596)、補正契約を共有データ `chase_game/qa10_loading_shell_v1` とする。
 
 さらに `320×568`、`768×1024`、`844×390`、`1280×720` で制約を検証する。全フレームは本番の日本語コピーを使用し、Lorem ipsumや未確定プレースホルダーを残さない。
 
@@ -952,6 +953,14 @@ type PresentationState =
 
 JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表示する。
 
+リリース前の自動preflightはproduction static exportを配信し、`playwright.qa09.config.ts` と `tests/e2e/qa09-cross-browser.spec.ts` を使用して次のprojectを実行する。
+
+- Playwright Chromium engine、branded Chrome stable、branded Edge stable、Playwright Firefox engine、Linux WebKit preflight。
+- iPhone 16のportrait／landscape WebKit emulation preflight。
+- 各projectで、production response header、起動・Help・必須asset・実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを確認する。
+
+PlaywrightのFirefox／WebKitとiPhone emulationは互換性の早期検出用であり、branded macOS Safariまたは実iOS Safariを認証するものではない。branded Chrome／Edge stableも最新1版だけのpreflightである。したがってQA-09の完了には、自動preflightに加えて、リリース時点の各ブラウザ最新2メジャーと実機のmacOS Safari／iOS Safariで主要フローを手動確認しなければならない。
+
 ### 13.2 性能
 
 - ゲーム開始後のターン解決にネットワーク通信を必要としない。
@@ -960,6 +969,16 @@ JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表
 - レイアウトシフトで盤面や方向操作が移動しないよう、初期サイズを確保する。
 - Lighthouse mobileの目標値はPerformance 90以上、Accessibility 95以上とする。環境差のあるLighthouse値は必須CIゲートにせず、重大な退行の検出に用いる。
 - LCP 2.5秒未満、CLS 0.1未満を目標とする。
+
+QA-10の再現可能な計測契約を次のとおり固定する。
+
+- ターン解決はNode.js 24.18.0で、9×9の最大盤面、履歴30件を持つ通常の有効ターンを対象に500回warm-up後2,000回計測し、nearest-rank p95を16ms未満とする。履歴深さを制限しないUndo契約は維持し、この性能予算の通常状態を30手までと定義する。
+- 入力フィードバックはproduction static exportをChromiumの`1440×900`、CPU 4倍throttlingで開き、有効なキーボード入力20回のDOM phase変化と次の`requestAnimationFrame`までを計測する。両方のnearest-rank p95を100ms未満とし、盤面／D-padのgeometry不変とgameplay中のCLS増分0を必須とする。
+- LCP／CLSは空の保存領域からproduction static exportを開き、fontと画像の読み込み後に安定値を取得する。LCP 2,500ms未満、CLS 0.1未満を自動テストの必須予算とする。
+- Lighthouse 13.3.0はBrotli対応のproduction static server、mobile simulated設定、空の保存領域で3〜9回実行し、既定は3回の中央値を採用する。正規目標はPerformance 90以上、Accessibility 95以上、LCP 2,500ms未満、CLS 0.1未満とする。
+- Lighthouse正規目標は環境差を考慮して情報扱いとする一方、明確な退行をCIで停止するguardrailはPerformance 80以上、Accessibility 95以上、LCP 4,000ms未満、CLS 0.1未満とする。ターン、入力、直接計測したLCP／CLSの予算は必須CIゲートとする。
+
+2026-08-01の基準計測では、ターン解決p95は約0.11msだった。production static exportの直接計測はLCP 124ms／CLS 0.021967、CPU 4倍throttling下20回の入力はphase mutation p95 7.7ms／次frame p95 14.3ms、gameplay CLS増分0で、すべて必須予算内だった。Lighthouse 13.3.0の3回中央値はPerformance 99、Accessibility 100、LCP 1,217.4ms、CLS 0、FCP 1,018.6ms、TBT 83msで、正規目標と退行guardrailの双方を満たした。正規機械可読結果は `test-results/qa10/lighthouse-summary.json` に出力する。
 
 ---
 
@@ -994,6 +1013,7 @@ JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表
 - `enemyStayed`、無効入力、Restart、複数ターン後のUndo、履歴が空になるまでのUndoで向きが契約どおり維持または再構築されること
 - epoch更新後に古いanimation callbackが状態を変更しないこと
 - `PixelAssetManifest` の版、必須key、寸法、row／column順、正規path、node ID、SHA-256形式
+- 9×9盤面・履歴30件の通常ターンをwarm-up 500回後に2,000回計測し、解決時間のp95が16ms未満であること
 
 ### 14.2 Content
 
@@ -1043,6 +1063,10 @@ JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表
 - 破損ストレージからの復旧
 - 保存不可でもゲームを完了できること
 - `next build` の `out/` を静的HTTPサーバーで配信した状態で全シナリオが動作すること
+- QA-09の各自動preflight projectでproduction static exportを開き、response header、起動／Help／asset、Stage 1主要フローと保存復元、Stage 8の9×9盤面、viewport／44px操作領域／整数pixel scaleが成立し、console error、page error、request failure、HTTP 4xx／5xxが0件であること
+- QA-09の自動preflightとは別に、対象ブラウザ最新2メジャー、実macOS Safari、実iOS Safariで主要フローを確認すること
+- production static exportで直接計測したLCP／CLS、CPU 4倍throttling下20回の入力フィードバックp95、geometry、gameplay CLS増分が13.2の必須予算を満たすこと
+- Lighthouse 13.3.0を3回以上実行し、中央値、正規目標の成否、退行guardrailの成否を機械可読JSONへ保存すること
 
 ### 14.5 Visual／Responsive／A11y
 
@@ -1255,6 +1279,11 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:e2e
+npm run test:e2e:visual
+npm run test:e2e:qa07
+npm run test:e2e:qa09
+npm run test:e2e:static
+npm run test:performance
 npm run build
 ```
 

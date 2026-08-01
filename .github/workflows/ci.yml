@@ -60,3 +60,55 @@ jobs:
 
       - name: Production build and static export E2E
         run: npm run test:e2e:static
+
+  qa09-linux-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Set up npm
+        run: npm install --global npm@11.14.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install cross-browser preflight engines
+        run: npx playwright install --with-deps chromium firefox webkit chrome msedge
+
+      - name: Chrome, Edge, Firefox, WebKit, and iPhone preflight
+        run: npm run test:e2e:qa09
+
+  qa10-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Set up npm
+        run: npm install --global npm@11.14.1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Turn, feedback, Web Vitals, and Lighthouse budgets
+        run: npm run test:performance

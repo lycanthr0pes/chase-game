@@ -1,6 +1,7 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
+import { createBrotliCompress, createGzip } from "node:zlib";
 
 const host = "127.0.0.1";
 const port = Number.parseInt(process.env.CHASE_STATIC_PORT ?? "3200", 10);
@@ -25,6 +26,57 @@ const contentTypes = new Map([
   [".webmanifest", "application/manifest+json"],
   [".woff2", "font/woff2"],
 ]);
+
+const compressibleExtensions = new Set([
+  ".css",
+  ".html",
+  ".js",
+  ".json",
+  ".svg",
+  ".txt",
+  ".webmanifest",
+]);
+
+function encodingQuality(accepted, encoding) {
+  let wildcardQuality = 0;
+
+  for (const entry of accepted.split(",")) {
+    const [rawName = "", ...parameters] = entry.trim().split(";");
+    const name = rawName.trim().toLowerCase();
+    const qualityParameter = parameters.find((parameter) =>
+      /^\s*q\s*=/i.test(parameter),
+    );
+    const quality = qualityParameter
+      ? Number.parseFloat(qualityParameter.split("=")[1]?.trim() ?? "")
+      : 1;
+    const normalizedQuality =
+      Number.isFinite(quality) && quality >= 0 && quality <= 1 ? quality : 0;
+
+    if (name === encoding) {
+      return normalizedQuality;
+    }
+    if (name === "*") {
+      wildcardQuality = normalizedQuality;
+    }
+  }
+
+  return wildcardQuality;
+}
+
+function preferredEncoding(request, extension) {
+  if (!compressibleExtensions.has(extension)) {
+    return null;
+  }
+
+  const accepted = request.headers["accept-encoding"] ?? "";
+  const brotliQuality = encodingQuality(accepted, "br");
+  const gzipQuality = encodingQuality(accepted, "gzip");
+
+  if (brotliQuality <= 0 && gzipQuality <= 0) {
+    return null;
+  }
+  return brotliQuality >= gzipQuality ? "br" : "gzip";
+}
 
 function resolveRequestPath(requestUrl) {
   const pathname = decodeURIComponent(
@@ -53,14 +105,29 @@ const server = createServer((request, response) => {
     return;
   }
 
-  response.writeHead(200, {
-    "content-type": contentTypes.get(extname(filePath)) ?? "application/octet-stream",
-  });
+  const extension = extname(filePath);
+  const encoding = preferredEncoding(request, extension);
+  const headers = {
+    "content-type": contentTypes.get(extension) ?? "application/octet-stream",
+  };
+  if (encoding !== null) {
+    headers["content-encoding"] = encoding;
+    headers.vary = "accept-encoding";
+  }
+  response.writeHead(200, headers);
   if (request.method === "HEAD") {
     response.end();
     return;
   }
-  createReadStream(filePath).pipe(response);
+
+  const source = createReadStream(filePath);
+  if (encoding === "br") {
+    source.pipe(createBrotliCompress()).pipe(response);
+  } else if (encoding === "gzip") {
+    source.pipe(createGzip()).pipe(response);
+  } else {
+    source.pipe(response);
+  }
 });
 
 function shutDown() {

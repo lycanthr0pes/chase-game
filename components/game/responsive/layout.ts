@@ -90,6 +90,7 @@ export interface ResponsiveGameLayoutOptions {
   rows?: number;
   columns?: number;
   availableBoardArea?: CssSize;
+  allowScaleOneOverflow?: boolean;
 }
 
 export interface ResponsiveGameLayout {
@@ -220,7 +221,7 @@ function getDerivedBoardArea(
         LOW_HEIGHT_OUTER_INSET * 2 -
         SIDE_RAIL_WIDTH -
         LOW_HEIGHT_SIDE_RAIL_GAP;
-      height = viewport.height - DESKTOP_OUTER_INSET * 2;
+      height = viewport.height - LOW_HEIGHT_OUTER_INSET * 2;
       break;
     case "desktop":
       width =
@@ -247,6 +248,7 @@ export function resolveResponsiveGameLayout({
   rows = 9,
   columns = 9,
   availableBoardArea,
+  allowScaleOneOverflow = false,
 }: ResponsiveGameLayoutOptions): ResponsiveGameLayout {
   const viewport = normalizeSize(
     { width: viewportWidth, height: viewportHeight },
@@ -257,12 +259,19 @@ export function resolveResponsiveGameLayout({
   const available = availableBoardArea
     ? normalizeSize(availableBoardArea, "Available board area")
     : getDerivedBoardArea(viewport, mode, rows, columns);
-  const fittingPixelScale = choosePixelScale({
-    rows,
-    columns,
-    availableWidth: available.width,
-    availableHeight: available.height,
-  });
+  const minimumBoard = getBoardGeometry(rows, columns, 1);
+  const scaleOneFits =
+    minimumBoard.width <= available.width &&
+    minimumBoard.height <= available.height;
+  const fittingPixelScale: PixelScale =
+    allowScaleOneOverflow && !scaleOneFits
+      ? 1
+      : choosePixelScale({
+          rows,
+          columns,
+          availableWidth: available.width,
+          availableHeight: available.height,
+        });
   const pixelScale: PixelScale =
     mode === "mobile" && FIXED_SINGLE_SCALE_MOBILE_WIDTHS.has(viewport.width)
       ? 1

@@ -191,6 +191,13 @@
   }
 }
 
+@media (min-width: 321px) and (max-width: 767px) {
+  .playScreen {
+    align-items: safe start;
+    justify-items: safe center;
+  }
+}
+
 @media (min-width: 768px) {
   .panel {
     position: relative;

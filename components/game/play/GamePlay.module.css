@@ -39,6 +39,9 @@
 }
 
 .gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"] {
+  --mobile-board-size: 168px;
+  --mobile-game-play-size: calc(var(--mobile-board-size) + 324px);
+
   width: 358px;
   max-width: 100%;
   width: round(down, min(100%, 358px), 2px);
@@ -57,6 +60,55 @@
     "controls";
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--space-md);
+}
+
+.gamePlay[data-layout-mode="mobile"][data-board-geometry="7x7"] {
+  --mobile-board-size: 232px;
+}
+
+.gamePlay[data-layout-mode="mobile"][data-board-geometry="9x9"] {
+  --mobile-board-size: 296px;
+}
+
+.gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"][data-pixel-scale="2"] {
+  --mobile-board-size: 336px;
+}
+
+.gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"][data-board-geometry="7x7"][data-pixel-scale="2"] {
+  --mobile-board-size: 464px;
+}
+
+.gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"][data-board-geometry="9x9"][data-pixel-scale="2"] {
+  --mobile-board-size: 592px;
+}
+
+@media (min-width: 321px) and (max-width: 767px) {
+  .gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"] {
+    margin-block-start: max(
+      0px,
+      calc(
+        (
+            100dvh - env(safe-area-inset-top) -
+              env(safe-area-inset-bottom) - 2 * var(--space-lg) -
+              var(--mobile-game-play-size)
+          ) / 2
+      )
+    );
+    margin-block-start: round(
+      down,
+      max(
+        0px,
+        calc(
+          (
+              100dvh - env(safe-area-inset-top) -
+                env(safe-area-inset-bottom) - 2 * var(--space-lg) -
+                var(--mobile-game-play-size)
+            ) / 2
+        )
+      ),
+      1px
+    );
+  }
 }
 
 .gamePlay[data-layout-mode="mobile"] .controlsSlot {

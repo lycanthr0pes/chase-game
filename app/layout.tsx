@@ -8,6 +8,7 @@ import "./typography.css";
 const dotGothic16 = localFont({
   src: "../public/fonts/DotGothic16-Regular.woff2",
   display: "swap",
+  preload: false,
   style: "normal",
   weight: "400",
 });

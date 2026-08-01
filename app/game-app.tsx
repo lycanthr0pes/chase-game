@@ -85,7 +85,10 @@ function Panel({ children, wide = false, className }: PanelProps) {
 }
 
 function useScreenVisualContract() {
-  const layout = useResponsiveGameLayout();
+  // Non-play screens keep the canonical 9x9-derived heading scale. Because
+  // they render no board, a short phone landscape may safely retain scale 1
+  // even when that virtual board would not fit (for example 734x343).
+  const layout = useResponsiveGameLayout({ allowScaleOneOverflow: true });
   const dialogLayout: DialogLayout =
     layout.mode === "mobile" || layout.mode === "compact"
       ? "mobile"
@@ -98,33 +101,18 @@ function useScreenVisualContract() {
   };
 }
 
-function LoadingScreen() {
-  const { headingScale } = useScreenVisualContract();
-
-  return (
-    <section className={styles.screen} data-screen="loading">
-      <Panel>
-        <PixelHeading
-          className={`${styles.pixelHeading} ${styles.titlePixelHeading}`}
-          heading="title"
-          level={1}
-          scale={headingScale}
-        />
-        <StatusBanner message="進捗を読み込み中…" tone="neutral" />
-        <p className={styles.copy}>
-          保存された進捗を確認しています。しばらくお待ちください。
-        </p>
-      </Panel>
-    </section>
-  );
-}
-
-function TitleScreen({ dispatch }: Pick<ScreenProps, "dispatch">) {
+function WelcomeScreen({
+  dispatch,
+  loading,
+}: Pick<ScreenProps, "dispatch"> & { loading: boolean }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const { dialogLayout, headingScale } = useScreenVisualContract();
 
   return (
-    <section className={styles.screen} data-screen="title">
+    <section
+      className={styles.screen}
+      data-screen={loading ? "loading" : "title"}
+    >
       <Panel className={styles.titlePanel}>
         <PixelHeading
           className={`${styles.pixelHeading} ${styles.titlePixelHeading}`}
@@ -136,26 +124,39 @@ function TitleScreen({ dispatch }: Pick<ScreenProps, "dispatch">) {
           <p>猫を動かすと、ネズミも1マス逃げる。</p>
           <p>壁と行き止まりを使って、つかまえよう！</p>
         </div>
-        <PixelChaseIllustration scale={headingScale} />
-        <div className={`${styles.actions} ${styles.titleActions}`}>
-          <Button
-            onClick={() => dispatch({ type: "startStage", stageIndex: 0 })}
-          >
-            ゲームを始める
-          </Button>
-          <Button
-            onClick={() => setHelpOpen(true)}
-            variant="secondary"
-          >
-            遊び方
-          </Button>
-        </div>
-        <p className={styles.muted}>矢印キー / WASD / D-pad</p>
+        {loading ? (
+          <>
+            <StatusBanner message="進捗を読み込み中…" tone="neutral" />
+            <p className={styles.copy}>
+              保存された進捗を確認しています。しばらくお待ちください。
+            </p>
+          </>
+        ) : (
+          <>
+            <PixelChaseIllustration scale={headingScale} />
+            <div className={`${styles.actions} ${styles.titleActions}`}>
+              <Button
+                onClick={() =>
+                  dispatch({ type: "startStage", stageIndex: 0 })
+                }
+              >
+                ゲームを始める
+              </Button>
+              <Button
+                onClick={() => setHelpOpen(true)}
+                variant="secondary"
+              >
+                遊び方
+              </Button>
+            </div>
+            <p className={styles.muted}>矢印キー / WASD / D-pad</p>
+          </>
+        )}
       </Panel>
       <HelpDialog
         layout={dialogLayout}
         onClose={() => setHelpOpen(false)}
-        open={helpOpen}
+        open={!loading && helpOpen}
       />
     </section>
   );
@@ -467,9 +468,9 @@ export function GameScreen({
 }: ScreenProps) {
   switch (state.screen) {
     case "loading":
-      return <LoadingScreen />;
+      return <WelcomeScreen dispatch={dispatch} loading />;
     case "title":
-      return <TitleScreen dispatch={dispatch} />;
+      return <WelcomeScreen dispatch={dispatch} loading={false} />;
     case "stageSelect":
       return (
         <StageSelectScreen

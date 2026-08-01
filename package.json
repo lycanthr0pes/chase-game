@@ -13,7 +13,11 @@
     "test:e2e": "playwright test",
     "test:e2e:visual": "playwright test --config=playwright.visual.config.ts",
     "test:e2e:qa07": "playwright test --config=playwright.qa07.config.ts",
+    "test:e2e:qa09": "playwright test --config=playwright.qa09.config.ts",
+    "test:e2e:qa10": "playwright test --config=playwright.qa10.config.ts",
     "test:e2e:static": "playwright test --config=playwright.static.config.ts",
+    "test:lighthouse": "node scripts/qa10-lighthouse.mjs",
+    "test:performance": "npm run build && vitest run tests/unit/performance.test.ts && npm run test:e2e:qa10 && npm run test:lighthouse",
     "audit": "npm audit --omit=dev"
   },
   "engines": {
@@ -39,9 +43,11 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "@vitejs/plugin-react": "6.0.5",
+    "chrome-launcher": "1.2.1",
     "eslint": "9.39.5",
     "eslint-config-next": "16.2.12",
     "jsdom": "30.0.1",
+    "lighthouse": "13.3.0",
     "sharp": "0.35.3",
     "typescript": "5.9.3",
     "vitest": "4.1.10"

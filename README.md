@@ -4,7 +4,7 @@
 
 ## 現在の状態
 
-- ゲーム仕様: [`SPEC.md`](./SPEC.md) v1.1.1
+- ゲーム仕様: [`SPEC.md`](./SPEC.md) v1.1.2
 - タスク管理: [`TODO.md`](./TODO.md)
 - UI実装ゲート: `OPEN`
 - ゲーム本編: 全10ステージを実装済み
@@ -37,7 +37,9 @@ npm test
 npm run test:e2e
 npm run test:e2e:visual
 npm run test:e2e:qa07
+npm run test:e2e:qa09
 npm run test:e2e:static
+npm run test:performance
 npm run build
 npm run audit
 ```
@@ -46,6 +48,10 @@ npm run audit
 
 `npm run test:e2e:qa07` はDPR 1／2のdevice-pixel block、整数配置、hover／pressed／focus／disabled／locked／blocked／capturedを実Chromiumで検証します。
 
+`npm run test:e2e:qa09` はproduction static exportをChrome、Edge、Firefox、Linux WebKit、iPhone WebKit emulationで開き、起動、主要フロー、保存復元、Stage 8の9×9盤面、44px操作領域、整数pixel配置を自動確認するLinux preflightです。branded macOS Safariと実iOS Safariの正式確認は [`TODO.md`](./TODO.md) の `QA-09` に従って別途行います。
+
 `npm run test:e2e` は主要ゲームフローに加え、axe、アクセシビリティツリー、単一live region、キーボード完結操作、focus復元、矢印キーのスクロール抑止を実Chromiumで検証します。実スクリーンリーダーの聴取確認は [`TODO.md`](./TODO.md) の `QA-08` に従って別途行います。
 
 `npm run test:e2e:static` はproduction build後の `out/` を実HTTP配信して主要フローを検証します。`npm run build` は静的成果物を `out/` へ生成します。
+
+`npm run test:performance` はproduction buildに対し、通常ターンp95、CPU 4倍時の入力フィードバックp95、Web Vitals、Lighthouse 3回中央値と退行guardrailを検証します。

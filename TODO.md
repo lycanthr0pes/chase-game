@@ -2,12 +2,12 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 正本 | [`SPEC.md`](./SPEC.md) v1.1.1 |
+| 正本 | [`SPEC.md`](./SPEC.md) v1.1.2 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | QA Phase／QA-08自動監査・実装修正完了（実スクリーンリーダー確認待ち） |
+| 現在フェーズ | QA Phase／QA-10完了・QA-09自動preflight実装済み（実機・最新2メジャー／QA-08実スクリーンリーダー確認待ち） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 70 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 71 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -26,7 +26,7 @@
 
 | Gate | 状態 | 解除条件 |
 | --- | --- | --- |
-| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.0確定、全10面の再検証済み |
+| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.2確定、全10面の再検証済み |
 | `FIG-GATE` | `OPEN` | 固定基準線、全node ID、Export Manifest、フォント版、同期日を登録済み |
 | `UI-GATE` | `OPEN` | `FIG-GATE` 完了、`UI-01`〜`UI-03` 開始可能 |
 | `RELEASE-GATE` | `BLOCKED` | 本書の全必須タスクと `SPEC.md` 16章の完了条件を達成 |
@@ -68,6 +68,7 @@
 - [x] `FIG-13` 進捗読み込み中、進捗リセット確認、保存失敗の補助状態をDesktop／Mobileで作成する。`depends: FIG-11`
   - Desktopは進捗読み込み中 [`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、進捗リセット確認 [`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗 [`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobileは進捗読み込み中 [`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、進捗リセット確認 [`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗 [`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7)。
   - 読み込み画面は操作CTAを0件にし、リセット確認はstage select→native 4px Scrim→Dialogのlayer順、保存失敗は非モーダルでD-pad／utilityをdefaultのまま維持した。横断監査 [`124:3027`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=124-3027) で2,379 node、178 linked instance、44操作対象を確認し、detached instance、未登録paint、小数座標、回転、opacity逸脱、blur、font／text style欠落、16px未満、44×44px未満、placeholder、viewport外、状態契約違反はすべて0。
+  - QA-10補正として、読み込み中と初回タイトルで同じWelcome shellと導入文DOMを継続する契約をFigmaへ同期した。導入文nodeはDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596)、共有データは `chase_game/qa10_loading_shell_v1`。固定DotGothic16原本とhashは変更せず、統合監査と固定指紋の再算出は `REL-01` で行う。
 - [x] `FIG-14` 320×568、768×1024、844×390、1280×720で整数倍率、横向きサイドレール、safe area、重なり・切れなしを検証する。`depends: FIG-12, FIG-13`
   - 検証フレームは `320×568` [`125:10861`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10861)、`768×1024` [`125:10862`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10862)、`844×390` [`125:10863`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10863)、`1280×720` [`125:10864`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10864)。最大9×9盤面を順に `296px@1x`、`592px@2x`、`296px@1x`、`592px@2x` で配置し、縦積み2件と最大280pxサイドレール2件を本番コピーで確認した。
   - 横断監査は [`130:3055`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=130-3055)。3,408 node、403 linked instance、28操作対象を確認し、viewport、倍率、safe area、重なり、切れ、小数座標、回転、opacity逸脱、blur、font／text style、placeholder、未登録paint／spacing、44×44px未満を含む20分類のfailureはすべて0。共有component正本の余白30プロパティも同値の `space/xs`〜`space/lg` へ接続し、見た目を変えずにtoken bindingを解消した。
@@ -187,7 +188,14 @@
   - Figmaの `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) に二色focus ringを同期し、focus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）と共有補正 `chase_game/ui_baseline_amendment_qa08_focus_v1` を登録した。Dialog／Game Clearのaction containerによる外側ringの切り取りを解消し、4環境で祖先clipなしを検証した。統合指紋は `REL-01` で再算出する。
   - 実スクリーンリーダーによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認は未実施のため、QA-08自体は未完了のままとする。NVDA／VoiceOverを利用できる実機で確認後に完了へ更新する。
 - [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
-- [ ] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
+  - [`playwright.qa09.config.ts`](./playwright.qa09.config.ts) と [`qa09-cross-browser.spec.ts`](./tests/e2e/qa09-cross-browser.spec.ts) にChromium engine、branded Chrome stable、branded Edge stable、Firefox engine、Linux WebKit、iPhone 16 portrait／landscape WebKit emulationの7 projectを登録した。production static exportに対し、各projectでresponse header、起動／Help／必須asset／実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを実行する。
+  - Playwright 1.62.1でproduction static exportのChromiumは3/3、iPhone 16 portrait／landscapeは計6/6成功した。先行engine監査ではFirefox／Desktop WebKitも各3/3成功している。監査で検出した393×659の0.5px配置、734×343の非プレイ画面での誤った9×9 fit判定、同viewportでStage 7〜10の上下余白を過大計算する問題を修正し、production版のStage 8回帰を追加した。branded Chrome／Edgeを含む全7 projectは専用CI jobで実行する。
+  - Linux WebKitとiPhone emulationは実macOS Safari／実iOS Safariの認証ではなく、branded Chrome／Edge preflightも最新1版だけである。QA-08の実スクリーンリーダー確認、対象5ブラウザの最新2メジャー、実macOS Safari、実iOS Safariの主要フローが未確認のため、QA-09は未完了のままとする。
+- [x] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
+  - [`performance.test.ts`](./tests/unit/performance.test.ts) でNode.js 24.18.0、9×9盤面、履歴30件、warm-up 500回後2,000 sampleの通常ターンp95を16ms未満に固定した。代表実測p95は約0.11msだった。
+  - [`qa10-performance.spec.ts`](./tests/e2e/qa10-performance.spec.ts) でproduction static exportのLCP 2,500ms未満／CLS 0.1未満と、Chromium CPU 4倍throttling下20回のinput-to-mutation／input-to-next-RAF p95 100ms未満を自動化した。実測はLCP 124ms／CLS 0.021967、input-to-mutation p95 7.7ms／input-to-next-RAF p95 14.3msで、盤面／D-pad geometry不変、gameplay CLS増分0も確認した。
+  - Lighthouse 13.3.0 mobile simulatedをBrotli対応production static serverで3回計測し、中央値はPerformance 99、Accessibility 100、LCP 1,217.4ms、CLS 0、FCP 1,018.6ms、TBT 83msだった。目標は90／95／2,500ms／0.1、環境退行guardrailは80／95／4,000ms／0.1とし、正規結果を `test-results/qa10/lighthouse-summary.json` へ出力する。
+  - 読み込み中と初回タイトルを共有 `WelcomeScreen` に統合し、semantic headingと2行の導入文DOMを継続させた。固定full WOFF2は変更せず `preload: false` とし、FigmaのDesktop [`183:4595`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4595)／Mobile [`183:4596`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=183-4596)、共有データ `chase_game/qa10_loading_shell_v1` へ同期した。`npm run test:performance` と専用CI jobでターン、入力、Web Vitals、Lighthouse guardrailを継続検証する。
 
 ## 8. リリース判定
 

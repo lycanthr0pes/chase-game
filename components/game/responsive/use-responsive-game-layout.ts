@@ -14,6 +14,7 @@ export interface UseResponsiveGameLayoutOptions {
   rows?: number;
   columns?: number;
   availableBoardArea?: CssSize;
+  allowScaleOneOverflow?: boolean;
   serverViewport?: CssSize;
 }
 
@@ -45,6 +46,7 @@ export function useResponsiveGameLayout({
   rows = 9,
   columns = 9,
   availableBoardArea,
+  allowScaleOneOverflow = false,
   serverViewport = DEFAULT_SERVER_VIEWPORT,
 }: UseResponsiveGameLayoutOptions = {}): ResponsiveGameLayout {
   const serverViewportKey = viewportKey(serverViewport);
@@ -63,8 +65,10 @@ export function useResponsiveGameLayout({
         rows,
         columns,
         availableBoardArea,
+        allowScaleOneOverflow,
       }),
     [
+      allowScaleOneOverflow,
       availableBoardArea,
       columns,
       rows,

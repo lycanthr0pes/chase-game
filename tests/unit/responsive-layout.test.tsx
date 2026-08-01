@@ -81,6 +81,45 @@ describe("responsive layout contract", () => {
     ).toBe(1);
   });
 
+  it("fits a 9x9 board inside the iPhone 16 landscape safe layout", () => {
+    expect(
+      resolveResponsiveGameLayout({
+        viewportWidth: 734,
+        viewportHeight: 343,
+        rows: 9,
+        columns: 9,
+      }),
+    ).toMatchObject({
+      mode: "low-height-landscape",
+      pixelScale: 1,
+      availableBoardArea: { width: 414, height: 319 },
+      boardSize: { width: 296, height: 296 },
+    });
+  });
+
+  it("lets boardless screens retain scale 1 below the minimum board height", () => {
+    const options = {
+      viewportWidth: 734,
+      viewportHeight: 300,
+      rows: 9,
+      columns: 9,
+    } as const;
+
+    expect(() => resolveResponsiveGameLayout(options)).toThrow(
+      "requires at least 296x296 CSS pixels at scale 1",
+    );
+    expect(
+      resolveResponsiveGameLayout({
+        ...options,
+        allowScaleOneOverflow: true,
+      }),
+    ).toMatchObject({
+      mode: "low-height-landscape",
+      pixelScale: 1,
+      boardSize: { width: 296, height: 296 },
+    });
+  });
+
   it.each([
     [320, 568],
     [390, 844],
