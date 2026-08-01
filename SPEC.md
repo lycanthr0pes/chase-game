@@ -958,6 +958,7 @@ JavaScript無効環境は対象外とし、JavaScriptが必要である旨を表
 - Playwright Chromium engine、branded Chrome stable、branded Edge stable、Playwright Firefox engine、Linux WebKit preflight。
 - iPhone 16のportrait／landscape WebKit emulation preflight。
 - 各projectで、production response header、起動・Help・必須asset・実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを確認する。
+- branded Chrome／EdgeがlocalhostのDevTools自動Workspace探索で要求する `/.well-known/appspecific/com.chrome.devtools.json` は、テスト用static serverがworkspaceを公開せず `204` で受理する。このブラウザ内部要求だけをアプリassetの404監査対象外とし、それ以外のconsole error、page error、request failure、HTTP 4xx／5xxは0件を必須とする。
 
 PlaywrightのFirefox／WebKitとiPhone emulationは互換性の早期検出用であり、branded macOS Safariまたは実iOS Safariを認証するものではない。branded Chrome／Edge stableも最新1版だけのpreflightである。したがってQA-09の完了には、自動preflightに加えて、リリース時点の各ブラウザ最新2メジャーと実機のmacOS Safari／iOS Safariで主要フローを手動確認しなければならない。
 
@@ -975,10 +976,10 @@ QA-10の再現可能な計測契約を次のとおり固定する。
 - ターン解決はNode.js 24.18.0で、9×9の最大盤面、履歴30件を持つ通常の有効ターンを対象に500回warm-up後2,000回計測し、nearest-rank p95を16ms未満とする。履歴深さを制限しないUndo契約は維持し、この性能予算の通常状態を30手までと定義する。
 - 入力フィードバックはproduction static exportをChromiumの`1440×900`、CPU 4倍throttlingで開き、有効なキーボード入力20回のDOM phase変化と次の`requestAnimationFrame`までを計測する。両方のnearest-rank p95を100ms未満とし、盤面／D-padのgeometry不変とgameplay中のCLS増分0を必須とする。
 - LCP／CLSは空の保存領域からproduction static exportを開き、fontと画像の読み込み後に安定値を取得する。LCP 2,500ms未満、CLS 0.1未満を自動テストの必須予算とする。
-- Lighthouse 13.3.0はBrotli対応のproduction static server、mobile simulated設定、空の保存領域で3〜9回実行し、既定は3回の中央値を採用する。正規目標はPerformance 90以上、Accessibility 95以上、LCP 2,500ms未満、CLS 0.1未満とする。
+- Lighthouse 13.3.0はBrotli対応のproduction static server、mobile simulated設定で3〜9回実行し、各回ごとに独立した空のChrome profileを起動して、既定は3回の中央値を採用する。正規目標はPerformance 90以上、Accessibility 95以上、LCP 2,500ms未満、CLS 0.1未満とする。
 - Lighthouse正規目標は環境差を考慮して情報扱いとする一方、明確な退行をCIで停止するguardrailはPerformance 80以上、Accessibility 95以上、LCP 4,000ms未満、CLS 0.1未満とする。ターン、入力、直接計測したLCP／CLSの予算は必須CIゲートとする。
 
-2026-08-01の基準計測では、ターン解決p95は約0.11msだった。production static exportの直接計測はLCP 124ms／CLS 0.021967、CPU 4倍throttling下20回の入力はphase mutation p95 7.7ms／次frame p95 14.3ms、gameplay CLS増分0で、すべて必須予算内だった。Lighthouse 13.3.0の3回中央値はPerformance 99、Accessibility 100、LCP 1,217.4ms、CLS 0、FCP 1,018.6ms、TBT 83msで、正規目標と退行guardrailの双方を満たした。正規機械可読結果は `test-results/qa10/lighthouse-summary.json` に出力する。
+2026-08-01の基準計測では、ターン解決p95は約0.11msだった。production static exportの直接計測はLCP 124ms／CLS 0.021967、CPU 4倍throttling下20回の入力はphase mutation p95 7.7ms／次frame p95 14.3ms、gameplay CLS増分0で、すべて必須予算内だった。独立した空のChrome profileを各回に使用したLighthouse 13.3.0の3回中央値はPerformance 100、Accessibility 100、LCP 1,222ms、CLS 0.019、FCP 924ms、TBT 36msで、正規目標と退行guardrailの双方を満たした。正規機械可読結果は `test-results/qa10/lighthouse-summary.json` に出力する。既定のローカル計測は3回、CIはhosted runnerの揺れを平準化するため同じ独立条件で5回の中央値を採用する。
 
 ---
 

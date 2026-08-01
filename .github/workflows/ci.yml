@@ -112,3 +112,5 @@ jobs:
 
       - name: Turn, feedback, Web Vitals, and Lighthouse budgets
         run: npm run test:performance
+        env:
+          CHASE_LIGHTHOUSE_RUNS: "5"

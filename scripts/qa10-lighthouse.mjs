@@ -132,25 +132,12 @@ async function stopProcess(child) {
   }
 }
 
-async function main() {
-  assertConfiguration();
+async function runLighthouseAudit(index) {
   const chromeProfileDirectory = await mkdtemp(
     join(tmpdir(), "chase-qa10-chrome-"),
   );
-  const server = spawn(
-    process.execPath,
-    ["tests/e2e/support/static-export-server.mjs"],
-    {
-      cwd: process.cwd(),
-      env: { ...process.env, CHASE_STATIC_PORT: String(port) },
-      stdio: ["ignore", "pipe", "inherit"],
-    },
-  );
-  server.stdout.on("data", (chunk) => process.stdout.write(chunk));
-
   let chrome;
   try {
-    await waitForServer(server);
     chrome = await launch({
       chromePath: process.env.CHROME_PATH ?? chromium.executablePath(),
       // chrome-launcher converts its profile argument to a Windows path under
@@ -169,30 +156,54 @@ async function main() {
         process.platform === "win32" ? undefined : chromeProfileDirectory,
     });
 
+    const result = await lighthouse(url, {
+      disableFullPageScreenshot: true,
+      formFactor: "mobile",
+      locale: "ja",
+      logLevel: "error",
+      onlyCategories: ["performance", "accessibility"],
+      output: "json",
+      port: chrome.port,
+    });
+    if (result === undefined) {
+      throw new Error(`Lighthouse run ${index + 1} returned no result.`);
+    }
+
+    return {
+      run: index + 1,
+      performance: requireCategoryScore(result.lhr, "performance"),
+      accessibility: requireCategoryScore(result.lhr, "accessibility"),
+      lcpMs: requireNumericAudit(result.lhr, "largest-contentful-paint"),
+      cls: requireNumericAudit(result.lhr, "cumulative-layout-shift"),
+      fcpMs: requireNumericAudit(result.lhr, "first-contentful-paint"),
+      tbtMs: requireNumericAudit(result.lhr, "total-blocking-time"),
+    };
+  } finally {
+    if (chrome !== undefined) {
+      await chrome.kill();
+    }
+    await rm(chromeProfileDirectory, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  assertConfiguration();
+  const server = spawn(
+    process.execPath,
+    ["tests/e2e/support/static-export-server.mjs"],
+    {
+      cwd: process.cwd(),
+      env: { ...process.env, CHASE_STATIC_PORT: String(port) },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  server.stdout.on("data", (chunk) => process.stdout.write(chunk));
+
+  try {
+    await waitForServer(server);
     const runs = [];
     for (let index = 0; index < runCount; index += 1) {
-      const result = await lighthouse(url, {
-        disableFullPageScreenshot: true,
-        formFactor: "mobile",
-        locale: "ja",
-        logLevel: "error",
-        onlyCategories: ["performance", "accessibility"],
-        output: "json",
-        port: chrome.port,
-      });
-      if (result === undefined) {
-        throw new Error(`Lighthouse run ${index + 1} returned no result.`);
-      }
-
-      const run = {
-        run: index + 1,
-        performance: requireCategoryScore(result.lhr, "performance"),
-        accessibility: requireCategoryScore(result.lhr, "accessibility"),
-        lcpMs: requireNumericAudit(result.lhr, "largest-contentful-paint"),
-        cls: requireNumericAudit(result.lhr, "cumulative-layout-shift"),
-        fcpMs: requireNumericAudit(result.lhr, "first-contentful-paint"),
-        tbtMs: requireNumericAudit(result.lhr, "total-blocking-time"),
-      };
+      const run = await runLighthouseAudit(index);
       runs.push(run);
       process.stdout.write(
         `Lighthouse ${index + 1}/${runCount}: performance=${Math.round(run.performance * 100)}, accessibility=${Math.round(run.accessibility * 100)}, LCP=${Math.round(run.lcpMs)}ms, CLS=${run.cls.toFixed(4)}\n`,
@@ -240,9 +251,7 @@ async function main() {
       );
     }
   } finally {
-    chrome?.kill();
     await stopProcess(server);
-    await rm(chromeProfileDirectory, { recursive: true, force: true });
   }
 }
 

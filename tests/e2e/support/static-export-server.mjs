@@ -8,6 +8,8 @@ const port = Number.parseInt(process.env.CHASE_STATIC_PORT ?? "3200", 10);
 const outputRoot = resolve(process.cwd(), "out");
 const outputRootPrefix = `${outputRoot}${sep}`;
 const indexPath = resolve(outputRoot, "index.html");
+const devtoolsDiscoveryPath =
+  "/.well-known/appspecific/com.chrome.devtools.json";
 
 if (!existsSync(indexPath)) {
   throw new Error(
@@ -95,9 +97,23 @@ function resolveRequestPath(requestUrl) {
 }
 
 const server = createServer((request, response) => {
-  const filePath = resolveRequestPath(request.url);
   response.setHeader("x-chase-static-export", "1");
   response.setHeader("cache-control", "no-store");
+
+  const pathname = new URL(
+    request.url ?? "/",
+    `http://${host}:${port}`,
+  ).pathname;
+  if (pathname === devtoolsDiscoveryPath) {
+    // Branded Chrome and Edge inspect this localhost-only DevTools endpoint.
+    // It is unrelated to application assets, so acknowledge discovery without
+    // advertising a workspace or emitting a misleading resource 404.
+    response.writeHead(204);
+    response.end();
+    return;
+  }
+
+  const filePath = resolveRequestPath(request.url);
 
   if (filePath === null || !existsSync(filePath) || !statSync(filePath).isFile()) {
     response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });

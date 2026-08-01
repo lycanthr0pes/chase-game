@@ -147,6 +147,14 @@ async function openProductionApp(page: Page): Promise<void> {
   expect(response?.headers()["x-chase-static-export"]).toBe("1");
 }
 
+async function expectDevtoolsDiscoveryAcknowledged(page: Page): Promise<void> {
+  const response = await page.request.get(
+    "/.well-known/appspecific/com.chrome.devtools.json",
+  );
+  expect(response.status()).toBe(204);
+  expect(response.headers()["x-chase-static-export"]).toBe("1");
+}
+
 async function writeProgress(
   page: Page,
   progress: ProgressSnapshot,
@@ -284,6 +292,7 @@ test("Linux preflight: 起動、Help、アセット読込に実行時エラー�
   page,
 }, testInfo) => {
   await openProductionApp(page);
+  await expectDevtoolsDiscoveryAcknowledged(page);
 
   await expect(page).toHaveTitle("猫とネズミの おいかけっこ");
   await expect(
