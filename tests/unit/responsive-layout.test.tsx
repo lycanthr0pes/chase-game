@@ -219,7 +219,8 @@ describe("responsive CSS contract", () => {
     }
     expect(screenCss).toContain("place-items: safe center");
     expect(dialogCss).toContain("align-items: safe center");
-    expect(dialogCss).toContain("justify-content: safe center");
+    expect(dialogCss).toContain("justify-content: flex-start");
+    expect(dialogCss).toContain("margin-inline-start: round(");
     expect(dialogCss).toContain("max-inline-size: 100%");
   });
 });

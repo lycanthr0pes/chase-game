@@ -5,7 +5,7 @@
   box-sizing: border-box;
   display: flex;
   align-items: safe center;
-  justify-content: safe center;
+  justify-content: flex-start;
   overflow: auto;
   padding-block-start: calc(var(--space-lg) + env(safe-area-inset-top));
   padding-inline-end: calc(var(--space-lg) + env(safe-area-inset-right));
@@ -46,12 +46,26 @@
 
 .dialogDesktop {
   width: 520px;
+  width: round(down, min(100%, 520px), 2px);
+  margin-inline-start: calc((100% - min(100%, 520px)) / 2);
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, 520px)) / 2),
+    1px
+  );
   padding: calc(var(--space-xl) - var(--stroke-heavy));
 }
 
 .dialogMobile {
   width: 342px;
+  width: round(down, min(100%, 342px), 2px);
   max-width: 100%;
+  margin-inline-start: calc((100% - min(100%, 342px)) / 2);
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, 342px)) / 2),
+    1px
+  );
   padding: calc(var(--space-lg) - var(--stroke-heavy));
 }
 

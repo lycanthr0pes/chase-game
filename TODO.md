@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-06完了（次: QA-07〜QA-08） |
+| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-07完了（次: QA-08） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 69 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 70 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -175,7 +175,11 @@
   - FIG-16の20 nodeをPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で再書き出しし、repo PNGと20/20 encoded byte一致、正規化RGBA不一致0pxを確認した。
 - [x] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
   - Desktop `108:3`〜`108:17`、Mobile `108:4`〜`108:18` の正規16 nodeをFigma MCPからPNGで固定し、画面名・node・viewport・寸法・encoded SHA-256、基準線指紋と2変更台帳を [`manifest.json`](./tests/e2e/visual-baselines/manifest.json) へ登録した。PlaywrightはTitle、Stage Select、Play待機、ネズミ移動中、無効入力、Help、Stage Clear、Game Clearを決定的に再現し、`scale: "css"`、DPR 1、差分上限1%で16/16成功した。通常色差閾値は0.22、ライブ文字量が最大のMobile HelpのみFigma／Chromiumのアンチエイリアス差に0.263を使用し、同画面は主要5領域のgeometry±2pxとsemantic colorも個別検証する。locked StageCardはFigma正規画面のdefault色を維持しつつSPEC必須のdisabled属性・輪郭・ピクセルパターン・ハードシャドウを保持し、Helpは正規座標のままライブテキストと操作領域のbox重なりを0にした。変更台帳は `chase_game/ui_baseline_amendment_help_v1` と `chase_game/ui_baseline_amendment_stage3_board_v1`。locked/defaultのFigma variant不整合の正式同期と固定指紋の再算出は `REL-01` で行う。
-- [ ] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
+- [x] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
+  - 正規16画面を390×844／1440×900のDPR 1・2で同じFigma 1x基準線へ `scale: "css"` 比較し、32/32成功した。各実画面で `devicePixelRatio`、`visualViewport.scale === 1`、CSS screenshot寸法も固定した。
+  - 専用 [`playwright.qa07.config.ts`](./playwright.qa07.config.ts) と [`qa07-pixel-states.spec.ts`](./tests/e2e/qa07-pixel-states.spec.ts) を追加し、4環境×3 testの12/12に成功した。`scale: "device"` をSharpでRGBA展開し、Mobile PixelScale 1はDPR 1=`1×1`／DPR 2=`2×2`、Desktop PixelScale 2はDPR 1=`2×2`／DPR 2=`4×4` の全block内channel不一致0、CSS／device sampled RGBA不一致0を確認した。
+  - 5種すべてのPixelHeading、8種すべてのPixelIcon、title illustration、obstacle Tile、Scrim、ready Board、猫の0／40／80／120／160ms整数jump、blockedの8 corner bracket、captured frame 4を実Chromiumで検証した。監査中に見つけたMobile titleの0.5px中央配置は、Figma整数整列slot [`120:10861`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=120-10861) と同じ1px単位のfloor配置へ修正し、SSR Loadingにも同じslotを適用した。Panel／Dialog／GamePlayを偶数幅へ量子化して中央余白をfloorし、title illustration／Buttonも含めて整数座標を維持する。700px幅のPixelScale 2、指定横画面844×390、奇数幅375／393pxのLoading／Title／Stage Select、393pxのHelp Dialog、375pxのStage 3 Board／操作群、1441pxのStage 8 Desktop BoardをDPR 1／2で固定した。
+  - `Button/Primary`、`Button/Secondary`、`IconButton`、`DirectionButton`、`StageCard` のhover／pointer-down pressed／keyboard focus、disabled pattern、Board locked／blocked／capturedをFigma MCPで解決したstate variantへ照合した。色、border、固定寸法、整数配置、4px hard-shadow、highlight／disabled pattern座標、StageCard content offsetを検証し、Buttonはstandard／compact、hug／fillを含む内側stroke相当のpadding補正で全stateの外形とcontent位置を不変にした。DirectionButtonには正本root `69:3277` を付与した。locked StageCardはQA-06記録どおり、正規画面のdefault色とnative disabled・2 patternを維持し、component variantとの正式同期は`REL-01`で行う。
 - [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
   - 自動検証部分は完了済み。8画面状態のaxe critical／serious 0、見出し階層、PixelHeading同文言、Dialog focus、全操作44px以上、盤面要約、live重複なし、猫／ネズミの非色依存spriteをE2Eで確認した。実スクリーンリーダーとグラフィカルコントラストの手動確認を残す。
 - [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`

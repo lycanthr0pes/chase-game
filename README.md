@@ -36,11 +36,14 @@ npm run typecheck
 npm test
 npm run test:e2e
 npm run test:e2e:visual
+npm run test:e2e:qa07
 npm run test:e2e:static
 npm run build
 npm run audit
 ```
 
-`npm run test:e2e:visual` はFigmaの正規16フレームとDesktop／Mobileの実装画面を比較し、画面差分1%以下を検証します。正規PNGはPlaywrightから更新できません。
+`npm run test:e2e:visual` はFigmaの正規16フレームとDesktop／Mobileの実装画面をDPR 1／2で比較し、画面差分1%以下を検証します。正規PNGはPlaywrightから更新できません。
+
+`npm run test:e2e:qa07` はDPR 1／2のdevice-pixel block、整数配置、hover／pressed／focus／disabled／locked／blocked／capturedを実Chromiumで検証します。
 
 `npm run test:e2e:static` はproduction build後の `out/` を実HTTP配信して主要フローを検証します。`npm run build` は静的成果物を `out/` へ生成します。

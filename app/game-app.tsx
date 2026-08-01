@@ -105,7 +105,7 @@ function LoadingScreen() {
     <section className={styles.screen} data-screen="loading">
       <Panel>
         <PixelHeading
-          className={styles.pixelHeading}
+          className={`${styles.pixelHeading} ${styles.titlePixelHeading}`}
           heading="title"
           level={1}
           scale={headingScale}
@@ -127,7 +127,7 @@ function TitleScreen({ dispatch }: Pick<ScreenProps, "dispatch">) {
     <section className={styles.screen} data-screen="title">
       <Panel className={styles.titlePanel}>
         <PixelHeading
-          className={styles.pixelHeading}
+          className={`${styles.pixelHeading} ${styles.titlePixelHeading}`}
           heading="title"
           level={1}
           scale={headingScale}

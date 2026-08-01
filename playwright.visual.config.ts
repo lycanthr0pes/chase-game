@@ -4,7 +4,6 @@ const visualUse = {
   ...devices["Desktop Chrome"],
   browserName: "chromium" as const,
   colorScheme: "light" as const,
-  deviceScaleFactor: 1,
   locale: "ja-JP",
   reducedMotion: "no-preference" as const,
   timezoneId: "Asia/Tokyo",
@@ -31,6 +30,15 @@ export default defineConfig({
       name: "visual-desktop",
       use: {
         ...visualUse,
+        deviceScaleFactor: 1,
+        viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      name: "visual-desktop-dpr2",
+      use: {
+        ...visualUse,
+        deviceScaleFactor: 2,
         viewport: { width: 1440, height: 900 },
       },
     },
@@ -38,6 +46,15 @@ export default defineConfig({
       name: "visual-mobile",
       use: {
         ...visualUse,
+        deviceScaleFactor: 1,
+        viewport: { width: 390, height: 844 },
+      },
+    },
+    {
+      name: "visual-mobile-dpr2",
+      use: {
+        ...visualUse,
+        deviceScaleFactor: 2,
         viewport: { width: 390, height: 844 },
       },
     },

@@ -41,6 +41,14 @@
 .gamePlay[data-layout-mode="mobile"][data-arrangement="stacked"] {
   width: 358px;
   max-width: 100%;
+  width: round(down, min(100%, 358px), 2px);
+  justify-self: start;
+  margin-inline-start: calc((100% - min(100%, 358px)) / 2);
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, 358px)) / 2),
+    1px
+  );
   padding: calc(var(--space-lg) - var(--stroke-thin));
   grid-template-areas:
     "hud"
@@ -59,6 +67,14 @@
 .gamePlay[data-layout-mode="compact"][data-arrangement="stacked"] {
   width: 656px;
   max-width: 100%;
+  width: round(down, min(100%, 656px), 2px);
+  justify-self: start;
+  margin-inline-start: calc((100% - min(100%, 656px)) / 2);
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, 656px)) / 2),
+    1px
+  );
   padding: calc(var(--space-2xl) - var(--stroke-thin));
   grid-template-areas:
     "hud"
@@ -77,6 +93,14 @@
 .gamePlay[data-layout-mode="low-height-landscape"][data-arrangement="side-rail"] {
   width: 616px;
   max-width: 100%;
+  width: round(down, min(100%, 616px), 2px);
+  justify-self: start;
+  margin-inline-start: calc((100% - min(100%, 616px)) / 2);
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, 616px)) / 2),
+    1px
+  );
   padding: calc(var(--space-md) - var(--stroke-thin));
   grid-template-areas:
     "board ."
@@ -100,8 +124,20 @@
 }
 
 .gamePlay[data-layout-mode="desktop"][data-arrangement="side-rail"] {
-  width: fit-content;
+  --desktop-game-play-width: 712px;
+
+  width: var(--desktop-game-play-width);
   max-width: 100%;
+  width: round(down, min(100%, var(--desktop-game-play-width)), 2px);
+  justify-self: start;
+  margin-inline-start: calc(
+    (100% - min(100%, var(--desktop-game-play-width))) / 2
+  );
+  margin-inline-start: round(
+    down,
+    calc((100% - min(100%, var(--desktop-game-play-width))) / 2),
+    1px
+  );
   padding: calc(var(--space-2xl) - var(--stroke-thin));
   grid-template-areas:
     "board ."
@@ -116,6 +152,14 @@
     minmax(0, 1fr) 104px var(--space-lg) 48px var(--space-lg) 204px
     minmax(0, 1fr);
   column-gap: var(--space-2xl);
+}
+
+.gamePlay[data-layout-mode="desktop"][data-board-geometry="7x7"] {
+  --desktop-game-play-width: 840px;
+}
+
+.gamePlay[data-layout-mode="desktop"][data-board-geometry="9x9"] {
+  --desktop-game-play-width: 968px;
 }
 
 .gamePlay[data-layout-mode="desktop"] .controlsSlot {

@@ -9,6 +9,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
+import sharp from "sharp";
 
 import { LEVELS, type ProgressV1 } from "../../lib/game";
 import { encodeProgress, PROGRESS_STORAGE_KEY } from "../../lib/storage";
@@ -51,15 +52,29 @@ const PROJECT_VIEWPORTS = {
     name: "desktop",
     width: 1440,
     height: 900,
+    dpr: 1,
+  },
+  "visual-desktop-dpr2": {
+    name: "desktop",
+    width: 1440,
+    height: 900,
+    dpr: 2,
   },
   "visual-mobile": {
     name: "mobile",
     width: 390,
     height: 844,
+    dpr: 1,
+  },
+  "visual-mobile-dpr2": {
+    name: "mobile",
+    width: 390,
+    height: 844,
+    dpr: 2,
   },
 } as const satisfies Record<
   string,
-  { name: VisualViewport; width: number; height: number }
+  { name: VisualViewport; width: number; height: number; dpr: 1 | 2 }
 >;
 
 const DIRECTION_BUTTON_NAMES = {
@@ -107,7 +122,7 @@ function projectViewport(testInfo: TestInfo) {
     PROJECT_VIEWPORTS as Partial<
       Record<
         string,
-        { name: VisualViewport; width: number; height: number }
+        { name: VisualViewport; width: number; height: number; dpr: 1 | 2 }
       >
     >
   )[testInfo.project.name];
@@ -475,6 +490,11 @@ test.describe("QA-06 canonical Figma visual regression", () => {
         height: viewport.height,
       });
       await PREPARE_STATE[state](page);
+      const deviceContract = await page.evaluate(() => ({
+        dpr: window.devicePixelRatio,
+        zoom: window.visualViewport?.scale ?? 1,
+      }));
+      expect(deviceContract).toEqual({ dpr: viewport.dpr, zoom: 1 });
       await stabilizeForScreenshot(page);
       if (state === "help") {
         if (viewport.name === "mobile") {
@@ -490,6 +510,9 @@ test.describe("QA-06 canonical Figma visual regression", () => {
         fullPage: false,
         scale: "css",
       });
+      const metadata = await sharp(actual).metadata();
+      expect(metadata.width).toBe(viewport.width);
+      expect(metadata.height).toBe(viewport.height);
 
       expect(actual).toMatchSnapshot(baselineName, {
         maxDiffPixelRatio: MAX_DIFF_PIXEL_RATIO,

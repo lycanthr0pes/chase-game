@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:visual": "playwright test --config=playwright.visual.config.ts",
+    "test:e2e:qa07": "playwright test --config=playwright.qa07.config.ts",
     "test:e2e:static": "playwright test --config=playwright.static.config.ts",
     "audit": "npm audit --omit=dev"
   },

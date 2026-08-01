@@ -106,6 +106,7 @@ export function DPad({
           aria-label={DIRECTION_LABELS[direction]}
           className={`${styles.directionButton} ${styles[`direction${direction[0].toUpperCase()}${direction.slice(1)}`]}`}
           data-direction={direction}
+          data-figma-node-id="69:3277"
           disabled={disabled}
           key={direction}
           onClick={() => onMove(direction)}

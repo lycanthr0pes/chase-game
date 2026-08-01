@@ -41,6 +41,8 @@
 }
 
 .button {
+  --button-border-inset: var(--stroke-thin);
+
   position: relative;
   display: inline-flex;
   min-width: var(--size-control-min);
@@ -52,12 +54,16 @@
 }
 
 .buttonStandard {
-  padding: calc(var(--space-md) - var(--stroke-thin)) var(--space-lg);
+  height: 48px;
+  padding-block: calc(var(--space-md) - var(--button-border-inset));
+  padding-inline: calc(var(--space-lg) - var(--button-border-inset));
   line-height: 24px;
 }
 
 .buttonCompact {
-  padding: calc(var(--space-md) - var(--stroke-thin)) var(--space-md);
+  height: var(--size-control-min);
+  padding-block: calc(var(--space-md) - var(--button-border-inset));
+  padding-inline: calc(var(--space-md) - var(--button-border-inset));
   line-height: 20px;
 }
 
@@ -122,6 +128,10 @@
   border-color: var(--color-border-control);
 }
 
+.button:active:not(:disabled) {
+  --button-border-inset: var(--stroke-heavy);
+}
+
 .buttonPrimary:active:not(:disabled) {
   color: var(--color-text-on-action);
   background: var(--color-action-primary);
@@ -142,6 +152,10 @@
   border-width: var(--stroke-focus);
   border-color: var(--color-focus);
   outline: none;
+}
+
+.button:focus-visible {
+  --button-border-inset: var(--stroke-focus);
 }
 
 .buttonPrimary:focus-visible {

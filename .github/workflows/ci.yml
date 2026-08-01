@@ -55,5 +55,8 @@ jobs:
       - name: Canonical Figma visual regression
         run: npm run test:e2e:visual
 
+      - name: DPR and pixel-state regression
+        run: npm run test:e2e:qa07
+
       - name: Production build and static export E2E
         run: npm run test:e2e:static
