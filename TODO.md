@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 4／FIG-16 Pixel Asset Export Manifest完了（次: FIG-17） |
+| 現在フェーズ | Figma Phase 4／FIG-17最終横断監査完了（次: FIG-GATE） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 47 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 48 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -78,7 +78,10 @@
 - [x] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
   - Handoff台帳はassets 01–10 [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559) とassets 11–20 [`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559)。全20 PNGのkey、Figma node ID、正規path、用途、1x寸法、row／column順、正規化RGBA SHA-256を共有データ `chase_game/pixel_asset_manifest_v1` と同一内容で登録した。
   - Plugin APIの透明PNGを `1x`・`contentsOnly`・sRGBで再書き出しし、正規化RGBA hash一致20/20、alpha値は全件 `{0,255}` のみ、20 key／node／path一意、source node解決20/20、寸法・export設定一致20/20を確認した。監査 [`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624) でfont、paint binding、整数geometry、overflowを含む全分類のfailureは0。
-- [ ] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
+- [x] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
+  - 文書専用Text Style 6種を追加し、Cover 5件、Foundations 157件、Components 12件の計174 textを値一致のStyleへ接続した。ランタイム用 `Live Text/*` 5種は変更せず、文字列・寸法・geometry変化は0。
+  - 正規19 public component rootの3,420 source node／622 nested instanceを再監査し、未接続だったspacing 119プロパティとstroke 36プロパティを既存 `space/*`／`stroke/*` へ同値接続した。paint、spacing、stroke、radius、lineage、font、geometryのfailureは0。
+  - 最終横断監査 [`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559) で5ページ、66 Design Source参照、57 Variables、16 alias、11 Text Styles、20 assetを確認した。detached copy、未解決lineage／binding／Style、未登録paint、回転、gradient、blur、placeholder、44px未満は0。各ページと変更componentを含む15点を1x screenshotで再確認し、切れ・重なり・意図しない見た目差はない。
 - [ ] `FIG-GATE` `SPEC.md` 1.1のDesign Source表へFigma URL、固定版、全正規node ID、Manifest、フォント版、同期日を登録し、UI実装ゲートを `OPEN` にする。`depends: FIG-17`
 
 ## 2. プロジェクト基盤
