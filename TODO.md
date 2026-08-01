@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | UI Phase 2／UI-01〜UI-05、QA-03完了（次: UI-06〜UI-07） |
+| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-03・QA-05完了（次: QA-04、QA-06〜QA-08） |
 | UI実装ゲート | `OPEN` |
-| 必須タスク進捗 | 55 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 67 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -140,28 +140,44 @@
 - [x] `UI-04` 進捗読み込み中、初回タイトル、ステージ選択、プレイ、全クリアの単一ページscreen stateを実装する。`depends: UI-01, UI-02, SAVE-04`
   - Desktop／Mobileの正規10 nodeをdesign contextとして、`ProgressSession`を使う `loading → title | stageSelect → play | gameClear` reducerとClient `GameApp`を実装した。初回・再訪・locked stage・明示全クリアをComponent test 5件、Playwright、1x screenshotで確認した。
 - [x] `UI-05` DOM＋CSS Gridの盤面、32／64pxセル、地形layer、Actor layer、`image-rendering` を実装する。`depends: UI-03, ENG-02`
-  - Board [`79:8318`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=79-8318) に準拠し、DOM＋CSS Grid、4px／8px外枠、地形・Actor二層、scale `1 | 2`、sprite crop、整数jump、`crisp-edges`／`pixelated`、盤面要約を実装した。Canvas使用0、Component test 6件を確認した。
-- [ ] `UI-06` HUD、StageCard、StatusBanner、Undo、Restart、Help、Arrow／WASD／D-pad入力をFigma componentと一致させる。`depends: UI-04, UI-05`
-- [ ] `UI-07` 純粋な表示状態機械をBoard、Actor、GameAppへ接続し、初期向き、待機、無効入力、Undo、Restartを描画へ反映する。`depends: UI-05, PRES-05`
-- [ ] `UI-08` 猫160ms→ネズミ160msの4段階整数移動、入力ロック、入力破棄、epochによるcallback無効化をDOMへ接続する。`depends: UI-07`
-- [ ] `UI-09` 捕獲240ms、`capture → captured`、frame-4保持、演出完了後のステージクリアDialogを実装する。`depends: UI-08, ENG-07`
-- [ ] `UI-10` `prefers-reduced-motion` の即時同期、捕獲frame-4、ロック解除、Dialog表示を実装する。`depends: UI-09`
-- [ ] `UI-11` Help、ステージクリア、進捗リセットDialogのフォーカストラップ、Escape、起点復帰、背面入力無効化を実装する。`depends: UI-06`
-- [ ] `UI-12` PixelHeading PNGと同一文言のsemantic heading、猫／ネズミの盤面要約、`aria-live` 通知を実装する。`depends: UI-04, UI-05`
-- [ ] `UI-13` mobile、compact、desktop、低高さlandscapeの配置と、1倍／2倍の最大整数倍率選択を実装する。`depends: UI-06`
-- [ ] `UI-14` 320×568、390×844、768×1024、844×390、1280×720、1440×900でsafe area、hit target、横スクロール、重なり、切れを確認する。`depends: UI-13`
+  - Board [`79:8318`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=79-8318) に準拠し、DOM＋CSS Grid、4px／8px外枠、地形・Feedback・Actor三層、scale `1 | 2`、sprite crop、整数jump、`crisp-edges`／`pixelated`、盤面要約を実装した。Canvasは使用していない。
+- [x] `UI-06` HUD、StageCard、StatusBanner、Undo、Restart、Help、Arrow／WASD／D-pad入力をFigma componentと一致させる。`depends: UI-04, UI-05`
+  - 正規Button／IconButton／D-pad／HUD／StageCard／StatusBannerを実装し、Title、StageSelect、Play、GameClearへ接続した。Arrow／WASD／D-pad、disabled、focus、44px操作領域をComponent／E2Eで確認した。
+- [x] `UI-07` 純粋な表示状態機械をBoard、Actor、GameAppへ接続し、初期向き、待機、無効入力、Undo、Restartを描画へ反映する。`depends: UI-05, PRES-05`
+  - React非依存の`PlaySession` reducerとBoard adapterを`GamePlay`へ接続し、初期向き、待機、無効入力、Undo、Restart、盤面要約をComponent testで確認した。無効入力は盤内の試行先を160ms保持し、Figma Tile [`74:3311`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=74-3311) と同じ8本の2px corner bracketsを整数倍率で描画する。盤外入力ではセルマーカーを出さない。
+- [x] `UI-08` 猫160ms→ネズミ160msの4段階整数移動、入力ロック、入力破棄、epochによるcallback無効化をDOMへ接続する。`depends: UI-07`
+  - 0／40／80／120／160msの整数jump、猫→ネズミの順序、全操作lock、入力非queue、Restart／stage変更／unmount時のtimer破棄をfake timerで確認した。
+- [x] `UI-09` 捕獲240ms、`capture → captured`、frame-4保持、演出完了後のステージクリアDialogを実装する。`depends: UI-08, ENG-07`
+  - 論理クリア直後に`completeStage()`と保存を行い、通常400ms後にframe-4を保持して結果Dialogを表示する。次面、再挑戦、StageSelect、Stage 10の`enterGameCleared()`を実QA列で確認した。
+- [x] `UI-10` `prefers-reduced-motion` の即時同期、捕獲frame-4、ロック解除、Dialog表示を実装する。`depends: UI-09`
+  - `matchMedia`の初期値／change購読／解除を実装し、reduced motionでは同一tickに最終位置、`captured`、frame-4、lock解除、Dialogへ同期することを確認した。
+- [x] `UI-11` Help、ステージクリア、進捗リセットDialogのフォーカストラップ、Escape、起点復帰、背面入力無効化を実装する。`depends: UI-06`
+  - Figma正規Scrimと3 Dialog variantを接続し、Tab循環、Help／ResetのEscape、StageClearのEscape禁止、明示return-focus、背面キー／pointer遮断をComponent／E2Eで確認した。
+  - HelpのAI説明と `P／E／#／O／.` 凡例をFigma `Dialog` [`100:8098`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=100-8098) と正規画面 [`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)／[`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14) へ同期し、スクリーンショットとprototype hotspotを再検証した。変更台帳は `chase_game/ui_baseline_amendment_help_v1`、固定指紋の再算出は `QA-06` 後の `REL-01` で行う。
+- [x] `UI-12` PixelHeading PNGと同一文言のsemantic heading、猫／ネズミの盤面要約、`aria-live` 通知を実装する。`depends: UI-04, UI-05`
+  - 全固定見出しをPixelHeadingへ接続し、同一文言のsemantic heading、盤面サイズ・猫／ネズミ座標・手数・状態の要約、単一のpolite live通知を実装した。
+- [x] `UI-13` mobile、compact、desktop、低高さlandscapeの配置と、1倍／2倍の最大整数倍率選択を実装する。`depends: UI-06`
+  - 4 layout modeの純粋判定、viewport購読、最大整数倍率、4-slot CSS Grid、縦／横utility配置を実装し、Figma responsive nodeの寸法へ接続した。
+- [x] `UI-14` 320×568、390×844、768×1024、844×390、1280×720、1440×900でsafe area、hit target、横スクロール、重なり、切れを確認する。`depends: UI-13`
+  - Stage 8を6 viewportで実ブラウザ計測し、bbox、順序、gap、1x／2x、safe-area、44px、scroll幅・高さ、viewport内配置を6/6 E2Eで確認した。監査で発見した横型HUDのoverflowも修正した。
 
 ## 7. テストと品質保証
 
-- [ ] `QA-01` Component testで全画面状態、入力手段、入力ロック、Dialog、StageCard、保存通知を確認する。`depends: UI-14, SAVE-06`
-- [ ] `QA-02` 猫／ネズミの全方向・全frame、共通anchor、整数offset、待機、Undo、捕獲、reduced motionをComponent testで確認する。`depends: UI-10, PRES-05`
+- [x] `QA-01` Component testで全画面状態、入力手段、入力ロック、Dialog、StageCard、保存通知を確認する。`depends: UI-14, SAVE-06`
+  - VitestとPlaywrightでloading、title、stageSelect、play、Help、Reset、StageClear、GameClear、入力lock、保存失敗通知を確認した。
+- [x] `QA-02` 猫／ネズミの全方向・全frame、共通anchor、整数offset、待機、Undo、捕獲、reduced motionをComponent testで確認する。`depends: UI-10, PRES-05`
+  - 猫／ネズミ×4方向×3 frame×1x／2xの48描画、両Actor・両倍率・4方向のjump 0〜4、捕獲4 frame×両倍率をComponent testで網羅した。共通anchor、待機、Undo、reduced motionはPixel Asset／PlaySession／GamePlay testと合わせて確認した。
 - [x] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
   - 20 PNGのidentity／寸法／alpha／hashに加え、猫・ネズミ全24 cropの非空・最大24×24・中央anchor・接地下端、sheet coverage、捕獲4 frameの非空・一意性、tile／icon／heading bboxを26 testで検証した。
 - [ ] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
-- [ ] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
+  - Stage 1／10の正規QA列、即時保存、再挑戦、解放、再読込、Arrow／WASD、Undo、Restart、破損修復、Stage 1のmemory-only継続はE2E確認済み。全10面を順に解くフロー、ベスト更新、リセット確定、保存不能での全クリア、静的配信下の全シナリオを残す。
+- [x] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
+  - FIG-16の20 nodeをPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で再書き出しし、repo PNGと20/20 encoded byte一致、正規化RGBA不一致0pxを確認した。
 - [ ] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
+  - 16状態の決定的なPlaywright再現手順と正規geometryを監査済み。Title illustration、Game Clear copy、Help、Stage 3の正規マップ・猫／ネズミ位置・捕獲状態・無効入力マーカーをFigmaと実装へ同期し、Desktop／Mobile正規フレームをMCP screenshotで再検証した。変更台帳は `chase_game/ui_baseline_amendment_help_v1` と `chase_game/ui_baseline_amendment_stage3_board_v1`。16画面の自動baseline比較と固定指紋の再算出は未完了。
 - [ ] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
 - [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
+  - 自動検証部分は完了済み。8画面状態のaxe critical／serious 0、見出し階層、PixelHeading同文言、Dialog focus、全操作44px以上、盤面要約、live重複なし、猫／ネズミの非色依存spriteをE2Eで確認した。実スクリーンリーダーとグラフィカルコントラストの手動確認を残す。
 - [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
 - [ ] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
 

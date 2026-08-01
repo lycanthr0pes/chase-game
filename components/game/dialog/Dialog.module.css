@@ -1,0 +1,267 @@
+.modalLayer {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
+  padding-block-start: calc(var(--space-lg) + env(safe-area-inset-top));
+  padding-inline-end: calc(var(--space-lg) + env(safe-area-inset-right));
+  padding-block-end: calc(var(--space-lg) + env(safe-area-inset-bottom));
+  padding-inline-start: calc(var(--space-lg) + env(safe-area-inset-left));
+  isolation: isolate;
+}
+
+.scrim {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: var(--space-xs) var(--space-xs);
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.dialog {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--stroke-heavy) solid var(--color-border-control);
+  border-radius: var(--radius-none);
+  box-shadow: var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
+  outline: none;
+  transition: none;
+}
+
+.dialogDesktop {
+  width: 520px;
+  padding: calc(var(--space-xl) - var(--stroke-heavy));
+}
+
+.dialogMobile {
+  width: 342px;
+  max-width: 100%;
+  padding: calc(var(--space-lg) - var(--stroke-heavy));
+}
+
+.titleRow {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.bodyCopy,
+.legendLabel,
+.liveTitle {
+  width: 100%;
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.bodyCopy {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.compactCopy {
+  line-height: 20px;
+}
+
+.liveTitle {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.dialogDesktop .liveTitle {
+  width: 420px;
+}
+
+.dialogMobile .liveTitle {
+  width: 258px;
+}
+
+.controlLegend {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.legendLabel {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.dialogDesktop .legendLabel {
+  height: 24px;
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.dialogActions {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.dialogActions > button {
+  width: auto;
+  height: 48px;
+  min-height: 48px;
+  flex: 1 1 0;
+  padding-top: calc(var(--space-md) - var(--stroke-thin));
+  padding-bottom: calc(var(--space-md) - var(--stroke-thin));
+}
+
+.dialogMobile .dialogActions {
+  flex-direction: column;
+}
+
+.dialogMobile .dialogActions > button {
+  width: 100%;
+  flex: 0 0 48px;
+}
+
+.resultRow {
+  display: flex;
+  width: 100%;
+  height: 104px;
+  flex: 0 0 104px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.resultCard {
+  position: relative;
+  width: 280px;
+  height: 104px;
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-grid);
+}
+
+.resultCardNewBest {
+  border-color: var(--color-success);
+}
+
+.resultContent {
+  position: absolute;
+  top: 31px;
+  left: 11px;
+  display: flex;
+  width: 256px;
+  height: 64px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.resultPrimaryRow,
+.resultSecondaryRow {
+  display: grid;
+  width: 256px;
+  align-items: center;
+  column-gap: var(--space-sm);
+  grid-template-columns: 112px 104px var(--size-icon);
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.resultPrimaryRow {
+  height: 32px;
+  flex: 0 0 32px;
+}
+
+.resultSecondaryRow {
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.resultNumber {
+  font-size: 20px;
+  line-height: 24px;
+  text-align: right;
+}
+
+.newBestBadge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: flex;
+  width: 104px;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 var(--space-xs);
+  color: var(--color-text-on-action);
+  font-size: 16px;
+  line-height: 20px;
+  background: var(--color-success);
+}
+
+.newBestPatternOne,
+.newBestPatternTwo,
+.newBestPatternThree {
+  position: absolute;
+  width: var(--space-xs);
+  height: var(--space-xs);
+  background: var(--color-success);
+}
+
+.newBestPatternOne {
+  top: 3px;
+  left: 3px;
+}
+
+.newBestPatternTwo {
+  top: 7px;
+  left: 7px;
+}
+
+.newBestPatternThree {
+  top: 11px;
+  left: 11px;
+}
+
+@media (max-width: 389px) {
+  .modalLayer {
+    padding-block-start: calc(var(--space-sm) + env(safe-area-inset-top));
+    padding-inline-end: calc(var(--space-sm) + env(safe-area-inset-right));
+    padding-block-end: calc(var(--space-sm) + env(safe-area-inset-bottom));
+    padding-inline-start: calc(var(--space-sm) + env(safe-area-inset-left));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition: none;
+  }
+}

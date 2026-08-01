@@ -1,0 +1,663 @@
+.pixelIcon {
+  display: block;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  flex: 0 0 var(--size-icon);
+  overflow: hidden;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: var(--size-icon) var(--size-icon);
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.button,
+.iconButton,
+.directionButton,
+.stageCard {
+  box-sizing: border-box;
+  margin: 0;
+  appearance: none;
+  border: var(--stroke-thin) solid var(--color-border-control);
+  border-radius: var(--radius-none);
+  box-shadow: var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
+  font: inherit;
+  font-synthesis: none;
+  cursor: pointer;
+  transition: none;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  min-width: var(--size-control-min);
+  min-height: var(--size-control-min);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  white-space: nowrap;
+}
+
+.buttonStandard {
+  padding: calc(var(--space-md) - var(--stroke-thin)) var(--space-lg);
+  line-height: 24px;
+}
+
+.buttonCompact {
+  padding: calc(var(--space-md) - var(--stroke-thin)) var(--space-md);
+  line-height: 20px;
+}
+
+.buttonFill {
+  width: 240px;
+}
+
+.buttonHug {
+  width: fit-content;
+}
+
+.buttonPrimary {
+  color: var(--color-text-on-action);
+  background: var(--color-action-primary);
+}
+
+.buttonSecondary {
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.buttonLabel {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: 16px;
+}
+
+.buttonIconFrame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-border-control);
+}
+
+.buttonPrimary:hover:not(:disabled),
+.buttonSecondary:hover:not(:disabled),
+.iconButton:hover:not(:disabled),
+.directionButton:hover:not(:disabled),
+.stageCard:hover:not(:disabled) {
+  background: var(--color-canvas);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  color: var(--color-text-on-action);
+  background: var(--color-action-primary);
+}
+
+.button:active:not(:disabled),
+.iconButton:active:not(:disabled),
+.directionButton:active:not(:disabled),
+.stageCard:active:not(:disabled) {
+  border-width: var(--stroke-heavy);
+  border-color: var(--color-border-control);
+}
+
+.buttonPrimary:active:not(:disabled) {
+  color: var(--color-text-on-action);
+  background: var(--color-action-primary);
+}
+
+.buttonSecondary:active:not(:disabled),
+.iconButton:active:not(:disabled),
+.directionButton:active:not(:disabled),
+.stageCard:active:not(:disabled) {
+  color: var(--color-text-primary);
+  background: var(--color-board);
+}
+
+.button:focus-visible,
+.iconButton:focus-visible,
+.directionButton:focus-visible,
+.stageCard:focus-visible {
+  border-width: var(--stroke-focus);
+  border-color: var(--color-focus);
+  outline: none;
+}
+
+.buttonPrimary:focus-visible {
+  color: var(--color-text-on-action);
+  background: var(--color-action-primary);
+  border-color: var(--color-action-highlight);
+}
+
+.button:disabled,
+.iconButton:disabled,
+.directionButton:disabled,
+.stageCard:disabled {
+  color: var(--color-text-disabled);
+  background: var(--color-action-disabled);
+  border-color: var(--color-border-subtle);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.hoverHighlight,
+.disabledPatternA,
+.disabledPatternB {
+  position: absolute;
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+}
+
+.hoverHighlight {
+  top: 2px;
+  right: 3px;
+  left: 3px;
+  height: 2px;
+  background: var(--color-action-highlight);
+}
+
+.buttonSecondary .hoverHighlight,
+.iconButton .hoverHighlight,
+.directionButton .hoverHighlight {
+  background: var(--color-action-primary);
+}
+
+.button:hover:not(:disabled) > .hoverHighlight,
+.iconButton:hover:not(:disabled) > .hoverHighlight,
+.directionButton:hover:not(:disabled) > .hoverHighlight,
+.stageCard:hover:not(:disabled) > .hoverHighlight {
+  display: block;
+}
+
+.disabledPatternA,
+.disabledPatternB {
+  width: var(--space-xs);
+  height: var(--space-xs);
+  background: var(--color-border-subtle);
+}
+
+.disabledPatternA {
+  top: 3px;
+  left: 3px;
+}
+
+.disabledPatternB {
+  right: 3px;
+  bottom: 3px;
+}
+
+.button:disabled > .disabledPatternA,
+.button:disabled > .disabledPatternB,
+.iconButton:disabled > .disabledPatternA,
+.iconButton:disabled > .disabledPatternB,
+.directionButton:disabled > .disabledPatternA,
+.directionButton:disabled > .disabledPatternB,
+.stageCard:disabled > .disabledPatternA,
+.stageCard:disabled > .disabledPatternB {
+  display: block;
+}
+
+.iconButton {
+  position: relative;
+  display: flex;
+  width: var(--size-control-min);
+  height: var(--size-control-min);
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.dPad {
+  display: grid;
+  width: 144px;
+  height: 144px;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+}
+
+.directionButton {
+  position: relative;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+}
+
+.directionUp {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.directionRight {
+  grid-row: 2;
+  grid-column: 3;
+}
+
+.directionDown {
+  grid-row: 3;
+  grid-column: 2;
+}
+
+.directionLeft {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.keyHint {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 16px;
+  font-synthesis: none;
+  line-height: 20px;
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-border-control);
+  border-radius: var(--radius-none);
+  box-shadow: var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
+}
+
+.keyHintActive {
+  background: var(--color-board);
+  border-width: var(--stroke-heavy);
+  box-shadow: none;
+}
+
+.keyHintLetter {
+  display: block;
+  width: var(--size-icon);
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+}
+
+.hud {
+  display: flex;
+  width: 280px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-border-control);
+}
+
+.hudHorizontal {
+  height: 64px;
+  padding: calc(var(--space-sm) - var(--stroke-thin));
+  flex-direction: row;
+}
+
+.hudStacked {
+  height: 104px;
+  padding: calc(var(--space-md) - var(--stroke-thin));
+  flex-direction: column;
+}
+
+.hudMetrics {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.hudHorizontal .hudMetrics {
+  width: 120px;
+  height: 48px;
+  flex-direction: column;
+}
+
+.hudStacked .hudMetrics {
+  width: 256px;
+  height: 24px;
+  flex-direction: row;
+  gap: var(--space-lg);
+}
+
+.hudMetric {
+  display: flex;
+  width: 120px;
+  height: 24px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.hudHorizontal .hudMetric {
+  flex-basis: 24px;
+}
+
+.hudStacked .hudMetric {
+  flex-basis: 120px;
+}
+
+.hudMetricLabel,
+.hudMetricValue {
+  display: flex;
+  height: 24px;
+  align-items: center;
+}
+
+.hudMetricLabel {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.hudMetricValue {
+  justify-content: flex-end;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: right;
+}
+
+.hudMetric:first-child .hudMetricLabel {
+  width: 64px;
+}
+
+.hudMetric:first-child .hudMetricValue {
+  width: 48px;
+}
+
+.hudMetric:nth-child(2) .hudMetricLabel {
+  width: 32px;
+}
+
+.hudMetric:nth-child(2) .hudMetricValue {
+  width: 80px;
+}
+
+.phaseBadge {
+  display: flex;
+  height: 48px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: calc(var(--space-xs) - var(--stroke-thin));
+  background: var(--color-canvas);
+  border: var(--stroke-thin) solid var(--color-border-control);
+}
+
+.hudHorizontal .phaseBadge {
+  width: 136px;
+}
+
+.hudStacked .phaseBadge {
+  width: 256px;
+}
+
+.phaseIndicator {
+  width: var(--space-xs);
+  height: 40px;
+  flex: 0 0 var(--space-xs);
+  background: var(--color-cat);
+}
+
+.hud[data-phase="mouse-turn"] .phaseIndicator {
+  background: var(--color-mouse);
+}
+
+.hud[data-phase="cleared"] .phaseIndicator {
+  background: var(--color-success);
+}
+
+.phaseLabel {
+  display: flex;
+  height: 40px;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.stageCard {
+  position: relative;
+  display: block;
+  width: 144px;
+  height: 104px;
+  padding: 0;
+  color: var(--color-text-primary);
+  text-align: left;
+  background: var(--color-surface);
+}
+
+.stageCardContent {
+  position: absolute;
+  top: 11px;
+  left: 3px;
+  display: flex;
+  width: 136px;
+  height: 80px;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+.stageCard:focus-visible .stageCardContent {
+  top: 10px;
+  left: 2px;
+}
+
+.stageCard:active:not(:disabled) .stageCardContent {
+  top: 9px;
+  left: 1px;
+}
+
+.stageRow,
+.progressLabel,
+.bestRow {
+  display: flex;
+  width: 136px;
+  height: 24px;
+  flex: 0 0 24px;
+  align-items: center;
+}
+
+.stageRow,
+.bestRow {
+  gap: var(--space-sm);
+}
+
+.stageLabel {
+  width: 64px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.stageNumber {
+  width: 40px;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: right;
+}
+
+.progressLabel {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.bestLabel {
+  width: 48px;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.bestNumber {
+  display: flex;
+  width: 80px;
+  justify-content: flex-end;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: right;
+}
+
+.bestNumber > span {
+  width: var(--size-icon);
+  text-align: left;
+}
+
+.stageCard > .hoverHighlight {
+  right: auto;
+  left: 3px;
+  width: 136px;
+}
+
+.stageCard > .disabledPatternB {
+  right: auto;
+  bottom: auto;
+  top: 95px;
+  left: 135px;
+}
+
+.pixelChaseIllustration {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  overflow: hidden;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.illustrationTile,
+.illustrationActor {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.illustrationActor {
+  position: absolute;
+  top: 0;
+}
+
+.statusBanner {
+  position: relative;
+  display: flex;
+  width: 280px;
+  min-height: 48px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: calc(var(--space-md) - var(--stroke-thin));
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: var(--stroke-thin) solid var(--color-grid);
+}
+
+.toneIndicator {
+  width: var(--space-xs);
+  height: 24px;
+  flex: 0 0 var(--space-xs);
+  background: var(--color-grid);
+}
+
+.statusMessage {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 16px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.tonePattern {
+  position: absolute;
+  width: var(--space-xs);
+  height: var(--space-xs);
+  background: var(--color-grid);
+}
+
+.tonePattern[data-pattern-index="1"] {
+  top: 3px;
+  right: 3px;
+}
+
+.tonePattern[data-pattern-index="2"] {
+  top: 7px;
+  right: 7px;
+}
+
+.tonePattern[data-pattern-index="3"] {
+  top: 11px;
+  right: 11px;
+}
+
+.statusInvalid {
+  border-color: var(--color-invalid);
+}
+
+.statusInvalid .toneIndicator,
+.statusInvalid .tonePattern {
+  background: var(--color-invalid);
+}
+
+.statusSuccess {
+  border-color: var(--color-success);
+}
+
+.statusSuccess .toneIndicator,
+.statusSuccess .tonePattern {
+  background: var(--color-success);
+}
+
+.utilityActions {
+  display: flex;
+  align-items: center;
+}
+
+.utilityActionsHorizontal {
+  flex-direction: row;
+  gap: var(--space-lg);
+}
+
+.utilityActionsVertical {
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .iconButton,
+  .directionButton,
+  .stageCard,
+  .keyHint {
+    transition: none;
+  }
+}

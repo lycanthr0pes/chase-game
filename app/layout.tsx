@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
@@ -15,6 +15,12 @@ const dotGothic16 = localFont({
 export const metadata: Metadata = {
   title: "猫とネズミの おいかけっこ",
   description: "猫でネズミを追い詰めるターン制パズル",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 interface RootLayoutProps {

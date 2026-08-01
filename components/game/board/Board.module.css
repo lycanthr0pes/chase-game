@@ -28,8 +28,12 @@
   z-index: 0;
 }
 
-.actorLayer {
+.feedbackLayer {
   z-index: 1;
+}
+
+.actorLayer {
+  z-index: 2;
 }
 
 .tile,
@@ -43,4 +47,14 @@
 
 .actor {
   position: relative;
+}
+
+.feedbackCell {
+  position: relative;
+}
+
+.blockedMarker {
+  position: absolute;
+  display: block;
+  background: var(--color-action-highlight);
 }

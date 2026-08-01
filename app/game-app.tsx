@@ -1,17 +1,44 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useReducer,
   useRef,
+  useState,
   type Dispatch,
   type ReactNode,
 } from "react";
 
-import { LEVELS } from "@/lib/game";
 import {
+  HelpDialog,
+  ProgressResetDialog,
+  StageClearDialog,
+  type DialogLayout,
+} from "@/components/game/dialog";
+import { LiveRegion, PixelHeading } from "@/components/game/a11y";
+import { GamePlay, type PlaySession } from "@/components/game/play";
+import { useResponsiveGameLayout } from "@/components/game/responsive";
+import {
+  Button,
+  PixelChaseIllustration,
+  StageCard,
+  StatusBanner,
+  type StageProgress,
+} from "@/components/game/ui";
+import {
+  LEVELS,
+  completeStage,
+  enterGameCleared,
+  type GameState,
+} from "@/lib/game";
+import {
+  confirmProgressReset,
+  consumeSaveFailureNotice,
   createLocalStorageAdapter,
   initializeProgressSession,
+  persistProgress,
+  type ProgressStorageAdapter,
 } from "@/lib/storage";
 
 import styles from "./game-app.module.css";
@@ -22,37 +49,68 @@ import {
   type GameAppState,
 } from "./game-screen-state";
 
+export interface StageCompletionResult {
+  moves: number;
+  bestMoves: number;
+  isNewBest: boolean;
+}
+
+type StageCompletionHandler = (
+  clearedState: GameState,
+) => StageCompletionResult;
+
 interface ScreenProps {
   dispatch: Dispatch<GameAppAction>;
   state: GameAppState;
+  onConfirmProgressReset?: () => void;
+  onStageCleared?: StageCompletionHandler;
 }
+
+const SAVE_FAILURE_MESSAGE = "保存できません。続けて遊べます";
 
 interface PanelProps {
   children: ReactNode;
   wide?: boolean;
+  className?: string;
 }
 
-function Panel({ children, wide = false }: PanelProps) {
+function Panel({ children, wide = false, className }: PanelProps) {
+  const classes = [styles.panel, wide ? styles.widePanel : null, className]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className={`${styles.panel} ${wide ? styles.widePanel : ""}`}>
-      {children}
-    </div>
+    <div className={classes}>{children}</div>
   );
 }
 
+function useScreenVisualContract() {
+  const layout = useResponsiveGameLayout();
+  const dialogLayout: DialogLayout =
+    layout.mode === "mobile" || layout.mode === "compact"
+      ? "mobile"
+      : "desktop";
+
+  return {
+    dialogLayout,
+    headingScale: layout.pixelScale,
+    isMobile: layout.mode === "mobile",
+  };
+}
+
 function LoadingScreen() {
+  const { headingScale } = useScreenVisualContract();
+
   return (
     <section className={styles.screen} data-screen="loading">
       <Panel>
-        <h1 className={styles.heading}>猫とネズミの おいかけっこ</h1>
-        <p
-          aria-atomic="true"
-          aria-live="polite"
-          className={styles.status}
-          role="status"
-        >
-          進捗を読み込み中…
-        </p>
+        <PixelHeading
+          className={styles.pixelHeading}
+          heading="title"
+          level={1}
+          scale={headingScale}
+        />
+        <StatusBanner message="進捗を読み込み中…" tone="neutral" />
         <p className={styles.copy}>
           保存された進捗を確認しています。しばらくお待ちください。
         </p>
@@ -62,75 +120,44 @@ function LoadingScreen() {
 }
 
 function TitleScreen({ dispatch }: Pick<ScreenProps, "dispatch">) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { dialogLayout, headingScale } = useScreenVisualContract();
+
   return (
     <section className={styles.screen} data-screen="title">
-      <Panel>
-        <h1 className={styles.heading}>猫とネズミの おいかけっこ</h1>
+      <Panel className={styles.titlePanel}>
+        <PixelHeading
+          className={styles.pixelHeading}
+          heading="title"
+          level={1}
+          scale={headingScale}
+        />
         <div className={styles.copy}>
           <p>猫を動かすと、ネズミも1マス逃げる。</p>
           <p>壁と行き止まりを使って、つかまえよう！</p>
         </div>
-        <div className={styles.actions}>
-          <button
-            className={`${styles.button} ${styles.primaryButton}`}
+        <PixelChaseIllustration scale={headingScale} />
+        <div className={`${styles.actions} ${styles.titleActions}`}>
+          <Button
             onClick={() => dispatch({ type: "startStage", stageIndex: 0 })}
-            type="button"
           >
             ゲームを始める
-          </button>
+          </Button>
+          <Button
+            onClick={() => setHelpOpen(true)}
+            variant="secondary"
+          >
+            遊び方
+          </Button>
         </div>
         <p className={styles.muted}>矢印キー / WASD / D-pad</p>
       </Panel>
+      <HelpDialog
+        layout={dialogLayout}
+        onClose={() => setHelpOpen(false)}
+        open={helpOpen}
+      />
     </section>
-  );
-}
-
-type StageProgress = "completed" | "current" | "locked";
-
-interface StageButtonProps {
-  bestMoves: number | undefined;
-  onSelect: () => void;
-  progress: StageProgress;
-  stageNumber: number;
-}
-
-function StageButton({
-  bestMoves,
-  onSelect,
-  progress,
-  stageNumber,
-}: StageButtonProps) {
-  const isLocked = progress === "locked";
-  const progressLabel =
-    progress === "completed"
-      ? "クリア済み"
-      : progress === "current"
-        ? "いまのステージ"
-        : "ロック中";
-  const accessibleName = [
-    `ステージ${stageNumber}`,
-    progressLabel,
-    bestMoves === undefined ? null : `ベスト${bestMoves}手`,
-  ]
-    .filter(Boolean)
-    .join("、");
-
-  return (
-    <button
-      aria-current={progress === "current" ? "step" : undefined}
-      aria-label={accessibleName}
-      className={styles.stageButton}
-      disabled={isLocked}
-      onClick={onSelect}
-      type="button"
-    >
-      <span className={styles.stageRow}>
-        <span>ステージ</span>
-        <span>{stageNumber}</span>
-      </span>
-      <span>{progressLabel}</span>
-      {bestMoves === undefined ? null : <span>ベスト {bestMoves}手</span>}
-    </button>
   );
 }
 
@@ -147,12 +174,12 @@ function StageGrid({ dispatch, state }: ScreenProps) {
             : "locked";
 
         return (
-          <StageButton
+          <StageCard
             bestMoves={state.session.progress.bestMovesByStage[level.id]}
             key={level.id}
             onSelect={() => dispatch({ type: "startStage", stageIndex })}
             progress={progress}
-            stageNumber={stageIndex + 1}
+            stage={stageIndex + 1}
           />
         );
       })}
@@ -160,118 +187,298 @@ function StageGrid({ dispatch, state }: ScreenProps) {
   );
 }
 
-function StageSelectScreen({ dispatch, state }: ScreenProps) {
+function StageSelectScreen({
+  dispatch,
+  onConfirmProgressReset,
+  state,
+}: ScreenProps) {
   const continueStageIndex = state.session.progress.highestUnlocked - 1;
+  const completed = new Set(state.session.progress.completed);
+  const allStagesCompleted = LEVELS.every((level) => completed.has(level.id));
+  const { dialogLayout, headingScale } = useScreenVisualContract();
 
   return (
     <section className={styles.screen} data-screen="stage-select">
       <Panel wide>
-        <h1 className={styles.heading}>ステージをえらぶ</h1>
+        <PixelHeading
+          className={styles.pixelHeading}
+          heading="stage-select"
+          level={1}
+          scale={headingScale}
+        />
         <p className={styles.copy}>
           クリアしたステージは何度でも遊べます。自己ベストを更新しよう！
         </p>
         <StageGrid dispatch={dispatch} state={state} />
         <div className={styles.actions}>
-          <button
-            className={`${styles.button} ${styles.primaryButton}`}
-            onClick={() =>
-              dispatch({ type: "startStage", stageIndex: continueStageIndex })
-            }
-            type="button"
-          >
-            続きから
-          </button>
-          <button
+          {allStagesCompleted ? null : (
+            <Button
+              onClick={() =>
+                dispatch({ type: "startStage", stageIndex: continueStageIndex })
+              }
+              width="fill"
+            >
+              続きから
+            </Button>
+          )}
+          <Button
             aria-expanded={state.session.resetConfirmationOpen}
             aria-haspopup="dialog"
-            className={styles.button}
             onClick={() => dispatch({ type: "requestProgressReset" })}
-            type="button"
+            variant="secondary"
+            width="fill"
           >
             進捗をリセット
-          </button>
+          </Button>
         </div>
         <p className={styles.muted}>
           自己ベストはクリアしたステージに表示されます
         </p>
       </Panel>
+      <ProgressResetDialog
+        layout={dialogLayout}
+        onCancel={() => dispatch({ type: "cancelProgressReset" })}
+        onReset={onConfirmProgressReset ?? (() => undefined)}
+        open={state.session.resetConfirmationOpen}
+      />
     </section>
   );
 }
 
-function PlayScreen({ state }: Pick<ScreenProps, "state">) {
-  const stageNumber = (state.session.selectedStageIndex ?? 0) + 1;
+function PlayScreen({
+  dispatch,
+  state,
+  onStageCleared,
+}: ScreenProps) {
+  const stageIndex = state.session.selectedStageIndex ?? 0;
+  const stageNumber = stageIndex + 1;
+  const level = LEVELS[stageIndex] ?? LEVELS[0];
+  const layout = useResponsiveGameLayout({
+    rows: level.map.length,
+    columns: level.map[0]?.length ?? 1,
+  });
+  const dialogLayout: DialogLayout =
+    layout.mode === "mobile" || layout.mode === "compact"
+      ? "mobile"
+      : "desktop";
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [result, setResult] = useState<StageCompletionResult | null>(null);
+  const [runId, setRunId] = useState(0);
+  const screenHeadingRef = useRef<HTMLHeadingElement>(null);
+  const helpButtonRef = useRef<HTMLButtonElement>(null);
+  const clearedGameStateRef = useRef<GameState | null>(null);
+  const resultRef = useRef<StageCompletionResult | null>(null);
+
+  const recordStageClear = useCallback(
+    (playSession: PlaySession) => {
+      const previousBest =
+        state.session.progress.bestMovesByStage[level.id];
+      const fallbackBest =
+        previousBest === undefined
+          ? playSession.game.turnCount
+          : Math.min(previousBest, playSession.game.turnCount);
+      const completion = onStageCleared?.(playSession.game) ?? {
+        moves: playSession.game.turnCount,
+        bestMoves: fallbackBest,
+        isNewBest:
+          previousBest === undefined ||
+          playSession.game.turnCount < previousBest,
+      };
+
+      clearedGameStateRef.current = playSession.game;
+      resultRef.current = completion;
+      setResult(completion);
+    }, [level.id, onStageCleared, state.session.progress.bestMovesByStage],
+  );
+
+  const showStageClearDialog = useCallback(() => {
+    if (resultRef.current !== null) {
+      setHelpOpen(false);
+      setDialogOpen(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (runId > 0) {
+      screenHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [runId]);
+
+  function clearResult(): void {
+    clearedGameStateRef.current = null;
+    resultRef.current = null;
+    setResult(null);
+    setDialogOpen(false);
+    setHelpOpen(false);
+  }
+
+  function nextStage(): void {
+    if (stageIndex === LEVELS.length - 1) {
+      const clearedGameState = clearedGameStateRef.current;
+      if (clearedGameState === null) {
+        throw new Error("The final-stage clear state is unavailable.");
+      }
+      const gameClearedState = enterGameCleared(
+        clearedGameState,
+        state.session.progress,
+      );
+      clearResult();
+      dispatch({ type: "showGameClear", gameState: gameClearedState });
+      return;
+    }
+    clearResult();
+    dispatch({ type: "startStage", stageIndex: stageIndex + 1 });
+  }
+
+  function replayStage(): void {
+    clearResult();
+    dispatch({ type: "clearSaveFailureNotice" });
+    setRunId((value) => value + 1);
+  }
+
+  function showStageSelect(): void {
+    clearResult();
+    dispatch({ type: "showStageSelect" });
+  }
 
   return (
-    <section className={styles.screen} data-screen="play">
-      <Panel>
-        <h1 className={styles.visuallyHidden}>ステージ {stageNumber}</h1>
-        <div aria-label="ゲーム情報" className={styles.playMetrics} role="group">
-          <span>ステージ {stageNumber}</span>
-          <span>手数 0</span>
-          <span>猫の番</span>
-        </div>
-        <p
-          aria-atomic="true"
-          aria-live="polite"
-          className={styles.status}
-          role="status"
-        >
-          猫を動かしてください
-        </p>
-      </Panel>
+    <section
+      className={`${styles.screen} ${styles.playScreen}`}
+      data-screen="play"
+    >
+      <h1
+        className={styles.visuallyHidden}
+        ref={screenHeadingRef}
+        tabIndex={-1}
+      >
+        ステージ {stageNumber}
+      </h1>
+      <GamePlay
+        arrangement={layout.arrangement}
+        hudLayout={layout.hudLayout}
+        interactionDisabled={dialogOpen || helpOpen}
+        helpButtonRef={helpButtonRef}
+        key={`${stageIndex}:${runId}`}
+        onCaptured={showStageClearDialog}
+        onHelp={() => {
+          if (!dialogOpen) {
+            setHelpOpen(true);
+          }
+        }}
+        onStageCleared={recordStageClear}
+        responsiveMode={layout.mode}
+        scale={layout.pixelScale}
+        stageIndex={stageIndex}
+        utilityLayout={layout.utilityLayout}
+      />
+      <HelpDialog
+        layout={dialogLayout}
+        onClose={() => setHelpOpen(false)}
+        open={helpOpen && !dialogOpen}
+        returnFocusRef={helpButtonRef}
+      />
+      <StageClearDialog
+        bestMoves={result?.bestMoves ?? 0}
+        isNewBest={result?.isNewBest ?? false}
+        layout={dialogLayout}
+        moves={result?.moves ?? 0}
+        nextActionLabel={
+          stageIndex === LEVELS.length - 1
+            ? "ゲームクリアへ"
+            : "次のステージ"
+        }
+        onNextStage={nextStage}
+        onReplay={replayStage}
+        onStageSelect={showStageSelect}
+        open={dialogOpen && result !== null}
+      />
     </section>
   );
 }
 
 function GameClearScreen({ dispatch, state }: ScreenProps) {
+  const { headingScale, isMobile } = useScreenVisualContract();
+
   return (
     <section className={styles.screen} data-screen="game-clear">
-      <Panel wide>
-        <h1 className={styles.heading}>ゲームクリア</h1>
-        <p className={styles.copy}>
+      <Panel className={styles.gameClearPanel} wide>
+        <PixelHeading
+          className={styles.pixelHeading}
+          heading="game-clear"
+          level={1}
+          scale={headingScale}
+        />
+        <p className={`${styles.copy} ${styles.desktopOnly}`}>
+          全10ステージ クリア！
+          猫とネズミの追いかけっこを遊んでくれてありがとう。
+        </p>
+        <p className={`${styles.copy} ${styles.mobileOnly}`}>
           全10ステージ クリア！ 遊んでくれてありがとう。
         </p>
-        <p
-          aria-atomic="true"
-          aria-live="polite"
-          className={`${styles.status} ${styles.successStatus}`}
-          role="status"
-        >
-          全10ステージをクリア！
-        </p>
+        <StatusBanner
+          announce={false}
+          className={styles.desktopOnly}
+          message="全10ステージをクリア！"
+          tone="success"
+        />
         <StageGrid dispatch={dispatch} state={state} />
-        <div className={styles.actions}>
-          <button
-            className={`${styles.button} ${styles.primaryButton}`}
+        <div className={`${styles.actions} ${styles.gameClearActions}`}>
+          <Button
             onClick={() => dispatch({ type: "startStage", stageIndex: 0 })}
-            type="button"
+            size={isMobile ? "compact" : "standard"}
+            width="fill"
           >
             ステージ1から遊ぶ
-          </button>
-          <button
-            className={styles.button}
+          </Button>
+          <Button
             onClick={() => dispatch({ type: "showStageSelect" })}
-            type="button"
+            size={isMobile ? "compact" : "standard"}
+            variant="secondary"
+            width="fill"
           >
             ステージ選択へ戻る
-          </button>
+          </Button>
         </div>
+        <p className={`${styles.muted} ${styles.desktopOnly}`}>
+          好きなステージを選んで、自己ベストを更新できます
+        </p>
       </Panel>
+      <LiveRegion
+        deferInitialAnnouncement
+        message="猫がネズミを捕まえ、全10ステージをクリアしました。"
+      />
     </section>
   );
 }
 
-export function GameScreen({ dispatch, state }: ScreenProps) {
+export function GameScreen({
+  dispatch,
+  state,
+  onConfirmProgressReset,
+  onStageCleared,
+}: ScreenProps) {
   switch (state.screen) {
     case "loading":
       return <LoadingScreen />;
     case "title":
       return <TitleScreen dispatch={dispatch} />;
     case "stageSelect":
-      return <StageSelectScreen dispatch={dispatch} state={state} />;
+      return (
+        <StageSelectScreen
+          dispatch={dispatch}
+          onConfirmProgressReset={onConfirmProgressReset}
+          state={state}
+        />
+      );
     case "play":
-      return <PlayScreen state={state} />;
+      return (
+        <PlayScreen
+          dispatch={dispatch}
+          onStageCleared={onStageCleared}
+          state={state}
+        />
+      );
     case "gameClear":
       return <GameClearScreen dispatch={dispatch} state={state} />;
   }
@@ -279,11 +486,67 @@ export function GameScreen({ dispatch, state }: ScreenProps) {
 
 export function GameApp() {
   const initialized = useRef(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const storageAdapterRef = useRef<ProgressStorageAdapter | null>(null);
   const [state, dispatch] = useReducer(
     gameAppReducer,
     undefined,
     createInitialGameAppState,
   );
+
+  const handleStageCleared = useCallback(
+    (clearedState: GameState): StageCompletionResult => {
+      const adapter = storageAdapterRef.current;
+      if (adapter === null) {
+        throw new Error("Progress storage is not initialized.");
+      }
+
+      const level = LEVELS[clearedState.stageIndex];
+      if (level === undefined) {
+        throw new RangeError("Cleared stage is outside the level registry.");
+      }
+      const previousBest = state.session.progress.bestMovesByStage[level.id];
+      const progress = completeStage(
+        LEVELS,
+        state.session.progress,
+        clearedState,
+      );
+      const persisted = persistProgress(state.session, progress, adapter);
+      const notice = consumeSaveFailureNotice(persisted);
+      dispatch({
+        type: "replaceSession",
+        session: notice.session,
+        showSaveFailureNotice: notice.shouldNotify,
+      });
+
+      const bestMoves = progress.bestMovesByStage[level.id];
+      if (bestMoves === undefined) {
+        throw new Error("Completed progress must contain a best move count.");
+      }
+      return {
+        moves: clearedState.turnCount,
+        bestMoves,
+        isNewBest:
+          previousBest === undefined || clearedState.turnCount < previousBest,
+      };
+    },
+    [state.session],
+  );
+
+  const handleConfirmProgressReset = useCallback(() => {
+    const adapter = storageAdapterRef.current;
+    if (adapter === null) {
+      throw new Error("Progress storage is not initialized.");
+    }
+
+    const resetSession = confirmProgressReset(state.session, adapter);
+    const notice = consumeSaveFailureNotice(resetSession);
+    dispatch({
+      type: "progressResetConfirmed",
+      session: notice.session,
+      showSaveFailureNotice: notice.shouldNotify,
+    });
+  }, [state.session]);
 
   useEffect(() => {
     if (initialized.current) {
@@ -297,13 +560,42 @@ export function GameApp() {
       getItem: (key) => window.localStorage.getItem(key),
       setItem: (key, value) => window.localStorage.setItem(key, value),
     });
-    const session = initializeProgressSession(adapter, LEVELS);
-    dispatch({ type: "sessionInitialized", session });
+    storageAdapterRef.current = adapter;
+    const initializedSession = initializeProgressSession(adapter, LEVELS);
+    const notice = consumeSaveFailureNotice(initializedSession);
+    dispatch({
+      type: "sessionInitialized",
+      session: notice.session,
+      showSaveFailureNotice: notice.shouldNotify,
+    });
   }, []);
 
+  useEffect(() => {
+    const heading = mainRef.current?.querySelector<HTMLElement>("h1");
+    heading?.focus({ preventScroll: true });
+  }, [state.screen, state.session.selectedStageIndex]);
+
   return (
-    <main aria-label="ゲーム初期化領域" data-testid="app-root">
-      <GameScreen dispatch={dispatch} state={state} />
+    <main
+      aria-label="ゲーム初期化領域"
+      data-testid="app-root"
+      ref={mainRef}
+    >
+      {state.saveFailureNoticeVisible ? (
+        <div
+          className={styles.saveFailureNotice}
+          data-layer-priority="above-dialog"
+          data-testid="save-failure-notice"
+        >
+          <StatusBanner message={SAVE_FAILURE_MESSAGE} tone="invalid" />
+        </div>
+      ) : null}
+      <GameScreen
+        dispatch={dispatch}
+        onConfirmProgressReset={handleConfirmProgressReset}
+        onStageCleared={handleStageCleared}
+        state={state}
+      />
     </main>
   );
 }

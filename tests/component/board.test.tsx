@@ -160,6 +160,45 @@ describe("Board", () => {
     });
   });
 
+  it("renders the Figma blocked-feedback corner brackets at integer scale", () => {
+    render(
+      <Board
+        blockedPosition={{ row: 0, col: 2 }}
+        scale={2}
+        summary="3行3列。右上のマスには進めません。"
+        terrain={FLOOR_3X3}
+      />,
+    );
+
+    const feedback = screen.getByTestId("board-blocked-feedback");
+    const markers = feedback.querySelectorAll("[data-marker]");
+
+    expect(feedback).toHaveAttribute("data-figma-node-id", "74:3311");
+    expect(feedback).toHaveStyle({
+      gridColumnStart: "3",
+      gridRowStart: "1",
+      width: "64px",
+      height: "64px",
+    });
+    expect(markers).toHaveLength(8);
+    expect(markers[0]).toHaveStyle({
+      left: "4px",
+      top: "4px",
+      width: "16px",
+      height: "4px",
+    });
+    expect(markers[7]).toHaveStyle({
+      left: "56px",
+      top: "44px",
+      width: "4px",
+      height: "16px",
+    });
+    expect(screen.getByTestId("board-feedback-layer")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
   it("rejects fractional coordinates, invalid scales and non-rectangular terrain", () => {
     expect(() =>
       render(
@@ -198,6 +237,17 @@ describe("Board", () => {
         />,
       ),
     ).toThrow("rectangular");
+
+    expect(() =>
+      render(
+        <Board
+          blockedPosition={{ row: 3, col: 0 }}
+          scale={1}
+          summary="invalid"
+          terrain={FLOOR_3X3}
+        />,
+      ),
+    ).toThrow("Blocked position");
   });
 });
 

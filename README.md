@@ -6,9 +6,13 @@
 
 - ゲーム仕様: [`SPEC.md`](./SPEC.md) v1.1.0
 - タスク管理: [`TODO.md`](./TODO.md)
-- UI実装ゲート: `CLOSED`
+- UI実装ゲート: `OPEN`
+- ゲーム本編: 全10ステージを実装済み
+- Figma Design Source: [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz)
 
-Figma Design Sourceが登録されるまで、画面、CSS、Pixel Assetの実装は開始しません。現在のNext.jsページは視覚値を持たない初期化用ルートだけです。
+Figmaを見た目の正本、`SPEC.md`を挙動の正本として、ドット絵の盤面、決定論的なネズミAI、Undo／Restart、進捗保存、ステージ選択、全クリアまでを実装しています。
+
+操作は矢印キー、WASD、画面上のD-padに対応しています。進捗と各ステージの最少手数はブラウザの`localStorage`へ保存されます。
 
 ## 開発環境
 

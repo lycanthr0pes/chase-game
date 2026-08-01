@@ -346,7 +346,7 @@ export function createTurnPresentationPlan(
     return {
       facings: { ...facingsBefore },
       timeline: {
-        durationMs: 0,
+        durationMs: 160,
         frames: [
           {
             atMs: 0,
@@ -358,6 +358,10 @@ export function createTurnPresentationPlan(
               inputLocked: false,
               epoch,
             },
+          },
+          {
+            atMs: 160,
+            state: idle,
           },
         ],
       },

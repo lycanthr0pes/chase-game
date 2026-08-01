@@ -37,11 +37,23 @@ export interface BoardProps {
   terrain: readonly (readonly TerrainKind[])[];
   actors?: readonly BoardActorView[];
   capture?: BoardCaptureView;
+  blockedPosition?: Position;
   scale: PixelScale;
   state?: BoardVisualState;
   summary: string;
   className?: string;
 }
+
+const BLOCKED_MARKERS = [
+  { name: "top-left-horizontal", left: 2, top: 2, width: 8, height: 2 },
+  { name: "top-left-vertical", left: 2, top: 2, width: 2, height: 8 },
+  { name: "top-right-horizontal", left: 22, top: 2, width: 8, height: 2 },
+  { name: "top-right-vertical", left: 28, top: 2, width: 2, height: 8 },
+  { name: "bottom-left-horizontal", left: 2, top: 28, width: 8, height: 2 },
+  { name: "bottom-left-vertical", left: 2, top: 22, width: 2, height: 8 },
+  { name: "bottom-right-horizontal", left: 22, top: 28, width: 8, height: 2 },
+  { name: "bottom-right-vertical", left: 28, top: 22, width: 2, height: 8 },
+] as const;
 
 function assertPosition(
   position: Position,
@@ -108,10 +120,23 @@ function captureStyle(
   };
 }
 
+function blockedMarkerStyle(
+  marker: (typeof BLOCKED_MARKERS)[number],
+  scale: PixelScale,
+): CSSProperties {
+  return {
+    left: `${marker.left * scale}px`,
+    top: `${marker.top * scale}px`,
+    width: `${marker.width * scale}px`,
+    height: `${marker.height * scale}px`,
+  };
+}
+
 export function Board({
   terrain,
   actors = [],
   capture,
+  blockedPosition,
   scale,
   state = "ready",
   summary,
@@ -141,6 +166,9 @@ export function Board({
   }
   if (capture !== undefined) {
     assertPosition(capture.position, rows, columns, "Capture position");
+  }
+  if (blockedPosition !== undefined) {
+    assertPosition(blockedPosition, rows, columns, "Blocked position");
   }
 
   const gridStyle: CSSProperties = {
@@ -193,6 +221,36 @@ export function Board({
                 />
               );
             }),
+          )}
+        </div>
+
+        <div
+          aria-hidden="true"
+          className={`${styles.layer} ${styles.feedbackLayer}`}
+          data-testid="board-feedback-layer"
+          style={gridStyle}
+        >
+          {blockedPosition === undefined ? null : (
+            <div
+              className={styles.feedbackCell}
+              data-figma-node-id="74:3311"
+              data-testid="board-blocked-feedback"
+              style={{
+                gridColumnStart: blockedPosition.col + 1,
+                gridRowStart: blockedPosition.row + 1,
+                width: `${geometry.cellSize}px`,
+                height: `${geometry.cellSize}px`,
+              }}
+            >
+              {BLOCKED_MARKERS.map((marker) => (
+                <span
+                  className={styles.blockedMarker}
+                  data-marker={marker.name}
+                  key={marker.name}
+                  style={blockedMarkerStyle(marker, scale)}
+                />
+              ))}
+            </div>
           )}
         </div>
 

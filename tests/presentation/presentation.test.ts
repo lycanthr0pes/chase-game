@@ -60,7 +60,7 @@ describe("presentation facings", () => {
 describe("turn presentation plans", () => {
   const facings = { cat: "right", mouse: "left" } as const;
 
-  it("keeps an invalid input unlocked and preserves facings", () => {
+  it("shows an invalid input unlocked for 160ms and preserves facings", () => {
     const plan = createTurnPresentationPlan(
       before,
       [{ type: "invalidMove", direction: "up" }],
@@ -69,11 +69,19 @@ describe("turn presentation plans", () => {
     );
 
     expect(plan.facings).toEqual(facings);
-    expect(plan.timeline.durationMs).toBe(0);
+    expect(plan.timeline.durationMs).toBe(160);
     expect(plan.timeline.frames[0]?.state).toMatchObject({
       phase: "blocked",
       inputLocked: false,
       epoch: 4,
+    });
+    expect(plan.timeline.frames[1]).toMatchObject({
+      atMs: 160,
+      state: {
+        phase: "idle",
+        inputLocked: false,
+        epoch: 4,
+      },
     });
   });
 

@@ -1,5 +1,6 @@
-import { LEVELS } from "@/lib/game";
+import { LEVELS, type GameState } from "@/lib/game";
 import {
+  cancelProgressReset as cancelProgressResetSession,
   createLoadingProgressSession,
   requestProgressReset,
   selectStage,
@@ -16,19 +17,37 @@ export type GameScreen =
 export interface GameAppState {
   screen: GameScreen;
   session: ProgressSession;
+  saveFailureNoticeVisible: boolean;
 }
 
 export type GameAppAction =
-  | { type: "sessionInitialized"; session: ProgressSession }
+  | {
+      type: "sessionInitialized";
+      session: ProgressSession;
+      showSaveFailureNotice?: boolean;
+    }
+  | {
+      type: "replaceSession";
+      session: ProgressSession;
+      showSaveFailureNotice?: boolean;
+    }
   | { type: "startStage"; stageIndex: number }
   | { type: "showStageSelect" }
-  | { type: "showGameClear" }
-  | { type: "requestProgressReset" };
+  | { type: "showGameClear"; gameState: GameState }
+  | { type: "requestProgressReset" }
+  | { type: "cancelProgressReset" }
+  | {
+      type: "progressResetConfirmed";
+      session: ProgressSession;
+      showSaveFailureNotice?: boolean;
+    }
+  | { type: "clearSaveFailureNotice" };
 
 export function createInitialGameAppState(): GameAppState {
   return {
     screen: "loading",
     session: createLoadingProgressSession(),
+    saveFailureNoticeVisible: false,
   };
 }
 
@@ -59,7 +78,25 @@ export function gameAppReducer(
 
       return {
         session: action.session,
-        screen: action.session.isFirstVisit ? "title" : "stageSelect",
+        screen: action.session.isFirstVisit
+          ? "title"
+          : hasCompletedEveryStage(action.session)
+            ? "gameClear"
+            : "stageSelect",
+        saveFailureNoticeVisible: action.showSaveFailureNotice ?? false,
+      };
+    }
+    case "replaceSession": {
+      if (action.session.progressStatus === "loading") {
+        return state;
+      }
+
+      return {
+        ...state,
+        session: action.session,
+        saveFailureNoticeVisible:
+          state.saveFailureNoticeVisible ||
+          (action.showSaveFailureNotice ?? false),
       };
     }
     case "startStage": {
@@ -70,6 +107,7 @@ export function gameAppReducer(
       return {
         screen: "play",
         session: selectStage(state.session, action.stageIndex),
+        saveFailureNoticeVisible: false,
       };
     }
     case "showStageSelect": {
@@ -80,16 +118,22 @@ export function gameAppReducer(
       return {
         screen: "stageSelect",
         session: selectStage(state.session, null),
+        saveFailureNoticeVisible: false,
       };
     }
     case "showGameClear": {
-      if (!hasCompletedEveryStage(state.session)) {
+      if (
+        !hasCompletedEveryStage(state.session) ||
+        action.gameState.phase !== "gameCleared" ||
+        action.gameState.stageIndex !== LEVELS.length - 1
+      ) {
         return state;
       }
 
       return {
         screen: "gameClear",
         session: selectStage(state.session, null),
+        saveFailureNoticeVisible: false,
       };
     }
     case "requestProgressReset": {
@@ -105,5 +149,30 @@ export function gameAppReducer(
         session: requestProgressReset(state.session),
       };
     }
+    case "cancelProgressReset": {
+      if (!state.session.resetConfirmationOpen) {
+        return state;
+      }
+
+      return {
+        ...state,
+        session: cancelProgressResetSession(state.session),
+      };
+    }
+    case "progressResetConfirmed": {
+      if (action.session.progressStatus === "loading") {
+        return state;
+      }
+
+      return {
+        screen: "title",
+        session: action.session,
+        saveFailureNoticeVisible: action.showSaveFailureNotice ?? false,
+      };
+    }
+    case "clearSaveFailureNotice":
+      return state.saveFailureNoticeVisible
+        ? { ...state, saveFailureNoticeVisible: false }
+        : state;
   }
 }

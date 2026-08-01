@@ -2,10 +2,25 @@
   box-sizing: border-box;
   min-block-size: 100dvh;
   display: grid;
-  place-items: center;
-  padding: var(--space-lg);
+  place-items: safe center;
+  overflow: auto;
+  padding-block-start: calc(var(--space-lg) + env(safe-area-inset-top));
+  padding-inline-end: calc(var(--space-lg) + env(safe-area-inset-right));
+  padding-block-end: calc(var(--space-lg) + env(safe-area-inset-bottom));
+  padding-inline-start: calc(var(--space-lg) + env(safe-area-inset-left));
   background: var(--color-canvas);
   color: var(--color-text-primary);
+}
+
+.playScreen {
+  overflow: auto;
+}
+
+.saveFailureNotice {
+  position: fixed;
+  z-index: 20;
+  top: calc(var(--space-lg) + env(safe-area-inset-top));
+  right: calc(var(--space-lg) + env(safe-area-inset-right));
 }
 
 .panel {
@@ -15,7 +30,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-xl);
-  padding: var(--space-2xl);
+  padding: calc(var(--space-2xl) - var(--stroke-thin));
   overflow: hidden;
   border: var(--stroke-thin) solid var(--color-border-control);
   background: var(--color-surface);
@@ -28,45 +43,32 @@
   gap: var(--space-lg);
 }
 
-.heading,
 .copy,
 .copy p,
-.muted,
-.status {
+.muted {
   margin: 0;
 }
 
-.heading {
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1;
+.pixelHeading {
+  max-inline-size: 100%;
 }
 
-.heading,
 .copy,
 .muted {
   text-align: center;
 }
 
 .copy p + p {
-  margin-block-start: var(--space-xs);
+  margin-block-start: 0;
 }
 
 .muted {
   color: var(--color-text-muted);
+  line-height: 20px;
 }
 
-.status {
-  box-sizing: border-box;
-  inline-size: min(100%, 280px);
-  min-block-size: 48px;
-  padding: var(--space-md);
-  border: var(--stroke-thin) solid var(--color-grid);
-  background: var(--color-surface);
-}
-
-.successStatus {
-  border-color: var(--color-success);
+.mobileOnly {
+  display: none;
 }
 
 .actions {
@@ -76,70 +78,18 @@
   gap: var(--space-lg);
 }
 
-.button,
-.stageButton {
-  min-block-size: var(--size-control-min);
-  border: var(--stroke-thin) solid var(--color-border-control);
-  border-radius: var(--radius-none);
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  box-shadow:
-    var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
-  cursor: pointer;
-}
-
-.button {
-  min-inline-size: 240px;
-  padding: var(--space-md) var(--space-lg);
-}
-
-.primaryButton {
-  background: var(--color-action-primary);
-  color: var(--color-text-on-action);
-}
-
-.button:focus-visible,
-.stageButton:focus-visible {
-  outline: var(--stroke-focus) solid var(--color-focus);
-  outline-offset: var(--stroke-focus);
-}
-
-.stageButton:disabled {
-  background: var(--color-action-disabled);
-  color: var(--color-text-disabled);
-  box-shadow: none;
-  cursor: default;
+.titleActions {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
 }
 
 .stageGrid {
   inline-size: 100%;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, 144px);
+  justify-content: center;
   gap: var(--space-lg);
-}
-
-.stageButton {
-  box-sizing: border-box;
-  min-block-size: 104px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-md);
-  text-align: start;
-}
-
-.stageRow,
-.playMetrics {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-lg);
-}
-
-.playMetrics {
-  inline-size: min(100%, 280px);
-  flex-wrap: wrap;
-  padding: var(--space-md);
-  border: var(--stroke-thin) solid var(--color-border-control);
 }
 
 .visuallyHidden {
@@ -155,24 +105,32 @@
 }
 
 @media (max-width: 767px) {
-  .heading {
-    font-size: 1rem;
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: block;
   }
 
   .panel,
   .widePanel {
     gap: var(--space-md);
-    padding: var(--space-lg);
+    padding: calc(var(--space-lg) - var(--stroke-thin));
   }
 
-  .stageGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .titlePanel {
+    gap: var(--space-lg);
+  }
+
+  .gameClearPanel,
+  .actions.gameClearActions {
     gap: var(--space-sm);
   }
 
-  .stageButton {
-    min-block-size: 104px;
-    padding: var(--space-xs);
+  .stageGrid {
+    grid-template-columns: repeat(2, 144px);
+    gap: var(--space-sm);
   }
 
   .actions {
@@ -182,7 +140,45 @@
     gap: var(--space-md);
   }
 
-  .button {
-    inline-size: min(100%, 240px);
+  .titleActions {
+    gap: var(--space-lg);
+  }
+}
+
+@media (min-width: 768px) {
+  .panel {
+    position: relative;
+    top: var(--space-sm);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .stageGrid {
+    grid-template-columns: repeat(4, 144px);
+    gap: var(--space-sm);
+  }
+}
+
+@media (max-width: 359px) {
+  .stageGrid {
+    grid-template-columns: 144px;
+  }
+}
+
+@media (max-width: 320px) and (max-height: 568px) {
+  .playScreen {
+    padding-block-start: calc(var(--space-xl) + env(safe-area-inset-top));
+    padding-inline-end: calc(var(--space-md) + env(safe-area-inset-right));
+    padding-block-end: calc(var(--space-xl) + env(safe-area-inset-bottom));
+    padding-inline-start: calc(var(--space-md) + env(safe-area-inset-left));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .playScreen {
+    padding-block-start: calc(var(--space-md) + env(safe-area-inset-top));
+    padding-inline-end: calc(var(--space-md) + env(safe-area-inset-right));
+    padding-block-end: calc(var(--space-md) + env(safe-area-inset-bottom));
+    padding-inline-start: calc(var(--space-md) + env(safe-area-inset-left));
   }
 }
