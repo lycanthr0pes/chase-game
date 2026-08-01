@@ -33,6 +33,7 @@ export interface PixelAssetManifest {
   directions: readonly ["up", "right", "down", "left"];
   frames: readonly ["idle", "stepA", "stepB"];
   actors: Readonly<Record<CharacterVisual, PixelAssetFile>>;
+  favicon: PixelAssetFile;
   capture: PixelAssetFile;
   tiles: Readonly<
     Record<"floor" | "wall" | "obstacle", PixelAssetFile>

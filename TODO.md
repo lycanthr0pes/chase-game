@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 正本 | [`SPEC.md`](./SPEC.md) v1.1.2 |
+| 正本 | [`SPEC.md`](./SPEC.md) v1.1.3 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
 | 現在フェーズ | QA Phase／QA-10完了・QA-09自動preflight実装済み（実機・最新2メジャー／QA-08実スクリーンリーダー確認待ち） |
@@ -26,7 +26,7 @@
 
 | Gate | 状態 | 解除条件 |
 | --- | --- | --- |
-| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.2確定、全10面の再検証済み |
+| `SPEC-GATE` | `OPEN` | `SPEC.md` v1.1.3確定、全10面の再検証済み |
 | `FIG-GATE` | `OPEN` | 固定基準線、全node ID、Export Manifest、フォント版、同期日を登録済み |
 | `UI-GATE` | `OPEN` | `FIG-GATE` 完了、`UI-01`〜`UI-03` 開始可能 |
 | `RELEASE-GATE` | `BLOCKED` | 本書の全必須タスクと `SPEC.md` 16章の完了条件を達成 |
@@ -77,8 +77,8 @@
   - Figmaのprototypeが単一ページ単位であるため、進捗リセットはlineageを保ったentry mirror Desktop [`134:3027`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-3027)／Mobile [`134:3808`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-3808) を使用する。Undoは手数4→3のDesktop [`136:16190`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=136-16190)／Mobile [`136:16792`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=136-16792)、Restartは手数0・Undo disabledのDesktop [`134:19107`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-19107)／Mobile [`134:19709`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=134-19709) で意味を明示した。
   - 19 public component、16 canonical screen、6 auxiliary screen、4 responsive frame、8 prototype-only targetの計53 nodeへ98件のDev Mode annotationを付与し、property名、component-set default、product-use default、focus順、disabled条件、status copy、breakpoint、motion／a11yを登録した。横断監査 [`139:21382`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=139-21382) でsame-page destination、self navigation、timeout、44px hotspot、annotation coverage、token、font、整数geometryを含む全分類のfailureは0。
 - [x] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
-  - Handoff台帳はassets 01–10 [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559) とassets 11–20 [`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559)。全20 PNGのkey、Figma node ID、正規path、用途、1x寸法、row／column順、正規化RGBA SHA-256を共有データ `chase_game/pixel_asset_manifest_v1` と同一内容で登録した。
-  - Plugin APIの透明PNGを `1x`・`contentsOnly`・sRGBで再書き出しし、正規化RGBA hash一致20/20、alpha値は全件 `{0,255}` のみ、20 key／node／path一意、source node解決20/20、寸法・export設定一致20/20を確認した。監査 [`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624) でfont、paint binding、整数geometry、overflowを含む全分類のfailureは0。
+  - Handoff台帳はassets 01–10 [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559) とassets 11–20 [`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559)。20 gameplay PNGに、`Actor/Cat`の`down / idle`原本 [`25:262`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=25-262) から書き出した32×32 faviconを加え、全21 PNGのkey、Figma node ID、正規path、用途、1x寸法、row／column順、正規化RGBA SHA-256を共有データ `chase_game/pixel_asset_manifest_v1` へ登録した。favicon固有契約は原本と監査 [`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624) の `chase_game/favicon_asset_v1` にも登録した。
+  - 従来20 gameplay PNGをPlugin APIの`1x`・`contentsOnly`・sRGBで再書き出し、正規化RGBA hash一致20/20、alpha値は全件 `{0,255}` のみ、source node解決・寸法・export設定一致20/20を確認した。favicon追加後も21 key／node／path一意、favicon alpha `{255}`、Figma書き出しとのhash一致を確認した。監査 [`144:26624`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-26624) でfont、paint binding、整数geometry、overflowを含む従来20 assetの全分類failureは0。
 - [x] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
   - 文書専用Text Style 6種を追加し、Cover 5件、Foundations 157件、Components 12件の計174 textを値一致のStyleへ接続した。ランタイム用 `Live Text/*` 5種は変更せず、文字列・寸法・geometry変化は0。
   - 正規19 public component rootの3,420 source node／622 nested instanceを再監査し、未接続だったspacing 119プロパティとstroke 36プロパティを既存 `space/*`／`stroke/*` へ同値接続した。paint、spacing、stroke、radius、lineage、font、geometryのfailureは0。
@@ -137,7 +137,7 @@
 - [x] `UI-02` 固定DotGothic16 WOFF2を `next/font/local` で読み込み、Regular、16px以上、`font-synthesis: none` を適用する。`depends: FIG-GATE, BASE-03`
   - 固定WOFF2を`next/font/local`の400／normalでroot layoutへ接続し、ライブテキスト16px基準、フォーム要素の継承、`font-synthesis: none`を適用した。入力・出力WOFF2のSHA-256一致とproduction buildを確認した。
 - [x] `UI-03` Figma書き出しPNGを正規pathへ配置し、`PixelAssetManifest`、正規化RGBA hash検証、ファイル存在・寸法検証を実装する。`depends: FIG-GATE, BASE-05`
-  - Manifest [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559)／[`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559) の透明1x原本20件を `public/assets/pixel` の正規pathへ配置し、[`PIXEL_ASSET_MANIFEST`](./lib/visual/pixel-assets.ts) とnode／path／寸法／row-column順／binary alpha／正規化RGBA hash検証を実装した。Figma原本とのbyte一致は20/20。
+  - Manifest [`143:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=143-4559)／[`144:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=144-4559) の20 gameplay PNGとFigma由来faviconを `public/assets/pixel` の正規pathへ配置し、[`PIXEL_ASSET_MANIFEST`](./lib/visual/pixel-assets.ts) とnode／path／寸法／row-column順／binary alpha／正規化RGBA hash検証を実装した。faviconはNext.js Metadataへ接続し、猫`down / idle` cropを`#FFFAF0`へ合成した結果との不一致0 channelを固定した。
 - [x] `UI-04` 進捗読み込み中、初回タイトル、ステージ選択、プレイ、全クリアの単一ページscreen stateを実装する。`depends: UI-01, UI-02, SAVE-04`
   - Desktop／Mobileの正規10 nodeをdesign contextとして、`ProgressSession`を使う `loading → title | stageSelect → play | gameClear` reducerとClient `GameApp`を実装した。初回・再訪・locked stage・明示全クリアをComponent test 5件、Playwright、1x screenshotで確認した。
 - [x] `UI-05` DOM＋CSS Gridの盤面、32／64pxセル、地形layer、Actor layer、`image-rendering` を実装する。`depends: UI-03, ENG-02`
@@ -169,11 +169,11 @@
 - [x] `QA-02` 猫／ネズミの全方向・全frame、共通anchor、整数offset、待機、Undo、捕獲、reduced motionをComponent testで確認する。`depends: UI-10, PRES-05`
   - 猫／ネズミ×4方向×3 frame×1x／2xの48描画、両Actor・両倍率・4方向のjump 0〜4、捕獲4 frame×両倍率をComponent testで網羅した。共通anchor、待機、Undo、reduced motionはPixel Asset／PlaySession／GamePlay testと合わせて確認した。
 - [x] `QA-03` PNG寸法、binary alpha、bounding box、sheet crop、正規path、RGBA SHA-256をPixel Asset testで確認する。`depends: UI-03`
-  - 20 PNGのidentity／寸法／alpha／hashに加え、猫・ネズミ全24 cropの非空・最大24×24・中央anchor・接地下端、sheet coverage、捕獲4 frameの非空・一意性、tile／icon／heading bboxを26 testで検証した。
+  - 21 PNGのidentity／寸法／alpha／hashに加え、猫・ネズミ全24 cropの非空・最大24×24・中央anchor・接地下端、sheet coverage、捕獲4 frameの非空・一意性、tile／icon／heading bbox、faviconと猫`down / idle`合成結果の完全一致を検証した。
 - [x] `QA-04` 初回開始→Stage 2解放、全10面→全クリア、再挑戦、再読込、Undo、Restart、破損／保存不能をPlaywright E2Eで確認する。`depends: QA-01, ENG-10`
   - 通常保存と保存不能の双方でStage 1〜10の正規QA入力列154手を連続実行し、各面の解放・completed prefix・ベスト手数・全クリアを検証した。加えて即時保存、再挑戦、ベスト更新と遅い記録の非上書き、再読込、Arrow／WASD、Undo、Restart、破損修復、確認付き進捗リセットを確認した。専用 `playwright.static.config.ts` はproduction build後の `out/` をNode標準HTTPサーバーで配信し、静的resource、Stage 1クリア、Stage 2遷移、HTTP error 0を検証する。
 - [x] `QA-05` Figma 1x Pixel AssetとのRGBA比較を行い、不一致ピクセル0を確認する。`depends: FIG-16, QA-03`
-  - FIG-16の20 nodeをPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で再書き出しし、repo PNGと20/20 encoded byte一致、正規化RGBA不一致0pxを確認した。
+  - FIG-16の20 gameplay nodeとfavicon原本 `25:262` をPlugin API `PNG / SCALE 1 / contentsOnly / sRGB` で書き出し、repo PNGと21/21 encoded byte一致、正規化RGBA不一致0pxを確認した。faviconは猫`down / idle`を`#FFFAF0`へ合成した結果とも不一致0 channelである。
 - [x] `QA-06` 正規16画面をFigma固定nodeと `scale: "css"` で比較し、主要寸法±2px、画面差分1%以下を確認する。`depends: UI-14, FIG-17`
   - Desktop `108:3`〜`108:17`、Mobile `108:4`〜`108:18` の正規16 nodeをFigma MCPからPNGで固定し、画面名・node・viewport・寸法・encoded SHA-256、基準線指紋と2変更台帳を [`manifest.json`](./tests/e2e/visual-baselines/manifest.json) へ登録した。PlaywrightはTitle、Stage Select、Play待機、ネズミ移動中、無効入力、Help、Stage Clear、Game Clearを決定的に再現し、`scale: "css"`、DPR 1、差分上限1%で16/16成功した。通常色差閾値は0.22、ライブ文字量が最大のMobile HelpのみFigma／Chromiumのアンチエイリアス差に0.263を使用し、同画面は主要5領域のgeometry±2pxとsemantic colorも個別検証する。locked StageCardはFigma正規画面のdefault色を維持しつつSPEC必須のdisabled属性・輪郭・ピクセルパターン・ハードシャドウを保持し、Helpは正規座標のままライブテキストと操作領域のbox重なりを0にした。変更台帳は `chase_game/ui_baseline_amendment_help_v1` と `chase_game/ui_baseline_amendment_stage3_board_v1`。locked/defaultのFigma variant不整合の正式同期と固定指紋の再算出は `REL-01` で行う。
 - [x] `QA-07` DPR 1／2とdevice-pixel crispness、hover、pressed、focus、disabled、locked、blocked、capturedを確認する。`depends: QA-06`
@@ -189,7 +189,7 @@
   - 実スクリーンリーダーによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認は未実施のため、QA-08自体は未完了のままとする。NVDA／VoiceOverを利用できる実機で確認後に完了へ更新する。
 - [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
   - [`playwright.qa09.config.ts`](./playwright.qa09.config.ts) と [`qa09-cross-browser.spec.ts`](./tests/e2e/qa09-cross-browser.spec.ts) にChromium engine、branded Chrome stable、branded Edge stable、Firefox engine、Linux WebKit、iPhone 16 portrait／landscape WebKit emulationの7 projectを登録した。production static exportに対し、各projectでresponse header、起動／Help／必須asset／実行時error、Stage 1の無効入力・Undo・Restart・クリア・保存復元、Stage 8の9×9盤面、viewport内配置・44px操作領域・整数pixel scaleの3シナリオを実行する。branded Chrome／Edgeのlocalhost限定DevTools自動Workspace探索は専用pathを `204` で受理し、アプリassetの404と混同しない。
-  - Playwright 1.62.1でproduction static exportのChromiumは3/3、iPhone 16 portrait／landscapeは計6/6成功した。先行engine監査ではFirefox／Desktop WebKitも各3/3成功している。監査で検出した393×659の0.5px配置、734×343の非プレイ画面での誤った9×9 fit判定、同viewportでStage 7〜10の上下余白を過大計算する問題を修正し、production版のStage 8回帰を追加した。branded Chrome／Edgeを含む全7 projectは専用CI jobで実行する。
+  - Playwright 1.62.1でproduction static exportのChromiumは3/3、公式Linuxコンテナ上のChrome 151／Edge 151は計6/6、iPhone 16 portrait／landscapeは計6/6成功した。先行engine監査ではFirefox／Desktop WebKitも各3/3成功している。監査で検出した393×659の0.5px配置、734×343の非プレイ画面での誤った9×9 fit判定、同viewportでStage 7〜10の上下余白を過大計算する問題を修正し、production版のStage 8回帰を追加した。branded Chrome／Edgeが暗黙取得していた未登録`/favicon.ico`は、Figma node `25:262`由来の明示的なPNG metadataへ置換し、HTTP 200、`image/png`、console error 0を固定した。全7 projectは専用CI jobで継続実行する。
   - Linux WebKitとiPhone emulationは実macOS Safari／実iOS Safariの認証ではなく、branded Chrome／Edge preflightも最新1版だけである。QA-08の実スクリーンリーダー確認、対象5ブラウザの最新2メジャー、実macOS Safari、実iOS Safariの主要フローが未確認のため、QA-09は未完了のままとする。
 - [x] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
   - [`performance.test.ts`](./tests/unit/performance.test.ts) でNode.js 24.18.0、9×9盤面、履歴30件、warm-up 500回後2,000 sampleの通常ターンp95を16ms未満に固定した。代表実測p95は約0.11msだった。

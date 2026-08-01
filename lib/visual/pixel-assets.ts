@@ -27,6 +27,14 @@ export const PIXEL_ASSET_MANIFEST = {
         "351635207d070f5b0d9e0ec932d4c92ed90f7782fd86c60794d8a4a788a92c01",
     },
   },
+  favicon: {
+    path: "/assets/pixel/icons/favicon.png",
+    width: 32,
+    height: 32,
+    figmaNodeId: "25:262",
+    sha256:
+      "5836635de070a00ab7be790c7d7af97b01434dd53d9ad3c9bba19e5e533d027f",
+  },
   capture: {
     path: "/assets/pixel/actors/capture.png",
     width: 128,

@@ -65,7 +65,12 @@ const test = base.extend<{ runtimeFailures: RuntimeFailures }>({
 
     page.on("console", (message) => {
       if (message.type() === "error") {
-        failures.consoleErrors.push(message.text());
+        const location = message.location();
+        const source =
+          location.url.length > 0
+            ? `${location.url}:${location.lineNumber}:${location.columnNumber}`
+            : "unknown source";
+        failures.consoleErrors.push(`${message.text()} (${source})`);
       }
     });
     page.on("pageerror", (error) => {
@@ -301,6 +306,25 @@ test("Linux preflight: 起動、Help、アセット読込に実行時エラー�
   await expect(
     page.getByRole("heading", { name: "猫とネズミの おいかけっこ" }),
   ).toBeVisible();
+
+  const faviconPath = "/assets/pixel/icons/favicon.png";
+  await expect(page.locator('link[rel~="icon"]')).toHaveAttribute(
+    "href",
+    faviconPath,
+  );
+  await expect(page.locator('link[rel~="icon"]')).toHaveAttribute(
+    "type",
+    "image/png",
+  );
+  await expect(page.locator('link[rel~="icon"]')).toHaveAttribute(
+    "sizes",
+    "32x32",
+  );
+  const faviconResponse = await page.request.get(
+    new URL(faviconPath, page.url()).toString(),
+  );
+  expect(faviconResponse.status()).toBe(200);
+  expect(faviconResponse.headers()["content-type"]).toBe("image/png");
 
   const requiredAssets = [
     "/assets/pixel/headings/title.png",

@@ -66,6 +66,11 @@ const ASSETS = [
     alphaValues: [0, 255],
   },
   {
+    key: "favicon",
+    file: PIXEL_ASSET_MANIFEST.favicon,
+    alphaValues: [255],
+  },
+  {
     key: "actors.capture",
     file: PIXEL_ASSET_MANIFEST.capture,
     alphaValues: [0, 255],
@@ -160,6 +165,7 @@ const ASSETS = [
 const EXPECTED_IDENTITIES = [
   ["actors.cat", "26:77", "/assets/pixel/actors/cat.png", 96, 128],
   ["actors.mouse", "30:1257", "/assets/pixel/actors/mouse.png", 96, 128],
+  ["favicon", "25:262", "/assets/pixel/icons/favicon.png", 32, 32],
   ["actors.capture", "34:1830", "/assets/pixel/actors/capture.png", 128, 32],
   ["tiles.floor", "19:53", "/assets/pixel/tiles/floor.png", 32, 32],
   ["tiles.wall", "19:62", "/assets/pixel/tiles/wall.png", 32, 32],
@@ -535,11 +541,11 @@ function rgbaSha256(width: number, height: number, pixels: Buffer): string {
 }
 
 describe("Figma Pixel Asset Manifest v1", () => {
-  it("keeps all 20 canonical identities unique and pinned", () => {
+  it("keeps all 21 canonical identities unique and pinned", () => {
     expect(PIXEL_ASSET_MANIFEST.version).toBe(1);
     expect(PIXEL_ASSET_MANIFEST.tileSize).toBe(32);
     expect(PIXEL_ASSET_MANIFEST.actorSize).toBe(24);
-    expect(ASSETS).toHaveLength(20);
+    expect(ASSETS).toHaveLength(21);
 
     expect(
       ASSETS.map(({ key, file }) => [
@@ -551,9 +557,9 @@ describe("Figma Pixel Asset Manifest v1", () => {
       ]),
     ).toEqual(EXPECTED_IDENTITIES);
 
-    expect(new Set(ASSETS.map(({ key }) => key))).toHaveLength(20);
-    expect(new Set(ASSETS.map(({ file }) => file.figmaNodeId))).toHaveLength(20);
-    expect(new Set(ASSETS.map(({ file }) => file.path))).toHaveLength(20);
+    expect(new Set(ASSETS.map(({ key }) => key))).toHaveLength(21);
+    expect(new Set(ASSETS.map(({ file }) => file.figmaNodeId))).toHaveLength(21);
+    expect(new Set(ASSETS.map(({ file }) => file.path))).toHaveLength(21);
 
     for (const { file } of ASSETS) {
       expect(file.sha256).toMatch(/^[0-9a-f]{64}$/);
@@ -601,6 +607,36 @@ describe("Figma Pixel Asset Manifest v1", () => {
       SPRITE_CELL_SIZE * CAPTURE_FRAME_ORDER.length,
     );
     expect(PIXEL_ASSET_MANIFEST.capture.height).toBe(SPRITE_CELL_SIZE);
+  });
+
+  it("derives the favicon exactly from the Figma cat down/idle frame", async () => {
+    const [cat, favicon] = await Promise.all([
+      normalizedRgba(publicPath(PIXEL_ASSET_MANIFEST.actors.cat.path)),
+      normalizedRgba(publicPath(PIXEL_ASSET_MANIFEST.favicon.path)),
+    ]);
+    const catDownIdle = cropRgba(
+      cat,
+      0,
+      SPRITE_CELL_SIZE * 2,
+      SPRITE_CELL_SIZE,
+      SPRITE_CELL_SIZE,
+    );
+    const background = [255, 250, 240, 255] as const;
+    const composited = Buffer.alloc(catDownIdle.length);
+
+    for (let offset = 0; offset < catDownIdle.length; offset += 4) {
+      const alpha = catDownIdle[offset + 3] / 255;
+
+      for (let channel = 0; channel < 3; channel += 1) {
+        composited[offset + channel] = Math.round(
+          catDownIdle[offset + channel] * alpha
+            + background[channel] * (1 - alpha),
+        );
+      }
+      composited[offset + 3] = background[3];
+    }
+
+    expect(favicon.pixels).toEqual(composited);
   });
 
   it.each(ASSETS)(
