@@ -5,9 +5,9 @@
 | 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | Figma Phase 4／FIG-13補助6画面完了（次: FIG-14） |
+| 現在フェーズ | Figma Phase 4／FIG-14レスポンシブ検証完了（次: FIG-15） |
 | UI実装ゲート | `CLOSED` |
-| 必須タスク進捗 | 44 / 81（変更時だけ使う反復タスク4件を除外） |
+| 必須タスク進捗 | 45 / 81（変更時だけ使う反復タスク4件を除外） |
 
 本書は作業状況を管理するチェックリストである。要件や受入条件を変更する場合は、このファイルだけで決定せず、先に `SPEC.md` とFigmaの正規デザインを更新する。
 
@@ -68,7 +68,9 @@
 - [x] `FIG-13` 進捗読み込み中、進捗リセット確認、保存失敗の補助状態をDesktop／Mobileで作成する。`depends: FIG-11`
   - Desktopは進捗読み込み中 [`123:2`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-2)、進捗リセット確認 [`123:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-4)、保存失敗 [`123:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-6)。Mobileは進捗読み込み中 [`123:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-3)、進捗リセット確認 [`123:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-5)、保存失敗 [`123:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=123-7)。
   - 読み込み画面は操作CTAを0件にし、リセット確認はstage select→native 4px Scrim→Dialogのlayer順、保存失敗は非モーダルでD-pad／utilityをdefaultのまま維持した。横断監査 [`124:3027`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=124-3027) で2,379 node、178 linked instance、44操作対象を確認し、detached instance、未登録paint、小数座標、回転、opacity逸脱、blur、font／text style欠落、16px未満、44×44px未満、placeholder、viewport外、状態契約違反はすべて0。
-- [ ] `FIG-14` 320×568、768×1024、844×390、1280×720で整数倍率、横向きサイドレール、safe area、重なり・切れなしを検証する。`depends: FIG-12, FIG-13`
+- [x] `FIG-14` 320×568、768×1024、844×390、1280×720で整数倍率、横向きサイドレール、safe area、重なり・切れなしを検証する。`depends: FIG-12, FIG-13`
+  - 検証フレームは `320×568` [`125:10861`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10861)、`768×1024` [`125:10862`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10862)、`844×390` [`125:10863`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10863)、`1280×720` [`125:10864`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=125-10864)。最大9×9盤面を順に `296px@1x`、`592px@2x`、`296px@1x`、`592px@2x` で配置し、縦積み2件と最大280pxサイドレール2件を本番コピーで確認した。
+  - 横断監査は [`130:3055`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=130-3055)。3,408 node、403 linked instance、28操作対象を確認し、viewport、倍率、safe area、重なり、切れ、小数座標、回転、opacity逸脱、blur、font／text style、placeholder、未登録paint／spacing、44×44px未満を含む20分類のfailureはすべて0。共有component正本の余白30プロパティも同値の `space/xs`〜`space/lg` へ接続し、見た目を変えずにtoken bindingを解消した。
 - [ ] `FIG-15` happy path、Help、Restart、Undo、進捗リセット、ステージ選択のprototypeとDev Mode annotationを作成する。`depends: FIG-12, FIG-13`
 - [ ] `FIG-16` 全PNGについてnode ID、正規path、寸法、row／column順、正規化RGBA SHA-256を持つPixel Asset Export Manifestのhandoff台帳を作成する。`depends: FIG-10`
 - [ ] `FIG-17` Figma内の構造、component instance、Variables binding、1x screenshotをMCPで検査し、detached copyや未登録値を解消する。`depends: FIG-14, FIG-15, FIG-16`
