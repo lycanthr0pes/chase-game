@@ -666,6 +666,72 @@ async function expectControlStyle(
   expect(geometry.opacity, `Figma variant ${figmaNodeId}`).toBe("1");
 }
 
+async function expectPrimaryFocusOutline(
+  locator: Locator,
+  figmaNodeId: string,
+): Promise<void> {
+  expect(
+    await locator.evaluate((element) => {
+      const style = window.getComputedStyle(element);
+      return {
+        outlineColor: style.outlineColor,
+        outlineOffset: style.outlineOffset,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+      };
+    }),
+    `Figma variant ${figmaNodeId} outer focus ring`,
+  ).toEqual({
+    outlineColor: COLORS.focus,
+    outlineOffset: "0px",
+    outlineStyle: "solid",
+    outlineWidth: "2px",
+  });
+}
+
+async function expectFocusOutlineUnclipped(
+  locator: Locator,
+  figmaNodeId: string,
+): Promise<void> {
+  const clippingAncestors = await locator.evaluate((element) => {
+    const style = window.getComputedStyle(element);
+    const outlineExtent =
+      Number.parseFloat(style.outlineWidth) +
+      Number.parseFloat(style.outlineOffset);
+    const control = element.getBoundingClientRect();
+    const ring = {
+      bottom: control.bottom + outlineExtent,
+      left: control.left - outlineExtent,
+      right: control.right + outlineExtent,
+      top: control.top - outlineExtent,
+    };
+    const clippingValues = new Set(["auto", "clip", "hidden", "scroll"]);
+    const failures: string[] = [];
+
+    for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      const ancestorStyle = window.getComputedStyle(ancestor);
+      const ancestorRect = ancestor.getBoundingClientRect();
+      const clipsX = clippingValues.has(ancestorStyle.overflowX);
+      const clipsY = clippingValues.has(ancestorStyle.overflowY);
+      if (
+        (clipsX && (ring.left < ancestorRect.left || ring.right > ancestorRect.right)) ||
+        (clipsY && (ring.top < ancestorRect.top || ring.bottom > ancestorRect.bottom))
+      ) {
+        failures.push(
+          `${ancestor.tagName.toLowerCase()}.${ancestor.className || "(no-class)"}`,
+        );
+      }
+    }
+
+    return failures;
+  });
+
+  expect(
+    clippingAncestors,
+    `Figma variant ${figmaNodeId} outer focus ring must remain fully visible`,
+  ).toEqual([]);
+}
+
 function decorations(locator: Locator): Locator {
   return locator.locator(
     ':scope > span[aria-hidden="true"]:not([data-icon])',
@@ -1210,6 +1276,21 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       name: "ステージクリア",
     });
     await expect(stageClearDialog).toBeVisible();
+    const nextStageButton = stageClearDialog.getByRole("button", {
+      name: "次のステージ",
+    });
+    await expect(nextStageButton).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(nextStageButton).toBeFocused();
+    await expectPrimaryFocusOutline(
+      nextStageButton,
+      FIGMA_STATE_VARIANTS.primaryStandardFill.focus,
+    );
+    await expectFocusOutlineUnclipped(
+      nextStageButton,
+      FIGMA_STATE_VARIANTS.primaryStandardFill.focus,
+    );
     await waitForPixelAssets(page);
     await expectDevicePixelCrispness(
       stageClearDialog.locator('h2[data-heading="stage-clear"] img'),
@@ -1346,6 +1427,10 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
         borderWidth: "2px",
         color: COLORS.textOnAction,
       },
+      FIGMA_STATE_VARIANTS.primaryStandardHug.focus,
+    );
+    await expectPrimaryFocusOutline(
+      primary,
       FIGMA_STATE_VARIANTS.primaryStandardHug.focus,
     );
     await page.keyboard.press("Tab");
@@ -1667,6 +1752,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       },
       fillVariants.focus,
     );
+    await expectPrimaryFocusOutline(continueButton, fillVariants.focus);
     await continueButton.evaluate((element) =>
       element.setAttribute("disabled", ""),
     );
@@ -1889,7 +1975,21 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
     await page.goto("/");
     await expect(page.locator('[data-screen="game-clear"]')).toBeVisible();
     await waitForPixelAssets(page);
-    await blurActiveElement(page);
+    await page.keyboard.press("Tab");
+    const restartGameButton = page.getByRole("button", {
+      name: "ステージ1から遊ぶ",
+    });
+    await restartGameButton.focus();
+    const gameClearFocusVariant =
+      contract.viewport.width === 390
+        ? FIGMA_STATE_VARIANTS.primaryCompactFill.focus
+        : FIGMA_STATE_VARIANTS.primaryStandardFill.focus;
+    await expect(restartGameButton).toBeFocused();
+    await expectPrimaryFocusOutline(
+      restartGameButton,
+      gameClearFocusVariant,
+    );
+    await expectFocusOutlineUnclipped(restartGameButton, gameClearFocusVariant);
     await expectDevicePixelCrispness(
       page.locator('h1[data-heading="game-clear"] img'),
       contract.pixelScale,

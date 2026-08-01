@@ -7,8 +7,14 @@ import {
 } from "@playwright/test";
 
 const PROGRESS_STORAGE_KEY = "chase-game:progress:v1";
+const SAVE_FAILURE_MESSAGE = "保存できません。続けて遊べます";
 const OPTIMAL_MOVES = [3, 6, 7, 10, 13, 16, 19, 23, 27, 30] as const;
 const STAGE_TEN_SOLUTION = "RRDDLLDDDDRRUURRDDRRUUUULLUURR";
+
+const ACCESSIBILITY_VIEWPORTS = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 900 },
+] as const;
 
 const HEADING_COPY = {
   title: "猫とネズミの おいかけっこ",
@@ -51,9 +57,7 @@ async function expectNoCriticalOrSeriousAxeViolations(
   page: Page,
   state: string,
 ): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .include('[data-testid="app-root"]')
-    .analyze();
+  const results = await new AxeBuilder({ page }).analyze();
   const violations = results.violations
     .filter(
       ({ impact }) => impact === "critical" || impact === "serious",
@@ -69,6 +73,23 @@ async function expectNoCriticalOrSeriousAxeViolations(
     violations,
     `${state} has critical/serious axe violations:\n${JSON.stringify(violations, null, 2)}`,
   ).toEqual([]);
+}
+
+async function holdPresentationTimers(
+  page: Page,
+  firstHeldDelayMs: number,
+): Promise<void> {
+  await page.evaluate((threshold) => {
+    const nativeSetTimeout = window.setTimeout;
+    window.setTimeout = ((
+      handler: TimerHandler,
+      timeout = 0,
+      ...args: unknown[]
+    ) => {
+      const delay = timeout >= threshold ? 60_000 + timeout : timeout;
+      return Reflect.apply(nativeSetTimeout, window, [handler, delay, ...args]);
+    }) as typeof window.setTimeout;
+  }, firstHeldDelayMs);
 }
 
 async function expectPixelHeading(
@@ -98,7 +119,7 @@ async function expectMinimumTargetSize(
   const targets = await page
     .getByTestId("app-root")
     .locator(
-      "button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])",
+      "button, a[href], input, select, textarea, [role='button']",
     )
     .evaluateAll((elements) =>
       elements
@@ -134,16 +155,23 @@ async function expectMinimumTargetSize(
   ).toEqual([]);
 }
 
-async function expectUniqueLiveAnnouncements(page: Page): Promise<void> {
+function expectLiveRegionContract(page: Page, expectedCount: 0): Promise<null>;
+function expectLiveRegionContract(page: Page, expectedCount: 1): Promise<Locator>;
+async function expectLiveRegionContract(
+  page: Page,
+  expectedCount: 0 | 1,
+): Promise<Locator | null> {
   const regions = page.getByTestId("app-root").locator("[aria-live]");
-  const messages = (await regions.allTextContents())
-    .map((message) => message.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-
-  expect(new Set(messages).size).toBe(messages.length);
-  for (const region of await regions.all()) {
-    await expect(region).toHaveAttribute("aria-atomic", "true");
+  await expect(regions).toHaveCount(expectedCount);
+  if (expectedCount === 0) {
+    return null;
   }
+
+  const region = regions.first();
+  await expect(region).toHaveAttribute("role", "status");
+  await expect(region).toHaveAttribute("aria-live", "polite");
+  await expect(region).toHaveAttribute("aria-atomic", "true");
+  return region;
 }
 
 function actorCoordinates(summary: string | null): string {
@@ -169,7 +197,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expect(page.locator('[data-screen="loading"]')).toBeVisible();
     await expectPixelHeading(page, 1, "title");
     await expectSingleH1(page, HEADING_COPY.title);
-    await expectUniqueLiveAnnouncements(page);
+    await expectLiveRegionContract(page, 1);
     await expectNoCriticalOrSeriousAxeViolations(page, "loading");
 
     await page.unroute(/\/_next\/static\/.*\.js(?:\?.*)?$/);
@@ -178,7 +206,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expectPixelHeading(page, 1, "title");
     await expectSingleH1(page, HEADING_COPY.title);
     await expectMinimumTargetSize(page, "title");
-    await expectUniqueLiveAnnouncements(page);
+    await expectLiveRegionContract(page, 0);
     await expectNoCriticalOrSeriousAxeViolations(page, "title");
   });
 
@@ -219,6 +247,33 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("横画面のHelpでは矢印キーでmodalをスクロールしゲームを動かさない", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await seedReturningProgress(page, 0);
+    await page.goto("/");
+    await page.getByRole("button", { name: "続きから" }).click();
+    const gameInfo = page.getByRole("group", { name: "ゲーム情報" });
+    await page.getByRole("button", { name: "遊び方を開く" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "あそびかた" });
+    const modalLayer = page.locator('[data-dialog-open="true"]');
+    await expect(dialog).toBeVisible();
+    const initial = await modalLayer.evaluate((element) => ({
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      scrollTop: element.scrollTop,
+    }));
+    expect(initial.scrollHeight).toBeGreaterThan(initial.clientHeight);
+
+    await page.keyboard.press("ArrowDown");
+    await expect
+      .poll(() => modalLayer.evaluate((element) => element.scrollTop))
+      .toBeGreaterThan(initial.scrollTop);
+    await expect(gameInfo).toContainText("手数0");
+  });
+
   test("stage selection and reset dialog preserve hierarchy, trap, and origin focus", async ({
     page,
   }) => {
@@ -228,6 +283,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expectPixelHeading(page, 1, "stage-select");
     await expectSingleH1(page, HEADING_COPY["stage-select"]);
     await expectMinimumTargetSize(page, "stage selection");
+    await expectLiveRegionContract(page, 0);
     await expectNoCriticalOrSeriousAxeViolations(page, "stage selection");
 
     const trigger = page.getByRole("button", { name: "進捗をリセット" });
@@ -288,7 +344,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     expect(catImage).not.toBe(mouseImage);
 
     await expectMinimumTargetSize(page, "play");
-    await expectUniqueLiveAnnouncements(page);
+    await expectLiveRegionContract(page, 1);
     await expectNoCriticalOrSeriousAxeViolations(page, "play");
 
     await page.keyboard.press("ArrowRight");
@@ -340,7 +396,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await page.keyboard.press("Tab");
     await expect(next).toBeFocused();
     await expectMinimumTargetSize(page, "stage clear dialog");
-    await expectUniqueLiveAnnouncements(page);
+    await expectLiveRegionContract(page, 1);
     await expectNoCriticalOrSeriousAxeViolations(page, "stage clear dialog");
 
     await replay.click();
@@ -411,7 +467,263 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expect(heading).toBeFocused();
     await expect(page.locator('[aria-current="step"]')).toHaveCount(0);
     await expectMinimumTargetSize(page, "game clear");
-    await expectUniqueLiveAnnouncements(page);
+    await expectLiveRegionContract(page, 1);
     await expectNoCriticalOrSeriousAxeViolations(page, "game clear");
+  });
+
+  for (const viewport of ACCESSIBILITY_VIEWPORTS) {
+    test(`${viewport.width}x${viewport.height}のタイトルとプレイ画面を文書全体で監査する`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto("/");
+
+      await expect(page.locator('[data-screen="title"]')).toBeVisible();
+      await expectMinimumTargetSize(page, `${viewport.name} title`);
+      await expectLiveRegionContract(page, 0);
+      await expectNoCriticalOrSeriousAxeViolations(
+        page,
+        `${viewport.name} title`,
+      );
+
+      await page.getByRole("button", { name: "ゲームを始める" }).click();
+      await expect(page.getByTestId("game-play")).toBeVisible();
+      await expectMinimumTargetSize(page, `${viewport.name} play`);
+      await expectLiveRegionContract(page, 1);
+      await expectNoCriticalOrSeriousAxeViolations(
+        page,
+        `${viewport.name} play`,
+      );
+    });
+  }
+
+  test("no-preference motionの無効入力とネズミ移動中を監査する", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    await holdPresentationTimers(page, 160);
+
+    let play = page.getByTestId("game-play");
+    await page.keyboard.press("ArrowLeft");
+    await expect(play).toHaveAttribute("data-presentation-phase", "blocked");
+    await expect(play).toHaveAttribute("data-input-locked", "false");
+    await expect(page.getByTestId("board-blocked-feedback")).toBeVisible();
+    const invalidRegion = await expectLiveRegionContract(page, 1);
+    await expect(invalidRegion).toContainText(
+      "猫はそこには進めません。ネズミは動きません。",
+    );
+    await expectMinimumTargetSize(page, "invalid move");
+    await expectNoCriticalOrSeriousAxeViolations(page, "invalid move");
+
+    await page.evaluate(() => window.localStorage.clear());
+    await page.goto("/");
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    await holdPresentationTimers(page, 161);
+    play = page.getByTestId("game-play");
+    await page.keyboard.press("ArrowRight");
+    await expect(play).toHaveAttribute("data-presentation-phase", "catMove");
+    await expect(play).toHaveAttribute("data-presentation-phase", "mouseMove", {
+      timeout: 5_000,
+    });
+    await expect(play).toHaveAttribute("data-input-locked", "true");
+    await expect(play).toHaveAttribute("aria-busy", "true");
+    const mouseMoveRegion = await expectLiveRegionContract(page, 1);
+    await expect(mouseMoveRegion).toContainText(
+      "猫の移動が完了しました。ネズミが移動中です。",
+    );
+    await expectMinimumTargetSize(page, "mouse moving");
+    await expectNoCriticalOrSeriousAxeViolations(page, "mouse moving");
+  });
+
+  test("アクセシビリティツリーは恒久main名と単一の盤面・状態だけを公開する", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const main = page.getByRole("main", { name: "猫とネズミのゲーム" });
+    const titleSnapshot = await main.ariaSnapshot();
+    expect(titleSnapshot).toContain('- main "猫とネズミのゲーム":');
+    expect(
+      titleSnapshot.match(/- heading "猫とネズミの おいかけっこ"/g),
+    ).toHaveLength(1);
+    expect(titleSnapshot).not.toContain(
+      '- img "猫とネズミの おいかけっこ"',
+    );
+
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    const playSnapshot = await main.ariaSnapshot();
+    expect(playSnapshot).toContain('- main "猫とネズミのゲーム":');
+    expect(playSnapshot.match(/- heading "ステージ 1"/g)).toHaveLength(1);
+    expect(
+      playSnapshot.match(/- img "5行5列の盤面。猫は4行2列。ネズミは3行4列。手数0。猫の番です。"/g),
+    ).toHaveLength(1);
+    expect(playSnapshot.match(/- status:/g)).toHaveLength(1);
+    expect(playSnapshot).not.toContain("cat.png");
+    expect(playSnapshot).not.toContain("mouse.png");
+    await expect(page.locator('h1 img[alt=""][aria-hidden="true"]')).toHaveCount(
+      0,
+    );
+    await expect(page.locator('[data-testid="board-actor"]')).toHaveCount(2);
+    await expect(
+      page.locator('[data-testid="board-actor-layer"]'),
+    ).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("キーボードだけで開始からクリアまで進み移動後にD-padへフォーカスを戻す", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+
+    await expectSingleH1(page, HEADING_COPY.title);
+    await expect(page.locator("h1")).toBeFocused();
+    await page.keyboard.press("Tab");
+    const start = page.getByRole("button", { name: "ゲームを始める" });
+    await expect(start).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const play = page.getByTestId("game-play");
+    await expect(page.getByRole("heading", { name: "ステージ 1" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "上へ移動" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    const right = page.getByRole("button", { name: "右へ移動" });
+    await expect(right).toBeFocused();
+
+    for (const expectedMoves of [1, 2]) {
+      await page.keyboard.press("Space");
+      await expect(play).toHaveAttribute("data-input-locked", "true");
+      await expect(play).toHaveAttribute("data-input-locked", "false", {
+        timeout: 5_000,
+      });
+      await expect(right).toBeFocused();
+      await expect(
+        page.getByRole("group", { name: "ゲーム情報" }),
+      ).toContainText(`手数${expectedMoves}`);
+    }
+
+    await page.keyboard.press("Shift+Tab");
+    const up = page.getByRole("button", { name: "上へ移動" });
+    await expect(up).toBeFocused();
+    await page.keyboard.press("Space");
+    const result = page.getByRole("dialog", { name: "ステージクリア" });
+    await expect(result).toBeVisible({ timeout: 5_000 });
+    await expect(
+      result.getByRole("button", { name: "次のステージ" }),
+    ).toBeFocused();
+  });
+
+  test("入力ロック中とキーリピート中の矢印キーはスクロールを起こさない", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    await holdPresentationTimers(page, 40);
+
+    const play = page.getByTestId("game-play");
+    await page.getByRole("button", { name: "右へ移動" }).click();
+    await expect(play).toHaveAttribute("data-input-locked", "true");
+    await page.evaluate(() => {
+      document.documentElement.style.minHeight = "2000px";
+      document.body.style.minHeight = "2000px";
+      window.scrollTo(0, 500);
+      const qaWindow = window as typeof window & {
+        __qa08ArrowEvents: Array<{
+          defaultPrevented: boolean;
+          key: string;
+          repeat: boolean;
+        }>;
+      };
+      qaWindow.__qa08ArrowEvents = [];
+      window.addEventListener("keydown", (event) => {
+        if (event.key.startsWith("Arrow")) {
+          qaWindow.__qa08ArrowEvents.push({
+            defaultPrevented: event.defaultPrevented,
+            key: event.key,
+            repeat: event.repeat,
+          });
+        }
+      });
+    });
+    const initialScrollY = await page.evaluate(() => window.scrollY);
+
+    await page.keyboard.down("ArrowDown");
+    await page.keyboard.down("ArrowDown");
+    await page.keyboard.up("ArrowDown");
+    await page.waitForTimeout(100);
+
+    const observed = await page.evaluate(() => {
+      const qaWindow = window as typeof window & {
+        __qa08ArrowEvents: Array<{
+          defaultPrevented: boolean;
+          key: string;
+          repeat: boolean;
+        }>;
+      };
+      return {
+        events: qaWindow.__qa08ArrowEvents,
+        scrollY: window.scrollY,
+      };
+    });
+    expect(observed.events).toHaveLength(2);
+    expect(observed.events.every(({ defaultPrevented }) => defaultPrevented)).toBe(
+      true,
+    );
+    expect(observed.events.some(({ repeat }) => repeat)).toBe(true);
+    expect(observed.scrollY).toBe(initialScrollY);
+    await expect(play).toHaveAttribute("data-presentation-phase", "catMove");
+    await expect(
+      page.getByRole("group", { name: "ゲーム情報" }),
+    ).toContainText("手数1");
+  });
+
+  test("保存失敗中のステージクリアも単一のpolite live regionで通知する", async ({
+    page,
+  }) => {
+    await page.addInitScript(({ key, value }) => {
+      window.localStorage.setItem(key, value);
+      Object.defineProperty(Storage.prototype, "setItem", {
+        configurable: true,
+        value: () => {
+          throw new DOMException("Quota exceeded", "QuotaExceededError");
+        },
+        writable: true,
+      });
+    }, {
+      key: PROGRESS_STORAGE_KEY,
+      value: encodedProgress(0),
+    });
+    await page.goto("/");
+    await expect(page.locator('[data-screen="stage-select"]')).toBeVisible();
+    await expect(page.getByTestId("save-failure-notice")).toHaveCount(0);
+    await page.getByRole("button", { name: "続きから" }).click();
+    for (const key of ["ArrowRight", "ArrowRight", "ArrowUp"]) {
+      await page.keyboard.press(key);
+    }
+
+    await expect(
+      page.getByRole("dialog", { name: "ステージクリア" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("save-failure-notice")).toContainText(
+      SAVE_FAILURE_MESSAGE,
+    );
+    await expect(page.getByTestId("save-failure-notice")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    const region = await expectLiveRegionContract(page, 1);
+    await expect(region).toContainText(SAVE_FAILURE_MESSAGE);
+    await expect(region).toContainText("猫がネズミを捕まえました。");
+    const accessibleSnapshot = await page.locator("main").ariaSnapshot();
+    expect(accessibleSnapshot.split(SAVE_FAILURE_MESSAGE)).toHaveLength(2);
+    await expectNoCriticalOrSeriousAxeViolations(
+      page,
+      "save failure stage clear",
+    );
   });
 });

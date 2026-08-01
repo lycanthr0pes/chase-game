@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useReducer,
   useRef,
   useState,
   type Ref,
@@ -51,6 +52,7 @@ export interface GamePlayProps {
   utilityLayout?: ResponsiveUtilityLayout;
   reducedMotion?: boolean;
   interactionDisabled?: boolean;
+  externalAnnouncement?: string;
   onHelp?: () => void;
   onStageCleared?: (session: PlaySession) => void;
   onCaptured?: (session: PlaySession) => void;
@@ -157,6 +159,7 @@ export function GamePlay({
   utilityLayout,
   reducedMotion,
   interactionDisabled = false,
+  externalAnnouncement,
   onHelp,
   onStageCleared,
   onCaptured,
@@ -172,12 +175,18 @@ export function GamePlay({
   const [session, setSession] = useState(() =>
     createPlaySession(levels, stageIndex),
   );
+  const [announcementKey, advanceAnnouncement] = useReducer(
+    (value: number) => value + 1,
+    0,
+  );
   const sessionRef = useRef(session);
   const timelinePlayerRef = useRef<PresentationTimelinePlayer | null>(null);
   const configurationRef = useRef({ levels, stageIndex });
   const captureNotifiedRef = useRef<string | null>(null);
   const onCapturedRef = useRef(onCaptured);
   const onStageClearedRef = useRef(onStageCleared);
+  const gamePlayRef = useRef<HTMLDivElement>(null);
+  const transientFocusRef = useRef<HTMLElement | null>(null);
 
   if (timelinePlayerRef.current === null) {
     timelinePlayerRef.current = new PresentationTimelinePlayer();
@@ -231,7 +240,13 @@ export function GamePlay({
       }
 
       const next = transition.session;
+      const messageChanged =
+        accessibleStatusMessage(next) !==
+        accessibleStatusMessage(sessionRef.current);
       commitSession(next);
+      if (messageChanged) {
+        advanceAnnouncement();
+      }
       if (next.presentation.phase !== "captured") {
         return;
       }
@@ -266,7 +281,19 @@ export function GamePlay({
         return;
       }
 
+      transientFocusRef.current = null;
+      if (transition.timeline !== null) {
+        const activeElement = document.activeElement;
+        if (
+          activeElement instanceof HTMLElement &&
+          gamePlayRef.current?.contains(activeElement)
+        ) {
+          transientFocusRef.current = activeElement;
+        }
+      }
+
       commitSession(transition.session);
+      advanceAnnouncement();
       if (transition.session.game.phase === "stageCleared") {
         onStageClearedRef.current?.(transition.session);
       }
@@ -296,6 +323,7 @@ export function GamePlay({
     if (transition.status === "applied") {
       timelinePlayerRef.current?.cancel();
       commitSession(transition.session);
+      advanceAnnouncement();
     }
   }, [commitSession, interactionDisabled, levels]);
 
@@ -314,12 +342,36 @@ export function GamePlay({
     timelinePlayerRef.current?.cancel();
     captureNotifiedRef.current = null;
     commitSession(transition.session);
+    advanceAnnouncement();
   }, [commitSession, interactionDisabled, levels]);
 
   const gate = getPlayInputGate(session);
   const phase = hudPhase(session);
   const status = statusView(session);
-  const announcement = accessibleStatusMessage(session);
+  const sessionAnnouncement = accessibleStatusMessage(session);
+  const announcement = externalAnnouncement
+    ? `${externalAnnouncement}。${sessionAnnouncement}`
+    : sessionAnnouncement;
+
+  useEffect(() => {
+    const focusTarget = transientFocusRef.current;
+    if (focusTarget === null) {
+      return;
+    }
+    if (session.game.phase !== "playing") {
+      transientFocusRef.current = null;
+      return;
+    }
+    if (gate.inputLocked || session.presentation.phase !== "idle") {
+      return;
+    }
+
+    transientFocusRef.current = null;
+    if (focusTarget.isConnected && !focusTarget.hasAttribute("disabled")) {
+      focusTarget.focus({ preventScroll: true });
+    }
+  }, [gate.inputLocked, session.game.phase, session.presentation.phase]);
+
   const activeLevel = levels[session.game.stageIndex];
   if (activeLevel === undefined) {
     throw new RangeError(`Missing stage ${session.game.stageIndex + 1}.`);
@@ -329,6 +381,7 @@ export function GamePlay({
     interactionDisabled ||
     gate.inputLocked ||
     session.game.phase !== "playing";
+
   const classes = className
     ? `${styles.gamePlay} ${className}`
     : styles.gamePlay;
@@ -347,6 +400,7 @@ export function GamePlay({
         data-stage-index={session.game.stageIndex}
         data-utility-layout={resolvedUtilityLayout}
         data-testid="game-play"
+        ref={gamePlayRef}
       >
         <div className={styles.boardSlot} data-layout-slot="board">
           <PlayBoard levels={levels} scale={scale} session={session} />
@@ -384,7 +438,11 @@ export function GamePlay({
           />
         </div>
       </div>
-      <LiveRegion deferInitialAnnouncement message={announcement} />
+      <LiveRegion
+        announcementKey={announcementKey}
+        deferInitialAnnouncement
+        message={announcement}
+      />
     </>
   );
 }

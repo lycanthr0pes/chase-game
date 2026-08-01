@@ -283,13 +283,23 @@ describe("stage clear application flow", () => {
     expect(
       screen.getByRole("dialog", { name: "ステージクリア" }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("save-failure-notice")).toHaveAttribute(
+    const saveFailureNotice = screen.getByTestId("save-failure-notice");
+    expect(saveFailureNotice).toHaveAttribute(
       "data-layer-priority",
       "above-dialog",
     );
+    expect(saveFailureNotice).toHaveAttribute("aria-hidden", "true");
     expect(
       screen.getByText("保存できません。続けて遊べます"),
     ).toBeInTheDocument();
+    const liveRegions = screen.getAllByRole("status");
+    expect(liveRegions).toHaveLength(1);
+    expect(liveRegions[0]).toHaveAttribute("aria-live", "polite");
+    expect(liveRegions[0]).toHaveAttribute("aria-atomic", "true");
+    expect(liveRegions[0]).toHaveTextContent(
+      "保存できません。続けて遊べます",
+    );
+    expect(liveRegions[0]).toHaveTextContent("猫がネズミを捕まえました");
   });
 
   it("shows a persistence failure only once while memory play continues", () => {

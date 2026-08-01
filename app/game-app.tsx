@@ -358,6 +358,9 @@ function PlayScreen({
       </h1>
       <GamePlay
         arrangement={layout.arrangement}
+        externalAnnouncement={
+          state.saveFailureNoticeVisible ? SAVE_FAILURE_MESSAGE : undefined
+        }
         hudLayout={layout.hudLayout}
         interactionDisabled={dialogOpen || helpOpen}
         helpButtonRef={helpButtonRef}
@@ -581,17 +584,22 @@ export function GameApp() {
 
   return (
     <main
-      aria-label="ゲーム初期化領域"
+      aria-label="猫とネズミのゲーム"
       data-testid="app-root"
       ref={mainRef}
     >
       {state.saveFailureNoticeVisible ? (
         <div
+          aria-hidden={state.screen === "play" ? true : undefined}
           className={styles.saveFailureNotice}
           data-layer-priority="above-dialog"
           data-testid="save-failure-notice"
         >
-          <StatusBanner message={SAVE_FAILURE_MESSAGE} tone="invalid" />
+          <StatusBanner
+            announce={state.screen !== "play"}
+            message={SAVE_FAILURE_MESSAGE}
+            tone="invalid"
+          />
         </div>
       ) : null}
       <GameScreen

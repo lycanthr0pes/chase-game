@@ -87,7 +87,7 @@ describe("application shell", () => {
     render(<Home />);
 
     expect(
-      screen.getByRole("main", { name: "ゲーム初期化領域" }),
+      screen.getByRole("main", { name: "猫とネズミのゲーム" }),
     ).toBeInTheDocument();
 
     const start = await screen.findByRole("button", {

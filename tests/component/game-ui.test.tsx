@@ -140,8 +140,14 @@ describe("DPad and keyboard mapping", () => {
       expect(button).toBeDisabled();
       fireEvent.click(button);
     }
-    fireEvent.keyDown(window, { key: "ArrowUp" });
+    const lockedArrow = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowUp",
+    });
+    window.dispatchEvent(lockedArrow);
     fireEvent.keyDown(window, { key: "w" });
+    expect(lockedArrow.defaultPrevented).toBe(true);
     expect(onMove).not.toHaveBeenCalled();
   });
 
@@ -154,11 +160,62 @@ describe("DPad and keyboard mapping", () => {
       </>,
     );
 
-    fireEvent.keyDown(screen.getByRole("textbox", { name: "入力欄" }), {
-      key: "w",
+    const input = screen.getByRole("textbox", { name: "入力欄" });
+    const editableKey = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowUp",
     });
-    fireEvent.keyDown(window, { ctrlKey: true, key: "w" });
-    fireEvent.keyDown(window, { key: "w", repeat: true });
+    input.dispatchEvent(editableKey);
+    const modifiedKey = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      key: "ArrowUp",
+    });
+    window.dispatchEvent(modifiedKey);
+    const shiftModifiedKey = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowUp",
+      shiftKey: true,
+    });
+    window.dispatchEvent(shiftModifiedKey);
+    const repeatedKey = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowUp",
+      repeat: true,
+    });
+    window.dispatchEvent(repeatedKey);
+
+    expect(editableKey.defaultPrevented).toBe(false);
+    expect(modifiedKey.defaultPrevented).toBe(false);
+    expect(shiftModifiedKey.defaultPrevented).toBe(false);
+    expect(repeatedKey.defaultPrevented).toBe(true);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it("leaves directional keys available to an active modal dialog", () => {
+    const onMove = vi.fn();
+    render(
+      <>
+        <DPad disabled onMove={onMove} />
+        <div aria-label="あそびかた" aria-modal="true" role="dialog">
+          <button type="button">閉じる</button>
+        </div>
+      </>,
+    );
+
+    const closeButton = screen.getByRole("button", { name: "閉じる" });
+    const dialogArrow = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowDown",
+    });
+    closeButton.dispatchEvent(dialogArrow);
+
+    expect(dialogArrow.defaultPrevented).toBe(false);
     expect(onMove).not.toHaveBeenCalled();
   });
 });
@@ -316,6 +373,10 @@ describe("KeyHint and exact control dimensions", () => {
     expect(css).toContain("height: 48px;");
     expect(css).toContain(":focus-visible");
     expect(css).toContain("border-width: var(--stroke-focus);");
+    expect(css).toContain(
+      "outline: var(--stroke-focus) solid var(--color-focus);",
+    );
+    expect(css).toContain("outline-offset: 0;");
     expect(css).toContain("opacity: 1;");
   });
 });

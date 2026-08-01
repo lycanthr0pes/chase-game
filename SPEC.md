@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 文書名 | `SPEC.md` |
-| 仕様バージョン | 1.1.0 |
+| 仕様バージョン | 1.1.1 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
 | 文書の状態 | ゲーム仕様確定／Figma Design Source固定基準線登録済み／UI実装可 |
@@ -24,7 +24,7 @@
 | 項目 | 必須値 | 現在値 |
 | --- | --- | --- |
 | FigmaファイルURL | `https://www.figma.com/design/...` 形式 | [猫とネズミの おいかけっこ — Web v1](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz) |
-| Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.0-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
+| Figma固定基準線名 | 実装対象を一意に識別できる名前 | `UI-Baseline-SPEC-1.1.0-2026-08-01`。Gate handoff=[`151:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=151-4559)、Final Cross-File監査=[`150:4559`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=150-4559)。QA-08補正として `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) のfocus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）に二色focus ringとEffect Style `focus/primary` を登録し、共有データ `chase_game/ui_baseline_amendment_qa08_focus_v1` へ補正契約を記録した。統合指紋の再算出は `REL-01` で行う。利用可能なFigma MCP／Plugin APIはネイティブVersion Historyのnamed version作成とversion ID取得を公開していないため、本値はネイティブ版履歴ではなく、正規node集合・Manifest・監査結果・画面RGBAを固定する文書化基準線とする。 |
 | Design Source固定指紋 | 基準線の構成要素を一意に検証できるSHA-256 | `2fbf9dd1f0e1b0ed3e8de2675c684fec67c9d7b5ee030be50f79208e167e1a75`。算出対象は `chase-game-ui-baseline-v1` 正規JSONで、66参照のdigest=`ea43b05b4376fc839baf74922193a48be3d72b213a0065879b3cf98c89180282`、20 asset identityのdigest=`f370c790db568c4fec074ccb8a28d8d840d2874af435db410d0198ec932bd259`、16正規画面RGBA aggregate=`10ac2a1082ca6ee97c9a47127fb305a0ac32a52cf5ed9cc63d02a2a4ca4b4b23`、最終監査digest=`576cefeff8fa46196ca3afa08b12c8d4bc0f52a9e10ee507fd7705090e1927a8`。正規JSONと指紋はnode `151:4559` の共有データ `chase_game/ui_baseline_fingerprint_v1` に登録する。 |
 | Desktop正規フレームnode ID | 8状態分 | 初回タイトル=[`108:3`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-3)、ステージ選択=[`108:5`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-5)、プレイ待機=[`108:7`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-7)、ネズミ移動中=[`108:9`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-9)、無効入力=[`108:11`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-11)、遊び方=[`108:13`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-13)、ステージクリア=[`108:15`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-15)、全クリア=[`108:17`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-17) |
 | Mobile正規フレームnode ID | 8状態分 | 初回タイトル=[`108:4`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-4)、ステージ選択=[`108:6`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-6)、プレイ待機=[`108:8`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-8)、ネズミ移動中=[`108:10`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-10)、無効入力=[`108:12`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-12)、遊び方=[`108:14`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-14)、ステージクリア=[`108:16`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-16)、全クリア=[`108:18`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=108-18) |
@@ -417,7 +417,8 @@ Figma名からCSS Custom Property名への変換は、先頭へ `--` を付け�
 - グラフィックの影はオフセットが整数pxの不透明なハードシャドウだけを使用し、blur、半透明の縁、滑らかなelevation shadowを使用しない。
 - `color/cat` と `color/mouse` はFigma内のキャラクターパレット、凡例、フォーカス補助色の意味を持つ。コードで多色PNGを単色へtintまたはrecolorする用途には使用しない。
 - `border-subtle` は装飾専用とし、操作要素やセルを識別する唯一の境界に使用してはならない。
-- `border-control`、`grid`、フォーカス、Actorは隣接背景に対して3:1以上のコントラストを持つ。
+- `border-control`、`grid`、フォーカス、およびActorの識別に必要な輪郭は隣接背景に対して3:1以上のコントラストを持つ。Actor内の縞、耳、目、ハイライトなど、輪郭識別に不要な個別の装飾pixelへ一律3:1を要求しない。
+- `Button/Primary` のfocusは、`color/action-highlight` の内側2px borderと `color/focus` の外側2px ringを同時に表示する。外側ringは `stroke/focus` を使用し、ボタン寸法、label位置、4px hard shadowを変えてはならない。
 - 通常テキストと大きなテキストは10章のコントラスト要件を満たす。
 - 上記固定値と本書が定めるピクセル／モーション制約は本書を正本とし、Figmaへ同じ値を設定する。それ以外のresolved valueはFigmaだけで変更してコードへ同期し、本書はtoken名または制約が変わる場合に限り更新する。
 
@@ -530,15 +531,18 @@ Desktop `1440×900` とMobile `390×844` で、次の8状態をそれぞれ作�
 - ページには論理的な見出し階層、ランドマーク、スキップ可能な構造を設ける。
 - 盤面セルを81個の個別フォーカス対象にはしない。
 - 盤面は読み上げ可能な名前を持ち、盤面サイズ、猫の座標、ネズミの座標、手数、現在状態を簡潔なテキストでも提供する。
-- ターン結果、無効入力、ネズミの待機、捕獲、ステージ遷移を「猫」「ネズミ」の語を使って専用の `aria-live="polite"` 領域で通知する。
+- ターン結果、無効入力、ネズミの待機、捕獲、ステージ遷移、保存失敗を「猫」「ネズミ」の語を使って専用の `aria-live="polite"`、`role="status"`、`aria-atomic="true"` 領域で通知する。プレイ画面に同時に存在するlive regionは正確に1個とし、保存失敗とターン結果が同時に起きた場合は1個の通知文へ結合する。このとき可視の保存失敗bannerは `aria-hidden="true"` とし、同じ文言をアクセシビリティツリーへ重複公開しない。
+- Undo、Restart、同じ無効入力など同一文言の通知が連続した場合も、イベントごとにlive regionのDOMを更新して再通知する。
 - Actorの移動演出そのものを毎フレーム読み上げてはならない。
 - 猫、ネズミ、捕獲スプライトは盤面要約と通知に同じ情報があるため `aria-hidden="true"` とし、画像ごとに重複して読み上げない。
 - `PixelHeading` はピクセル表現が作品の視覚的アイデンティティに必須な固定画像化文字として扱う。意味のある `<h1>`〜`<h3>` に画像と完全に同じ日本語を視覚的非表示テキストで保持し、見出しPNG自体は `aria-hidden="true"` とする。画像が欠落しても文書構造と名前を失ってはならない。
-- 全操作をキーボードとD-padの双方で完了できるようにする。
-- フォーカスリングを消さず、背景に対して常に視認可能にする。
+- 全操作をキーボードとD-padの双方で完了できるようにする。ゲーム操作中の矢印キーは入力ロック中とkey repeat中も既定のページスクロールを抑止するが、編集可能要素、修飾キー付きshortcut、activeなmodal dialog内の矢印スクロールを妨げてはならない。
+- D-padまたはutility buttonをキーボードで作動させた結果、一時的なnative `disabled` によりfocusが失われる場合は、アニメーション終了後に同じ操作へfocusを復元する。捕獲やDialog遷移時はDialogのfocus規則を優先する。
+- フォーカスリングを消さず、背景に対して常に視認可能にする。Dialogやaction containerのoverflowで外側ringを切り取ってはならない。
 - アイコンだけのボタンには日本語のアクセシブルネームを付ける。
 - disabled状態は色だけでなく、disabled属性と輪郭、ピクセルパターン、ハードシャドウ位置の組み合わせで示す。要素全体のopacity低下だけに依存しない。
-- 猫とネズミの非透明輪郭は、どの地形上でも隣接背景に対して3:1以上のグラフィカルコントラストを持つ。
+- 猫とネズミは通行可能な床の上だけに配置する。各対応frameのalpha silhouette差を20%以上、外周形状差を50%以上とし、色を除いても猫とネズミを識別できること。
+- 各Actor frameは、床に露出する外周pixelの95%以上が同位置の床pixelに対して3:1以上であり、`color/cat`／`color/mouse` と `color/floor` のsemantic contrastも3:1以上であること。3:1未満の装飾pixelをActorの唯一の輪郭情報または状態情報にしてはならない。
 - reduced motionでもすべての状態変化と結果が理解できること。
 
 ---

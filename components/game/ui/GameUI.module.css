@@ -162,6 +162,8 @@
   color: var(--color-text-on-action);
   background: var(--color-action-primary);
   border-color: var(--color-action-highlight);
+  outline: var(--stroke-focus) solid var(--color-focus);
+  outline-offset: 0;
 }
 
 .button:disabled,

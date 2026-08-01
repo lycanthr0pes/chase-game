@@ -127,14 +127,17 @@ describe("HelpDialog", () => {
     );
 
     fireEvent.click(screen.getByTestId("modal-scrim"));
-    fireEvent.keyDown(
-      screen.getByRole("button", { name: "閉じる" }),
-      { key: "ArrowUp" },
-    );
+    const dialogArrow = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "ArrowUp",
+    });
+    screen.getByRole("button", { name: "閉じる" }).dispatchEvent(dialogArrow);
 
     expect(onClose).not.toHaveBeenCalled();
     expect(onBackgroundClick).not.toHaveBeenCalled();
     expect(onBackgroundKeyDown).not.toHaveBeenCalled();
+    expect(dialogArrow.defaultPrevented).toBe(false);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 

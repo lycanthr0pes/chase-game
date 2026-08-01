@@ -99,9 +99,7 @@ test("QA-04: localStorageへの書き込み不能後もメモリ進捗だけで�
   });
   await page.goto("/");
 
-  await expect(
-    page.getByText("保存できません。続けて遊べます"),
-  ).toBeVisible();
+  await expect(page.getByTestId("save-failure-notice")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "猫とネズミの おいかけっこ" }),
   ).toBeVisible();

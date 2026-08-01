@@ -72,6 +72,104 @@ const FIGMA_METRICS = {
   "--motion-capture": "240ms",
 } as const;
 
+const WCAG_CONTRAST_REQUIREMENTS = [
+  {
+    foreground: "--color-text-primary",
+    background: "--color-surface",
+    minimum: 4.5,
+    usage: "primary text on surface",
+  },
+  {
+    foreground: "--color-text-muted",
+    background: "--color-canvas",
+    minimum: 4.5,
+    usage: "muted text on canvas",
+  },
+  {
+    foreground: "--color-text-on-action",
+    background: "--color-action-primary",
+    minimum: 4.5,
+    usage: "action text on primary action",
+  },
+  {
+    foreground: "--color-text-on-action",
+    background: "--color-success",
+    minimum: 4.5,
+    usage: "badge text on success",
+  },
+  {
+    foreground: "--color-text-disabled",
+    background: "--color-action-disabled",
+    minimum: 4.5,
+    usage: "disabled text on disabled action",
+  },
+  {
+    foreground: "--color-border-control",
+    background: "--color-surface",
+    minimum: 3,
+    usage: "control border on surface",
+  },
+  {
+    foreground: "--color-grid",
+    background: "--color-floor",
+    minimum: 3,
+    usage: "board grid on floor",
+  },
+  {
+    foreground: "--color-focus",
+    background: "--color-surface",
+    minimum: 3,
+    usage: "focus indicator on surface",
+  },
+  {
+    foreground: "--color-focus",
+    background: "--color-canvas",
+    minimum: 3,
+    usage: "focus indicator on canvas",
+  },
+  {
+    foreground: "--color-invalid",
+    background: "--color-surface",
+    minimum: 3,
+    usage: "invalid status on surface",
+  },
+  {
+    foreground: "--color-success",
+    background: "--color-surface",
+    minimum: 3,
+    usage: "success status on surface",
+  },
+  {
+    foreground: "--color-cat",
+    background: "--color-floor",
+    minimum: 3,
+    usage: "cat semantic color on floor",
+  },
+  {
+    foreground: "--color-mouse",
+    background: "--color-floor",
+    minimum: 3,
+    usage: "mouse semantic color on floor",
+  },
+  {
+    foreground: "--color-wall",
+    background: "--color-floor",
+    minimum: 3,
+    usage: "wall on floor",
+  },
+  {
+    foreground: "--color-obstacle",
+    background: "--color-floor",
+    minimum: 3,
+    usage: "obstacle on floor",
+  },
+] as const satisfies readonly {
+  foreground: keyof typeof FIGMA_SEMANTIC_ALIASES;
+  background: keyof typeof FIGMA_SEMANTIC_ALIASES;
+  minimum: 3 | 4.5;
+  usage: string;
+}[];
+
 function readCustomProperties(css: string): Record<string, string> {
   const root = css.match(/:root\s*{([\s\S]*?)}/)?.[1];
 
@@ -84,6 +182,53 @@ function readCustomProperties(css: string): Record<string, string> {
       ([, name, value]) => [name, value.trim()],
     ),
   );
+}
+
+function resolveSemanticHex(
+  tokens: Record<string, string>,
+  semanticName: keyof typeof FIGMA_SEMANTIC_ALIASES,
+): string {
+  const alias = tokens[semanticName]?.match(/^var\((--[a-z0-9-]+)\)$/)?.[1];
+
+  if (!alias) {
+    throw new Error(`${semanticName} must resolve through a primitive variable`);
+  }
+
+  const value = tokens[alias];
+
+  if (!value || !/^#[0-9a-f]{6}$/i.test(value)) {
+    throw new Error(`${semanticName} must resolve to a six-digit hex color`);
+  }
+
+  return value;
+}
+
+function relativeLuminance(hex: string): number {
+  const channels = hex
+    .slice(1)
+    .match(/.{2}/g)
+    ?.map((channel) => Number.parseInt(channel, 16) / 255);
+
+  if (!channels || channels.length !== 3) {
+    throw new Error(`Invalid RGB color: ${hex}`);
+  }
+
+  const [red, green, blue] = channels.map((channel) =>
+    channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const foregroundLuminance = relativeLuminance(foreground);
+  const backgroundLuminance = relativeLuminance(background);
+  const lighter = Math.max(foregroundLuminance, backgroundLuminance);
+  const darker = Math.min(foregroundLuminance, backgroundLuminance);
+
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 describe("Figma CSS custom properties", () => {
@@ -114,6 +259,25 @@ describe("Figma CSS custom properties", () => {
       expect(tokens[primitiveName]).toBe(
         FIGMA_PRIMITIVES[primitiveName as keyof typeof FIGMA_PRIMITIVES],
       );
+    }
+  });
+
+  it("keeps primary semantic color pairings at WCAG 2.2 AA contrast", async () => {
+    const tokens = readCustomProperties(await readFile(GLOBALS_PATH, "utf8"));
+
+    for (const requirement of WCAG_CONTRAST_REQUIREMENTS) {
+      const foreground = resolveSemanticHex(tokens, requirement.foreground);
+      const background = resolveSemanticHex(tokens, requirement.background);
+      const ratio = contrastRatio(foreground, background);
+      const diagnostic = [
+        requirement.usage,
+        `${requirement.foreground} ${foreground}`,
+        `${requirement.background} ${background}`,
+        `${ratio.toFixed(3)}:1`,
+        `requires ${requirement.minimum}:1`,
+      ].join("; ");
+
+      expect(ratio, diagnostic).toBeGreaterThanOrEqual(requirement.minimum);
     }
   });
 

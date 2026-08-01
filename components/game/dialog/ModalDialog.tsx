@@ -155,7 +155,6 @@ export function ModalDialog({
       }
 
       if (GAME_INPUT_KEYS.has(event.key)) {
-        event.preventDefault();
         event.stopPropagation();
       }
     }

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -113,6 +113,30 @@ describe("LiveRegion", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(
       "ステージ 2 を開始しました。猫を動かしてください。",
+    );
+  });
+
+  it("mutates the region again when a new event repeats the same message", async () => {
+    const message = "最初からやり直しました。猫とネズミを初期位置に戻しました。";
+    const { rerender } = render(
+      <LiveRegion announcementKey={1} message={message} />,
+    );
+    const region = screen.getByRole("status");
+    const mutations: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => mutations.push(...records));
+    observer.observe(region, { childList: true, subtree: true });
+
+    rerender(<LiveRegion announcementKey={2} message={message} />);
+    await waitFor(() => {
+      expect(mutations.length).toBeGreaterThanOrEqual(2);
+      expect(region).toHaveTextContent(message);
+    });
+    observer.disconnect();
+
+    expect(mutations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: "childList" }),
+      ]),
     );
   });
 });

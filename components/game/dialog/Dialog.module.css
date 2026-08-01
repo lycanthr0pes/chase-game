@@ -144,6 +144,10 @@
   overflow: hidden;
 }
 
+.dialogActions:has(> button[data-variant="primary"]:focus-visible) {
+  overflow: visible;
+}
+
 .dialogActions > button {
   width: auto;
   height: 48px;

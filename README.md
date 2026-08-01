@@ -4,7 +4,7 @@
 
 ## 現在の状態
 
-- ゲーム仕様: [`SPEC.md`](./SPEC.md) v1.1.0
+- ゲーム仕様: [`SPEC.md`](./SPEC.md) v1.1.1
 - タスク管理: [`TODO.md`](./TODO.md)
 - UI実装ゲート: `OPEN`
 - ゲーム本編: 全10ステージを実装済み
@@ -45,5 +45,7 @@ npm run audit
 `npm run test:e2e:visual` はFigmaの正規16フレームとDesktop／Mobileの実装画面をDPR 1／2で比較し、画面差分1%以下を検証します。正規PNGはPlaywrightから更新できません。
 
 `npm run test:e2e:qa07` はDPR 1／2のdevice-pixel block、整数配置、hover／pressed／focus／disabled／locked／blocked／capturedを実Chromiumで検証します。
+
+`npm run test:e2e` は主要ゲームフローに加え、axe、アクセシビリティツリー、単一live region、キーボード完結操作、focus復元、矢印キーのスクロール抑止を実Chromiumで検証します。実スクリーンリーダーの聴取確認は [`TODO.md`](./TODO.md) の `QA-08` に従って別途行います。
 
 `npm run test:e2e:static` はproduction build後の `out/` を実HTTP配信して主要フローを検証します。`npm run build` は静的成果物を `out/` へ生成します。

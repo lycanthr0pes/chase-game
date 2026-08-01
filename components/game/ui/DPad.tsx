@@ -40,6 +40,13 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
+function isModalTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest('[role="dialog"][aria-modal="true"]') !== null
+  );
+}
+
 export function directionForKeyboardKey(key: string): Direction | undefined {
   const normalizedKey = key.length === 1 ? key.toLowerCase() : key;
   return KEY_DIRECTIONS[normalizedKey as keyof typeof KEY_DIRECTIONS];
@@ -50,25 +57,25 @@ export function useDirectionalKeyboard(
   disabled = false,
 ): void {
   useEffect(() => {
-    if (disabled) {
-      return;
-    }
-
     function handleKeyDown(event: KeyboardEvent): void {
       const direction = directionForKeyboardKey(event.key);
 
       if (
         direction === undefined ||
-        event.repeat ||
         event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        isEditableTarget(event.target)
+        event.shiftKey ||
+        isEditableTarget(event.target) ||
+        isModalTarget(event.target)
       ) {
         return;
       }
 
       event.preventDefault();
+      if (disabled || event.repeat) {
+        return;
+      }
       onMove(direction);
     }
 

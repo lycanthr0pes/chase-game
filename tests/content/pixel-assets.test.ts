@@ -47,6 +47,13 @@ interface SheetCrop {
   pixels: Buffer;
 }
 
+interface BoundaryContrastReport {
+  boundaryPixelCount: number;
+  passingPixelCount: number;
+  passingRatio: number;
+  minimumContrast: number;
+}
+
 const ASSETS = [
   {
     key: "actors.cat",
@@ -373,6 +380,149 @@ function cropSha256(pixels: Buffer): string {
   return createHash("sha256").update(pixels).digest("hex");
 }
 
+function opaqueMask(pixels: Buffer, width: number, height: number): Uint8Array {
+  expect(pixels).toHaveLength(width * height * 4);
+
+  return Uint8Array.from(
+    { length: width * height },
+    (_, index) => (pixels[index * 4 + 3] === 255 ? 1 : 0),
+  );
+}
+
+function opaqueBoundaryMask(
+  mask: Uint8Array,
+  width: number,
+  height: number,
+): Uint8Array {
+  expect(mask).toHaveLength(width * height);
+
+  const boundary = new Uint8Array(mask.length);
+  const offsets = [
+    [0, -1],
+    [1, 0],
+    [0, 1],
+    [-1, 0],
+  ] as const;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const index = y * width + x;
+
+      if (mask[index] === 0) {
+        continue;
+      }
+
+      boundary[index] = offsets.some(([offsetX, offsetY]) => {
+        const adjacentX = x + offsetX;
+        const adjacentY = y + offsetY;
+
+        return (
+          adjacentX < 0 ||
+          adjacentX >= width ||
+          adjacentY < 0 ||
+          adjacentY >= height ||
+          mask[adjacentY * width + adjacentX] === 0
+        );
+      })
+        ? 1
+        : 0;
+    }
+  }
+
+  return boundary;
+}
+
+function symmetricDifferenceRatio(
+  left: Uint8Array,
+  right: Uint8Array,
+): number {
+  expect(left).toHaveLength(right.length);
+
+  let unionCount = 0;
+  let differenceCount = 0;
+
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== 0 || right[index] !== 0) {
+      unionCount += 1;
+    }
+    if (left[index] !== right[index]) {
+      differenceCount += 1;
+    }
+  }
+
+  expect(unionCount).toBeGreaterThan(0);
+  return differenceCount / unionCount;
+}
+
+function linearSrgbChannel(channel: number): number {
+  const normalized = channel / 255;
+
+  return normalized <= 0.04045
+    ? normalized / 12.92
+    : ((normalized + 0.055) / 1.055) ** 2.4;
+}
+
+function pixelLuminance(pixels: Buffer, pixelIndex: number): number {
+  const offset = pixelIndex * 4;
+
+  return (
+    0.2126 * linearSrgbChannel(pixels[offset]) +
+    0.7152 * linearSrgbChannel(pixels[offset + 1]) +
+    0.0722 * linearSrgbChannel(pixels[offset + 2])
+  );
+}
+
+function contrastRatio(left: number, right: number): number {
+  const lighter = Math.max(left, right);
+  const darker = Math.min(left, right);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function boundaryContrastAgainstFloor(
+  actorPixels: Buffer,
+  floorPixels: Buffer,
+  width: number,
+  height: number,
+): BoundaryContrastReport {
+  expect(floorPixels).toHaveLength(actorPixels.length);
+
+  const boundary = opaqueBoundaryMask(
+    opaqueMask(actorPixels, width, height),
+    width,
+    height,
+  );
+  let boundaryPixelCount = 0;
+  let passingPixelCount = 0;
+  let minimumContrast = Number.POSITIVE_INFINITY;
+
+  for (let pixelIndex = 0; pixelIndex < boundary.length; pixelIndex += 1) {
+    if (boundary[pixelIndex] === 0) {
+      continue;
+    }
+
+    boundaryPixelCount += 1;
+    const ratio = contrastRatio(
+      pixelLuminance(actorPixels, pixelIndex),
+      pixelLuminance(floorPixels, pixelIndex),
+    );
+
+    minimumContrast = Math.min(minimumContrast, ratio);
+    if (ratio >= 3) {
+      passingPixelCount += 1;
+    }
+  }
+
+  expect(boundaryPixelCount).toBeGreaterThan(0);
+
+  return {
+    boundaryPixelCount,
+    passingPixelCount,
+    passingRatio: passingPixelCount / boundaryPixelCount,
+    minimumContrast,
+  };
+}
+
 function rgbaSha256(width: number, height: number, pixels: Buffer): string {
   const dimensions = Buffer.alloc(8);
   dimensions.writeUInt32BE(width, 0);
@@ -533,6 +683,98 @@ describe("Figma Pixel Asset Manifest v1", () => {
           SPRITE_CELL_SIZE - actorInset,
         );
         expect(bounds.maxY).toBe(SPRITE_CELL_SIZE - actorInset - 1);
+      }
+    }
+  });
+
+  it("distinguishes matching cat and mouse frames by alpha silhouette and boundary shape", async () => {
+    const [cat, mouse] = await Promise.all(
+      [
+        PIXEL_ASSET_MANIFEST.actors.cat,
+        PIXEL_ASSET_MANIFEST.actors.mouse,
+      ].map(async (actor) =>
+        cropSheet(
+          await normalizedRgba(publicPath(actor.path)),
+          PIXEL_ASSET_MANIFEST.frames.length,
+          PIXEL_ASSET_MANIFEST.directions.length,
+        ),
+      ),
+    );
+
+    expect(cat.crops).toHaveLength(mouse.crops.length);
+
+    for (let index = 0; index < cat.crops.length; index += 1) {
+      const catCrop = cat.crops[index];
+      const mouseCrop = mouse.crops[index];
+      const direction = PIXEL_ASSET_MANIFEST.directions[catCrop.row];
+      const frame = PIXEL_ASSET_MANIFEST.frames[catCrop.column];
+      const label = `${direction}/${frame}`;
+      const catMask = opaqueMask(
+        catCrop.pixels,
+        catCrop.width,
+        catCrop.height,
+      );
+      const mouseMask = opaqueMask(
+        mouseCrop.pixels,
+        mouseCrop.width,
+        mouseCrop.height,
+      );
+      const silhouetteDifference = symmetricDifferenceRatio(
+        catMask,
+        mouseMask,
+      );
+      const boundaryDifference = symmetricDifferenceRatio(
+        opaqueBoundaryMask(catMask, catCrop.width, catCrop.height),
+        opaqueBoundaryMask(mouseMask, mouseCrop.width, mouseCrop.height),
+      );
+
+      expect(
+        silhouetteDifference,
+        `${label}: alpha silhouette difference ${(silhouetteDifference * 100).toFixed(1)}%`,
+      ).toBeGreaterThanOrEqual(0.2);
+      expect(
+        boundaryDifference,
+        `${label}: boundary-shape difference ${(boundaryDifference * 100).toFixed(1)}%`,
+      ).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+
+  it("keeps at least 95% of every actor frame boundary at 3:1 against its exact floor pixels", async () => {
+    const floor = await normalizedRgba(
+      publicPath(PIXEL_ASSET_MANIFEST.tiles.floor.path),
+    );
+
+    expect([floor.width, floor.height]).toEqual([
+      SPRITE_CELL_SIZE,
+      SPRITE_CELL_SIZE,
+    ]);
+
+    for (const [actorName, actor] of Object.entries(
+      PIXEL_ASSET_MANIFEST.actors,
+    )) {
+      const { crops } = cropSheet(
+        await normalizedRgba(publicPath(actor.path)),
+        PIXEL_ASSET_MANIFEST.frames.length,
+        PIXEL_ASSET_MANIFEST.directions.length,
+      );
+
+      for (const crop of crops) {
+        const direction = PIXEL_ASSET_MANIFEST.directions[crop.row];
+        const frame = PIXEL_ASSET_MANIFEST.frames[crop.column];
+        const report = boundaryContrastAgainstFloor(
+          crop.pixels,
+          floor.pixels,
+          crop.width,
+          crop.height,
+        );
+        const diagnostic = [
+          `${actorName}/${direction}/${frame}`,
+          `${report.passingPixelCount}/${report.boundaryPixelCount}`,
+          `(${(report.passingRatio * 100).toFixed(2)}%) boundary pixels pass 3:1`,
+          `minimum ${report.minimumContrast.toFixed(3)}:1`,
+        ].join(": ");
+
+        expect(report.passingRatio, diagnostic).toBeGreaterThanOrEqual(0.95);
       }
     }
   });

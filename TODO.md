@@ -2,10 +2,10 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 正本 | [`SPEC.md`](./SPEC.md) v1.1.0 |
+| 正本 | [`SPEC.md`](./SPEC.md) v1.1.1 |
 | 最終更新日 | 2026-08-01 |
 | 対象リリース | Web版 v1 |
-| 現在フェーズ | QA Phase／UI-01〜UI-14、QA-01〜QA-07完了（次: QA-08） |
+| 現在フェーズ | QA Phase／QA-08自動監査・実装修正完了（実スクリーンリーダー確認待ち） |
 | UI実装ゲート | `OPEN` |
 | 必須タスク進捗 | 70 / 81（変更時だけ使う反復タスク4件を除外） |
 
@@ -181,7 +181,11 @@
   - 5種すべてのPixelHeading、8種すべてのPixelIcon、title illustration、obstacle Tile、Scrim、ready Board、猫の0／40／80／120／160ms整数jump、blockedの8 corner bracket、captured frame 4を実Chromiumで検証した。監査中に見つけたMobile titleの0.5px中央配置は、Figma整数整列slot [`120:10861`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=120-10861) と同じ1px単位のfloor配置へ修正し、SSR Loadingにも同じslotを適用した。Panel／Dialog／GamePlayを偶数幅へ量子化して中央余白をfloorし、title illustration／Buttonも含めて整数座標を維持する。700px幅のPixelScale 2、指定横画面844×390、奇数幅375／393pxのLoading／Title／Stage Select、393pxのHelp Dialog、375pxのStage 3 Board／操作群、1441pxのStage 8 Desktop BoardをDPR 1／2で固定した。
   - `Button/Primary`、`Button/Secondary`、`IconButton`、`DirectionButton`、`StageCard` のhover／pointer-down pressed／keyboard focus、disabled pattern、Board locked／blocked／capturedをFigma MCPで解決したstate variantへ照合した。色、border、固定寸法、整数配置、4px hard-shadow、highlight／disabled pattern座標、StageCard content offsetを検証し、Buttonはstandard／compact、hug／fillを含む内側stroke相当のpadding補正で全stateの外形とcontent位置を不変にした。DirectionButtonには正本root `69:3277` を付与した。locked StageCardはQA-06記録どおり、正規画面のdefault色とnative disabled・2 patternを維持し、component variantとの正式同期は`REL-01`で行う。
 - [ ] `QA-08` axe critical／serious 0件、キーボード、スクリーンリーダー、44×44px、コントラスト、画像見出し、色なし識別を確認する。`depends: UI-12, UI-14`
-  - 自動検証部分は完了済み。8画面状態のaxe critical／serious 0、見出し階層、PixelHeading同文言、Dialog focus、全操作44px以上、盤面要約、live重複なし、猫／ネズミの非色依存spriteをE2Eで確認した。実スクリーンリーダーとグラフィカルコントラストの手動確認を残す。
+  - 390×844／1440×900のタイトル・プレイ画面と、無効入力・ネズミ移動中を文書全体でaxe監査し、critical／serious違反0件を確認した。見出し階層、PixelHeading同文言、Dialog focus trap／復元、全操作44×44px以上、盤面要約、恒久main名、アクセシビリティツリーの重複なしも自動検証した。
+  - プレイ画面のpolite／atomic live regionを正確に1個へ統合し、可視の保存失敗bannerをアクセシビリティツリーから除外してターン結果との結合通知だけを公開した。Undo／Restartなど同一文言の再通知も別render opportunityで検証した。キーボードだけで開始からクリアまで操作し、入力ロック・key repeat中の矢印スクロール抑止、active modal内の矢印scroll維持、移動後の操作focus復元も確認した。
+  - semantic token 15組のWCAG 2.2 AA contrastを自動計算した。猫／ネズミ全frameはalpha silhouette差20%以上（最小24.50%）、外周形状差50%以上（最小74.66%）、床に露出する外周pixelの95%以上が3:1以上（猫最小96.94%、ネズミ最小98.78%）であり、色なしでも識別可能であることを確認した。
+  - Figmaの `Button/Primary` component set [`61:3080`](https://www.figma.com/design/pFQr7kaDlATR3MP9YDf1Xz?node-id=61-3080) に二色focus ringを同期し、focus 4 variant（`61:2982`、`61:2989`、`61:3052`、`61:3059`）と共有補正 `chase_game/ui_baseline_amendment_qa08_focus_v1` を登録した。Dialog／Game Clearのaction containerによる外側ringの切り取りを解消し、4環境で祖先clipなしを検証した。統合指紋は `REL-01` で再算出する。
+  - 実スクリーンリーダーによる読み上げ順、同一文言の再通知、Dialog遷移、盤面要約の聴取確認は未実施のため、QA-08自体は未完了のままとする。NVDA／VoiceOverを利用できる実機で確認後に完了へ更新する。
 - [ ] `QA-09` Chrome、Edge、Firefox、Safari、iOS Safariの対象版で主要フローを確認する。`depends: QA-04, QA-08`
 - [ ] `QA-10` ターン解決16ms、入力フィードバック100ms以内、LCP、CLS、Lighthouse目標を計測し、重大な退行を解消する。`depends: QA-04`
 

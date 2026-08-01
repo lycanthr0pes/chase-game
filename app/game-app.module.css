@@ -200,6 +200,12 @@
   .actions.gameClearActions {
     overflow: hidden;
   }
+
+  .actions.gameClearActions:has(
+      > button[data-variant="primary"]:focus-visible
+    ) {
+    overflow: visible;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

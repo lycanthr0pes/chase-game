@@ -269,9 +269,7 @@ test("破損したlocalStorageを既定進捗へ修復する", async ({ page }) 
     page.getByRole("heading", { name: "猫とネズミの おいかけっこ" }),
   ).toBeVisible();
   await expect.poll(() => readProgress(page)).toEqual(createInitialProgress());
-  await expect(
-    page.getByText("保存できません。続けて遊べます"),
-  ).toHaveCount(0);
+  await expect(page.getByTestId("save-failure-notice")).toHaveCount(0);
 
   await page.getByRole("button", { name: "ゲームを始める" }).click();
   await expectIdlePlay(page, 1);
@@ -305,9 +303,7 @@ test("保存不能でもメモリ内でStage 1を完了してStage 2へ進める
   const finalMove = await clickFinalMoveAndSnapshot(page, "U");
 
   expect(JSON.parse(finalMove.rawProgress ?? "null")).toEqual(initialProgress);
-  await expect(
-    page.getByText("保存できません。続けて遊べます"),
-  ).toBeVisible();
+  await expect(page.getByTestId("save-failure-notice")).toBeVisible();
   const result = page.getByRole("dialog", { name: "ステージクリア" });
   await expect(result).toBeVisible({ timeout: 5_000 });
   await result.getByRole("button", { name: "ステージ選択" }).click();
@@ -315,9 +311,7 @@ test("保存不能でもメモリ内でStage 1を完了してStage 2へ進める
   await expect(
     page.getByRole("button", { name: "ステージ2、いまのステージ" }),
   ).toBeEnabled();
-  await expect(
-    page.getByText("保存できません。続けて遊べます"),
-  ).toHaveCount(0);
+  await expect(page.getByTestId("save-failure-notice")).toHaveCount(0);
   expect(await readProgress(page)).toEqual(initialProgress);
 });
 
