@@ -92,7 +92,7 @@ const FIGMA_STATE_VARIANTS = {
     pressed: "87:7456",
     focus: "87:7470",
   },
-  stageLockedCanonicalScreens: "108:5 / 108:6",
+  stageLocked: "87:7344",
 } as const;
 
 const PROJECTS = {
@@ -1853,8 +1853,6 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
 
     await expect(locked).toBeDisabled();
     await expect(locked).toHaveAttribute("data-progress", "locked");
-    // Canonical Stage Select screens intentionally retain default card colors;
-    // the native disabled attribute and two non-color patterns carry locked state.
     await expectControlStyle(
       locked,
       {
@@ -1862,7 +1860,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
         borderColor: COLORS.borderControl,
         borderWidth: "1px",
       },
-      FIGMA_STATE_VARIANTS.stageLockedCanonicalScreens,
+      FIGMA_STATE_VARIANTS.stageLocked,
     );
     await expectStageContentOffset(
       locked,
@@ -1870,12 +1868,9 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       "11px",
       4,
       12,
-      FIGMA_STATE_VARIANTS.stageLockedCanonicalScreens,
+      FIGMA_STATE_VARIANTS.stageLocked,
     );
-    await expectDisabledPatterns(
-      locked,
-      FIGMA_STATE_VARIANTS.stageLockedCanonicalScreens,
-    );
+    await expectDisabledPatterns(locked, FIGMA_STATE_VARIANTS.stageLocked);
 
     await current.click();
     await expect(page.getByTestId("game-play")).toHaveAttribute(
