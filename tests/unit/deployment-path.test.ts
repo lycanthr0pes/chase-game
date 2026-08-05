@@ -6,12 +6,15 @@ import {
 } from "@/lib/deployment-path";
 
 describe("deployment base path", () => {
-  it("accepts the root deployment and a university public_html path", () => {
+  it("accepts root, personal pcr8, and shared r8 deployment paths", () => {
     expect(normalizeDeploymentBasePath(undefined)).toBe("");
     expect(normalizeDeploymentBasePath("")).toBe("");
     expect(
       normalizeDeploymentBasePath("/~b000000/pcr8/chase-game"),
     ).toBe("/~b000000/pcr8/chase-game");
+    expect(normalizeDeploymentBasePath("/~apc/r8/A/chase-game")).toBe(
+      "/~apc/r8/A/chase-game",
+    );
   });
 
   it.each([
@@ -40,5 +43,11 @@ describe("deployment base path", () => {
     ).toBe(
       "/~b000000/pcr8/chase-game/assets/pixel/icons/help.png",
     );
+    expect(
+      joinDeploymentBasePath(
+        "/~apc/r8/A/chase-game",
+        "/assets/pixel/icons/help.png",
+      ),
+    ).toBe("/~apc/r8/A/chase-game/assets/pixel/icons/help.png");
   });
 });

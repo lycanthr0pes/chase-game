@@ -46,9 +46,11 @@ npm run preview
 npm run preview -- --port 5000
 ```
 
-## 大学の個人課題ページへ公開
+## R8の班共有ページへpush
 
-以下は、GitHubから大学サーバーへソースをcloneし、Next.jsの静的成果物を `~/public_html/pcr8/chase-game/` で公開し、課題一覧の `index.html` を手動作成する手順です。`ユーザ名`は大学サーバーの実際のユーザ名に置き換えてください。
+授業用の個人作業リポジトリ `~/public_html/pcr8/チーム名` から、班共有リポジトリ `~apc/public_html/r8/チーム名` へ `git push` して公開します。ゲーム本体の `index.html` は共有ページ内の `chase-game/index.html` に配置します。
+
+以下の例ではチーム名を `A` とします。実際の英字1文字のチーム名へ置き換えてください。
 
 ### 1. GitHubからclone
 
@@ -69,7 +71,7 @@ git pull --ff-only origin main
 
 cloneで取得できるのはGitHubへcommit・push済みの内容だけです。提出前に、開発したPC側で未コミットの変更が残っていないことを確認してください。
 
-### 2. 依存関係を導入して大学用にbuild
+### 2. 依存関係を導入してR8用にbuild
 
 このリポジトリはNode.js 24.18.0以上25未満とnpm 11を使用します。最初に大学サーバーの実行版を確認します。
 
@@ -79,85 +81,112 @@ npm -v
 npm ci
 ```
 
-次の専用コマンドは、Next.jsと全画像の参照先を `/~ユーザ名/pcr8/chase-game` に固定して `out/index.html` を生成します。
+次の専用コマンドは、Next.jsと全画像の参照先を `/~apc/r8/A/chase-game` に固定して `out/index.html` を生成します。
 
 ```bash
-npm run build:university -- --user ユーザ名
+npm run build:university -- --team A
 test -f out/index.html && echo "build OK"
-```
-
-公開フォルダ名を変える場合だけ、`--site`も指定します。この場合、後述するコピー先とリンク先も同じ名前にします。
-
-```bash
-npm run build:university -- --user ユーザ名 --site neko-game
 ```
 
 大学サーバーのNode.jsが要件を満たさない場合は、要件を満たすローカルPCで同じbuildコマンドを実行し、生成した`out/`を`scp`で転送してください。`npm run dev`や`npm run preview`を提出用として常駐させる必要はありません。
 
-### 3. `out/`だけを公開領域へ配置
+### 3. 個人側の授業用リポジトリへ配置
+
+授業用コマンドで課題フォルダへ移動し、チームの個人作業リポジトリを最新にします。
 
 ```bash
-mkdir -p "$HOME/public_html/pcr8/chase-game"
-cp -a out/. "$HOME/public_html/pcr8/chase-game/"
-test -f "$HOME/public_html/pcr8/chase-game/index.html" && echo "publish OK"
+. pcd
+cd A
+git pull
+git remote -v
 ```
 
-リポジトリ本体や`node_modules/`ではなく、`out/`の中身だけを配置します。`~/public_html/pcr8/index.html`は課題一覧なので、ゲームの`out/index.html`で上書きしないでください。
-
-### 4. 課題一覧の`index.html`を手動作成
-
-授業の初期設定がまだなら、資料指定の`pcr チーム名`を一度だけ実行します。`index.html`がない場合、または自分で作成する場合は次を実行します。
+`git remote -v`の接続先が、授業資料で指定された `~apc/public_html/r8/A` のリモートリポジトリであることを確認します。次に、GitHub側のソースや`node_modules/`ではなく、build済みの`out/`の中身だけをコピーします。
 
 ```bash
-mkdir -p "$HOME/public_html/pcr8"
+mkdir -p chase-game
+cp -a "$HOME/chase-game-src/out/." chase-game/
+test -f chase-game/index.html && echo "copy OK"
+```
+
+個人側の作業リポジトリは次の構成になります。
+
+```text
+~/public_html/pcr8/A/
+├── index.html
+└── chase-game/
+    ├── index.html
+    ├── _next/
+    ├── assets/
+    └── ...
+```
+
+`chase-game/index.html`は`app/page.tsx`からNext.jsが生成したゲーム本体です。手書きのHTMLへ置き換えないでください。班共有ページの既存`index.html`もゲームのファイルで上書きせず、必要なら次のリンクだけを追加します。
+
+```html
+<a href="./chase-game/">猫とネズミの おいかけっこ</a>
+```
+
+### 4. commitしてR8へpush
+
+コピーした静的成果物と、変更した場合は班共有ページの`index.html`を記録してpushします。
+
+```bash
+git status --short
+git add chase-game index.html
+git commit -m "Add chase game"
+git push
+```
+
+`[rejected]`と表示された場合は、別のメンバーが先にpushしています。授業資料どおり`git pull`して変更を取り込み、衝突を解決してからcommitとpushをやり直します。既存の班共有ページや他メンバーの変更を消さないでください。
+
+pushが受理されたら、R8の班共有ページを確認します。
+
+```text
+http://165.242.90.60/~apc/r8/A/chase-game/
+```
+
+### 5. 個人の課題用ページからリンク
+
+演習課題2は、各自の課題用ページからゲームへリンクする必要があります。個人ページを開きます。
+
+```bash
 nano "$HOME/public_html/pcr8/index.html"
 ```
 
-最低限、次のHTMLを記述します。学籍番号、氏名、班は自分の情報に置き換えます。
+既存内容を消さず、次のリンクを追加します。チーム名は実際の値に置き換えます。
 
 ```html
-<!doctype html>
-<html lang="ja">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>個人課題ページ</title>
-  </head>
-  <body>
-    <h1>個人課題</h1>
-    <p>学籍番号：ここに学籍番号</p>
-    <p>氏名：ここに氏名</p>
-    <p>班：ここに班名</p>
-
-    <h2>演習課題2</h2>
-    <p>
-      <a href="./chase-game/">猫とネズミの おいかけっこ</a>
-    </p>
-  </body>
-</html>
+<a href="/~apc/r8/A/chase-game/">猫とネズミの おいかけっこ</a>
 ```
 
-`nano`では`Ctrl+O`、`Enter`で保存し、`Ctrl+X`で終了します。既存の課題一覧がある場合はファイル全体を置き換えず、`<a href="./chase-game/">...</a>`だけを適切な場所へ追加します。
+`nano`では`Ctrl+O`、`Enter`で保存し、`Ctrl+X`で終了します。この個人ページはR8への`git push`対象ではありません。
 
-### 5. 公開確認
+### 6. 提出確認
 
-課題一覧とゲーム本体をブラウザで開きます。学外から確認する場合は授業資料に従ってVPNへ接続します。
+個人の課題用ページとR8上のゲームをブラウザで開きます。学外から確認する場合は授業資料に従ってVPNへ接続します。
 
 ```text
 http://165.242.90.60/~ユーザ名/pcr8/
-http://165.242.90.60/~ユーザ名/pcr8/chase-game/
+http://165.242.90.60/~apc/r8/A/chase-game/
 ```
 
-課題一覧のリンクからゲームを開き、タイトル画像、背景、猫、ネズミ、盤面が表示され、「ゲームを始める」からStage 1を操作できることまで確認してください。最後に、いちぽるの「演習課題2報告」も送信します。リンクの追加やGitHubへのpushだけでは提出完了になりません。
+最初のURLにゲームへのリンクが表示され、そのリンクからR8上のゲームを開けることを確認します。ゲームではタイトル画像、背景、猫、ネズミ、盤面が表示され、「ゲームを始める」からStage 1を操作できることまで確認してください。最後に、いちぽるの「演習課題2報告」も送信します。R8へのpushやリンク追加だけでは提出完了になりません。
 
-### 6. 後日更新
+### 7. 後日更新
 
 ```bash
 cd ~/chase-game-src
 git pull --ff-only origin main
 npm ci
-npm run build:university -- --user ユーザ名
-cp -a out/. "$HOME/public_html/pcr8/chase-game/"
+npm run build:university -- --team A
+. pcd
+cd A
+git pull
+cp -a "$HOME/chase-game-src/out/." chase-game/
+git add chase-game
+git commit -m "Update chase game"
+git push
 ```
 
 ## 品質コマンド
