@@ -1,30 +1,32 @@
 import { describe, expect, it } from "vitest";
-import type { ProgressV1 } from "../../lib/game/types";
+import type { ProgressV2 } from "../../lib/game/types";
 import {
   createInitialProgress,
   decodeProgress,
   encodeProgress,
   INITIAL_PROGRESS,
+  LEGACY_PROGRESS_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
 } from "../../lib/storage/progress-codec";
 import { TEST_LEVELS } from "./fixtures";
 
-const VALID_PROGRESS: ProgressV1 = {
-  version: 1,
+const VALID_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 4,
   completed: ["stage-01", "stage-02", "stage-03"],
   bestMovesByStage: {
-    "stage-01": 4,
-    "stage-02": 7,
-    "stage-03": 9,
+    "stage-01": TEST_LEVELS[0]!.optimalMoves,
+    "stage-02": TEST_LEVELS[1]!.optimalMoves,
+    "stage-03": TEST_LEVELS[2]!.optimalMoves,
   },
 };
 
 describe("progress codec", () => {
-  it("defines the v1 key and returns independent initial progress objects", () => {
-    expect(PROGRESS_STORAGE_KEY).toBe("chase-game:progress:v1");
+  it("defines separate v2 and retained legacy keys and returns independent defaults", () => {
+    expect(PROGRESS_STORAGE_KEY).toBe("chase-game:progress:v2");
+    expect(LEGACY_PROGRESS_STORAGE_KEY).toBe("chase-game:progress:v1");
     expect(INITIAL_PROGRESS).toEqual({
-      version: 1,
+      version: 2,
       highestUnlocked: 1,
       completed: [],
       bestMovesByStage: {},
@@ -49,9 +51,9 @@ describe("progress codec", () => {
       ...VALID_PROGRESS,
       completed: ["stage-03", "stage-01", "stage-02"],
       bestMovesByStage: {
-        "stage-03": 9,
-        "stage-01": 4,
-        "stage-02": 7,
+        "stage-03": TEST_LEVELS[2]!.optimalMoves,
+        "stage-01": TEST_LEVELS[0]!.optimalMoves,
+        "stage-02": TEST_LEVELS[1]!.optimalMoves,
       },
     });
 
@@ -62,19 +64,28 @@ describe("progress codec", () => {
   });
 
   it("encodes deterministically without changing its input", () => {
-    const progress: ProgressV1 = {
+    const progress: ProgressV2 = {
       ...VALID_PROGRESS,
       completed: ["stage-03", "stage-01", "stage-02"],
       bestMovesByStage: {
-        "stage-03": 9,
-        "stage-01": 4,
-        "stage-02": 7,
+        "stage-03": TEST_LEVELS[2]!.optimalMoves,
+        "stage-01": TEST_LEVELS[0]!.optimalMoves,
+        "stage-02": TEST_LEVELS[1]!.optimalMoves,
       },
     };
     const before = structuredClone(progress);
 
     expect(encodeProgress(progress)).toBe(
-      '{"version":1,"highestUnlocked":4,"completed":["stage-01","stage-02","stage-03"],"bestMovesByStage":{"stage-01":4,"stage-02":7,"stage-03":9}}',
+      JSON.stringify({
+        version: 2,
+        highestUnlocked: 4,
+        completed: ["stage-01", "stage-02", "stage-03"],
+        bestMovesByStage: {
+          "stage-01": TEST_LEVELS[0]!.optimalMoves,
+          "stage-02": TEST_LEVELS[1]!.optimalMoves,
+          "stage-03": TEST_LEVELS[2]!.optimalMoves,
+        },
+      }),
     );
     expect(progress).toEqual(before);
   });
@@ -82,11 +93,11 @@ describe("progress codec", () => {
   it.each([
     ["malformed JSON", "{"],
     ["null JSON", "null"],
-    ["wrong version", JSON.stringify({ ...VALID_PROGRESS, version: 2 })],
+    ["legacy v1 version", JSON.stringify({ ...VALID_PROGRESS, version: 1 })],
     [
       "missing field",
       JSON.stringify({
-        version: 1,
+        version: 2,
         highestUnlocked: 4,
         completed: VALID_PROGRESS.completed,
       }),
@@ -116,10 +127,13 @@ describe("progress codec", () => {
     [
       "non-contiguous completion",
       JSON.stringify({
-        version: 1,
+        version: 2,
         highestUnlocked: 3,
         completed: ["stage-01", "stage-03"],
-        bestMovesByStage: { "stage-01": 3, "stage-03": 7 },
+        bestMovesByStage: {
+          "stage-01": TEST_LEVELS[0]!.optimalMoves,
+          "stage-03": TEST_LEVELS[2]!.optimalMoves,
+        },
       }),
     ],
     [
@@ -130,7 +144,10 @@ describe("progress codec", () => {
       "missing best moves",
       JSON.stringify({
         ...VALID_PROGRESS,
-        bestMovesByStage: { "stage-01": 4, "stage-02": 7 },
+        bestMovesByStage: {
+          "stage-01": TEST_LEVELS[0]!.optimalMoves,
+          "stage-02": TEST_LEVELS[1]!.optimalMoves,
+        },
       }),
     ],
     [
@@ -139,7 +156,7 @@ describe("progress codec", () => {
         ...VALID_PROGRESS,
         bestMovesByStage: {
           ...VALID_PROGRESS.bestMovesByStage,
-          "stage-04": 10,
+          "stage-04": TEST_LEVELS[3]!.optimalMoves,
         },
       }),
     ],
@@ -149,7 +166,7 @@ describe("progress codec", () => {
         ...VALID_PROGRESS,
         bestMovesByStage: {
           ...VALID_PROGRESS.bestMovesByStage,
-          "stage-03": 9.5,
+          "stage-03": TEST_LEVELS[2]!.optimalMoves + 0.5,
         },
       }),
     ],
@@ -169,7 +186,7 @@ describe("progress codec", () => {
         ...VALID_PROGRESS,
         bestMovesByStage: {
           ...VALID_PROGRESS.bestMovesByStage,
-          "stage-03": 6,
+          "stage-03": TEST_LEVELS[2]!.optimalMoves - 1,
         },
       }),
     ],
@@ -186,7 +203,7 @@ describe("progress codec", () => {
       TEST_LEVELS.map((level) => [level.id, level.optimalMoves]),
     );
     const raw = JSON.stringify({
-      version: 1,
+      version: 2,
       highestUnlocked: 10,
       completed,
       bestMovesByStage,

@@ -2,24 +2,14 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { LEVELS } from "../../lib/game";
 import { PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import { CANONICAL_QA_INPUTS } from "../fixtures/canonical-levels";
 
 type DirectionCode = "U" | "R" | "D" | "L";
 
 const STATIC_EXPORT_PROJECT = "static-export-chromium";
 const STATIC_EXPORT_HEADER = "x-chase-static-export";
 
-const QA_INPUTS = [
-  "RRU",
-  "RRDDLL",
-  "DDLLDDR",
-  "RDDLLDDLLU",
-  "RDDRRDDLLLLUU",
-  "DDDDRRRRUULLUURR",
-  "DLLLLDDRRDDRRUURRDD",
-  "RRUURRDDRRDDDDLLLLUULLD",
-  "DDDDDRRUURRDDRRUUUULLUULLDD",
-  "RRDDLLDDDDRRUURRDDRRUUUULLUURR",
-] as const;
+const QA_INPUTS = CANONICAL_QA_INPUTS;
 
 const DIRECTION_KEYS = {
   U: "ArrowUp",
@@ -193,7 +183,7 @@ test("[static-export] productionのoutを実HTTP配信して主要フローを�
   const result = page.getByRole("dialog", { name: "ステージクリア" });
   await expect(
     result.getByRole("group", {
-      name: "今回3手、自己ベスト3手、ベスト更新",
+      name: "今回8手、自己ベスト8手、ベスト更新",
     }),
   ).toBeVisible();
   await result.getByRole("button", { name: "次のステージ" }).click();

@@ -6,6 +6,10 @@ export {
   type ButtonWidth,
 } from "./Button";
 export {
+  CatHoodDecor,
+  type CatHoodDecorProps,
+} from "./CatHoodDecor";
+export {
   DPad,
   directionForKeyboardKey,
   useDirectionalKeyboard,

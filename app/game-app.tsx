@@ -17,10 +17,15 @@ import {
   type DialogLayout,
 } from "@/components/game/dialog";
 import { LiveRegion, PixelHeading } from "@/components/game/a11y";
-import { GamePlay, type PlaySession } from "@/components/game/play";
+import {
+  GamePlay,
+  usePrefersReducedMotion,
+  type PlaySession,
+} from "@/components/game/play";
 import { useResponsiveGameLayout } from "@/components/game/responsive";
 import {
   Button,
+  CatHoodDecor,
   PixelChaseIllustration,
   StageCard,
   StatusBanner,
@@ -32,6 +37,10 @@ import {
   enterGameCleared,
   type GameState,
 } from "@/lib/game";
+import {
+  type CatHoodVariant,
+  type PixelScale,
+} from "@/lib/visual";
 import {
   confirmProgressReset,
   consumeSaveFailureNotice,
@@ -47,6 +56,7 @@ import {
   gameAppReducer,
   type GameAppAction,
   type GameAppState,
+  type GameScreen as GameScreenName,
 } from "./game-screen-state";
 
 export interface StageCompletionResult {
@@ -67,20 +77,162 @@ interface ScreenProps {
 }
 
 const SAVE_FAILURE_MESSAGE = "保存できません。続けて遊べます";
+const SCREEN_TRANSITION_DURATION_MS = 240;
+const SCREEN_TRANSITION_FALLBACK_MS = SCREEN_TRANSITION_DURATION_MS + 80;
+
+type ScreenTransitionDirection = "none" | "forward" | "backward";
+type ActiveScreenTransitionDirection = Exclude<
+  ScreenTransitionDirection,
+  "none"
+>;
+
+interface OutgoingScreenSnapshot {
+  direction: ActiveScreenTransitionDirection;
+  id: number;
+  markup: string;
+}
+
+interface NavigationSnapshot {
+  screen: GameScreenName;
+  stageIndex: number | null;
+}
+
+const SCREEN_ORDER = {
+  title: 0,
+  stageSelect: 1,
+  play: 2,
+  gameClear: 3,
+} as const satisfies Record<Exclude<GameScreenName, "loading">, number>;
+
+function navigationSnapshot(state: GameAppState): NavigationSnapshot {
+  return {
+    screen: state.screen,
+    stageIndex:
+      state.screen === "play" ? state.session.selectedStageIndex : null,
+  };
+}
+
+function navigationKey(snapshot: NavigationSnapshot): string {
+  return snapshot.screen === "play"
+    ? `play:${snapshot.stageIndex ?? 0}`
+    : snapshot.screen;
+}
+
+function screenTransitionDirection(
+  previous: NavigationSnapshot | null,
+  current: NavigationSnapshot,
+): ScreenTransitionDirection {
+  if (
+    previous === null ||
+    previous.screen === "loading" ||
+    current.screen === "loading"
+  ) {
+    return "none";
+  }
+
+  if (previous.screen === current.screen) {
+    if (
+      current.screen !== "play" ||
+      previous.stageIndex === current.stageIndex
+    ) {
+      return "none";
+    }
+
+    return (current.stageIndex ?? 0) > (previous.stageIndex ?? 0)
+      ? "forward"
+      : "backward";
+  }
+
+  return SCREEN_ORDER[current.screen] > SCREEN_ORDER[previous.screen]
+    ? "forward"
+    : "backward";
+}
+
+function supportsScreenTransitionSnapshot(): boolean {
+  return (
+    typeof HTMLElement !== "undefined" &&
+    typeof HTMLElement.prototype.getAnimations === "function"
+  );
+}
+
+function createOutgoingScreenMarkup(
+  incomingLayer: HTMLDivElement | null,
+): string | null {
+  const screen = incomingLayer?.firstElementChild;
+  if (!(screen instanceof HTMLElement)) {
+    return null;
+  }
+
+  const snapshot = screen.cloneNode(true) as HTMLElement;
+  const snapshotElements: Element[] = [
+    snapshot,
+    ...Array.from(snapshot.querySelectorAll("*")),
+  ];
+
+  for (const element of snapshotElements) {
+    for (const attribute of Array.from(element.attributes)) {
+      if (
+        attribute.name === "id" ||
+        attribute.name === "role" ||
+        attribute.name === "tabindex" ||
+        attribute.name === "autofocus" ||
+        attribute.name === "data-testid" ||
+        attribute.name === "data-screen" ||
+        attribute.name === "data-transition-direction" ||
+        attribute.name === "data-transition-exit-direction" ||
+        attribute.name === "data-transition-layer" ||
+        attribute.name.startsWith("aria-")
+      ) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  }
+
+  return snapshot.outerHTML;
+}
 
 interface PanelProps {
   children: ReactNode;
   wide?: boolean;
   className?: string;
+  catHoodScale?: PixelScale;
+  catHoodVariant?: CatHoodVariant;
 }
 
-function Panel({ children, wide = false, className }: PanelProps) {
-  const classes = [styles.panel, wide ? styles.widePanel : null, className]
+function Panel({
+  children,
+  wide = false,
+  className,
+  catHoodScale,
+  catHoodVariant,
+}: PanelProps) {
+  const classes = [
+    styles.panel,
+    wide ? styles.widePanel : null,
+    catHoodVariant === undefined ? null : styles.catHoodPanel,
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={classes}>{children}</div>
+    <div
+      className={classes}
+      data-cat-hood-scale={catHoodVariant === undefined ? undefined : catHoodScale ?? 1}
+      data-cat-hood-variant={catHoodVariant}
+    >
+      {catHoodVariant === undefined ? null : (
+        <CatHoodDecor
+          scale={catHoodScale ?? 1}
+          variant={catHoodVariant}
+        />
+      )}
+      {catHoodVariant === undefined ? (
+        children
+      ) : (
+        <div className={styles.catHoodContent}>{children}</div>
+      )}
+    </div>
   );
 }
 
@@ -93,11 +245,25 @@ function useScreenVisualContract() {
     layout.mode === "mobile" || layout.mode === "compact"
       ? "mobile"
       : "desktop";
+  const standardCatHoodScale: PixelScale =
+    layout.pixelScale === 2 &&
+    layout.viewport.width >= 920 &&
+    layout.viewport.height >= 860
+      ? 2
+      : 1;
+  const wideCatHoodScale: PixelScale =
+    layout.pixelScale === 2 &&
+    layout.viewport.width >= 1360 &&
+    layout.viewport.height >= 880
+      ? 2
+      : 1;
 
   return {
     dialogLayout,
     headingScale: layout.pixelScale,
     isMobile: layout.mode === "mobile",
+    standardCatHoodScale,
+    wideCatHoodScale,
   };
 }
 
@@ -106,14 +272,19 @@ function WelcomeScreen({
   loading,
 }: Pick<ScreenProps, "dispatch"> & { loading: boolean }) {
   const [helpOpen, setHelpOpen] = useState(false);
-  const { dialogLayout, headingScale } = useScreenVisualContract();
+  const { dialogLayout, headingScale, standardCatHoodScale } =
+    useScreenVisualContract();
 
   return (
     <section
       className={styles.screen}
       data-screen={loading ? "loading" : "title"}
     >
-      <Panel className={styles.titlePanel}>
+      <Panel
+        catHoodScale={standardCatHoodScale}
+        catHoodVariant="standard"
+        className={styles.titlePanel}
+      >
         <PixelHeading
           className={`${styles.pixelHeading} ${styles.titlePixelHeading}`}
           heading="title"
@@ -122,7 +293,7 @@ function WelcomeScreen({
         />
         <div className={styles.copy}>
           <p>猫を動かすと、ネズミも1マス逃げる。</p>
-          <p>壁と行き止まりを使って、つかまえよう！</p>
+          <p>ループと分岐を読んで、つかまえよう！</p>
         </div>
         {loading ? (
           <>
@@ -196,11 +367,17 @@ function StageSelectScreen({
   const continueStageIndex = state.session.progress.highestUnlocked - 1;
   const completed = new Set(state.session.progress.completed);
   const allStagesCompleted = LEVELS.every((level) => completed.has(level.id));
-  const { dialogLayout, headingScale, isMobile } = useScreenVisualContract();
+  const { dialogLayout, headingScale, isMobile, wideCatHoodScale } =
+    useScreenVisualContract();
 
   return (
     <section className={styles.screen} data-screen="stage-select">
-      <Panel className={styles.stageSelectPanel} wide>
+      <Panel
+        catHoodScale={wideCatHoodScale}
+        catHoodVariant="tall"
+        className={styles.stageSelectPanel}
+        wide
+      >
         <PixelHeading
           className={styles.pixelHeading}
           heading="stage-select"
@@ -208,7 +385,11 @@ function StageSelectScreen({
           scale={headingScale}
         />
         <p className={`${styles.copy} ${styles.stageSelectCopy}`}>
-          クリアしたステージは何度でも遊べます。自己ベストを更新しよう！
+          クリアしたステージは何度でも
+          <br className={styles.mobileCopyBreak} />
+          遊べます。
+          <br className={styles.mobileCopyBreak} />
+          自己ベストを更新しよう！
         </p>
         <StageGrid dispatch={dispatch} state={state} />
         <div className={styles.actions}>
@@ -359,6 +540,7 @@ function PlayScreen({
       </h1>
       <GamePlay
         arrangement={layout.arrangement}
+        bestMoves={state.session.progress.bestMovesByStage[level.id]}
         externalAnnouncement={
           state.saveFailureNoticeVisible ? SAVE_FAILURE_MESSAGE : undefined
         }
@@ -372,6 +554,7 @@ function PlayScreen({
             setHelpOpen(true);
           }
         }}
+        onStageSelect={showStageSelect}
         onStageCleared={recordStageClear}
         responsiveMode={layout.mode}
         scale={layout.pixelScale}
@@ -404,11 +587,17 @@ function PlayScreen({
 }
 
 function GameClearScreen({ dispatch, state }: ScreenProps) {
-  const { headingScale, isMobile } = useScreenVisualContract();
+  const { headingScale, isMobile, wideCatHoodScale } =
+    useScreenVisualContract();
 
   return (
     <section className={styles.screen} data-screen="game-clear">
-      <Panel className={styles.gameClearPanel} wide>
+      <Panel
+        catHoodScale={wideCatHoodScale}
+        catHoodVariant="tall"
+        className={styles.gameClearPanel}
+        wide
+      >
         <PixelHeading
           className={styles.pixelHeading}
           heading="game-clear"
@@ -494,12 +683,60 @@ export function GameScreen({
 
 export function GameApp() {
   const initialized = useRef(false);
+  const incomingLayerRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const snapshotIdRef = useRef(0);
   const storageAdapterRef = useRef<ProgressStorageAdapter | null>(null);
   const [state, dispatch] = useReducer(
     gameAppReducer,
     undefined,
     createInitialGameAppState,
+  );
+  const [transitionDirection, setTransitionDirection] =
+    useState<ScreenTransitionDirection>("none");
+  const [outgoingSnapshot, setOutgoingSnapshot] =
+    useState<OutgoingScreenSnapshot | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const navigation = navigationSnapshot(state);
+
+  const transitioningDispatch = useCallback<Dispatch<GameAppAction>>(
+    (action) => {
+      if (transitionDirection !== "none") {
+        return;
+      }
+
+      const nextState = gameAppReducer(state, action);
+      const direction = screenTransitionDirection(
+        navigationSnapshot(state),
+        navigationSnapshot(nextState),
+      );
+      let activeDirection: ScreenTransitionDirection = "none";
+
+      if (
+        direction !== "none" &&
+        !prefersReducedMotion &&
+        supportsScreenTransitionSnapshot()
+      ) {
+        const markup = createOutgoingScreenMarkup(incomingLayerRef.current);
+        if (markup === null) {
+          setOutgoingSnapshot(null);
+        } else {
+          snapshotIdRef.current += 1;
+          setOutgoingSnapshot({
+            direction,
+            id: snapshotIdRef.current,
+            markup,
+          });
+          activeDirection = direction;
+        }
+      } else {
+        setOutgoingSnapshot(null);
+      }
+
+      setTransitionDirection(activeDirection);
+      dispatch(action);
+    },
+    [dispatch, prefersReducedMotion, state, transitionDirection],
   );
 
   const handleStageCleared = useCallback(
@@ -538,7 +775,7 @@ export function GameApp() {
           previousBest === undefined || clearedState.turnCount < previousBest,
       };
     },
-    [state.session],
+    [dispatch, state.session],
   );
 
   const handleConfirmProgressReset = useCallback(() => {
@@ -549,12 +786,12 @@ export function GameApp() {
 
     const resetSession = confirmProgressReset(state.session, adapter);
     const notice = consumeSaveFailureNotice(resetSession);
-    dispatch({
+    transitioningDispatch({
       type: "progressResetConfirmed",
       session: notice.session,
       showSaveFailureNotice: notice.shouldNotify,
     });
-  }, [state.session]);
+  }, [state.session, transitioningDispatch]);
 
   useEffect(() => {
     if (initialized.current) {
@@ -579,13 +816,53 @@ export function GameApp() {
   }, []);
 
   useEffect(() => {
-    const heading = mainRef.current?.querySelector<HTMLElement>("h1");
+    const heading =
+      incomingLayerRef.current?.querySelector<HTMLElement>("h1");
     heading?.focus({ preventScroll: true });
   }, [state.screen, state.session.selectedStageIndex]);
+
+  useEffect(() => {
+    if (outgoingSnapshot === null) {
+      return;
+    }
+
+    const snapshotId = outgoingSnapshot.id;
+    const timeoutId = window.setTimeout(() => {
+      setOutgoingSnapshot((current) =>
+        current?.id === snapshotId ? null : current,
+      );
+      if (snapshotIdRef.current === snapshotId) {
+        setTransitionDirection("none");
+      }
+    }, SCREEN_TRANSITION_FALLBACK_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [outgoingSnapshot]);
+
+  useEffect(() => {
+    if (!prefersReducedMotion) {
+      return;
+    }
+    const timeoutId = window.setTimeout(() => {
+      setOutgoingSnapshot(null);
+      setTransitionDirection("none");
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [prefersReducedMotion]);
+
+  const renderedOutgoingSnapshot = prefersReducedMotion
+    ? null
+    : outgoingSnapshot;
+  const finishOutgoingSnapshot = (snapshotId: number): void => {
+    setOutgoingSnapshot((current) =>
+      current?.id === snapshotId ? null : current,
+    );
+  };
 
   return (
     <main
       aria-label="猫とネズミのゲーム"
+      className={styles.appRoot}
       data-testid="app-root"
       ref={mainRef}
     >
@@ -603,12 +880,52 @@ export function GameApp() {
           />
         </div>
       ) : null}
-      <GameScreen
-        dispatch={dispatch}
-        onConfirmProgressReset={handleConfirmProgressReset}
-        onStageCleared={handleStageCleared}
-        state={state}
-      />
+      <div className={styles.screenTransitionStack}>
+        <div
+          className={styles.screenTransition}
+          data-transition-active={
+            transitionDirection === "none" ? undefined : true
+          }
+          data-transition-direction={transitionDirection}
+          data-transition-layer="incoming"
+          key={navigationKey(navigation)}
+          onAnimationEnd={(event) => {
+            if (event.currentTarget !== event.target) {
+              return;
+            }
+            setTransitionDirection("none");
+          }}
+          ref={incomingLayerRef}
+        >
+          <GameScreen
+            dispatch={transitioningDispatch}
+            onConfirmProgressReset={handleConfirmProgressReset}
+            onStageCleared={handleStageCleared}
+            state={state}
+          />
+        </div>
+        {renderedOutgoingSnapshot === null ? null : (
+          <div
+            aria-hidden="true"
+            className={`${styles.screenTransition} ${styles.screenTransitionOutgoing}`}
+            data-transition-exit-direction={renderedOutgoingSnapshot.direction}
+            data-transition-layer="outgoing"
+            // The markup is cloned from this application's own rendered screen.
+            // Keeping it outside React avoids duplicating dialog and game effects.
+            dangerouslySetInnerHTML={{
+              __html: renderedOutgoingSnapshot.markup,
+            }}
+            inert
+            key={renderedOutgoingSnapshot.id}
+            onAnimationEnd={(event) => {
+              if (event.currentTarget !== event.target) {
+                return;
+              }
+              finishOutgoingSnapshot(renderedOutgoingSnapshot.id);
+            }}
+          />
+        )}
+      </div>
     </main>
   );
 }

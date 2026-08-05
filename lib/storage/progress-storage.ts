@@ -1,7 +1,7 @@
 import type {
   LevelDefinition,
   ProgressStatus,
-  ProgressV1,
+  ProgressV2,
 } from "../game/types";
 import {
   createInitialProgress,
@@ -17,12 +17,12 @@ export interface StorageLike {
 
 export interface ProgressStorageAdapter {
   read(): string | null;
-  write(progress: ProgressV1): void;
+  write(progress: ProgressV2): void;
 }
 
 export interface ProgressSession {
   progressStatus: ProgressStatus;
-  progress: ProgressV1;
+  progress: ProgressV2;
   isFirstVisit: boolean;
   selectedStageIndex: number | null;
   resetConfirmationOpen: boolean;
@@ -116,7 +116,7 @@ export function selectStage(
 
 export function persistProgress(
   session: ProgressSession,
-  progress: ProgressV1,
+  progress: ProgressV2,
   adapter: ProgressStorageAdapter,
 ): ProgressSession {
   const updated = {

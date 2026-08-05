@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { Direction, Position } from "@/lib/game";
 import {
   PIXEL_ASSET_MANIFEST,
+  withDeploymentBasePath,
   type CaptureFrame,
   type CharacterVisual,
   type PixelScale,
@@ -97,7 +98,7 @@ function actorStyle(
     height: `${geometry.size}px`,
     left: `${geometry.offsetX}px`,
     top: `${geometry.offsetY}px`,
-    backgroundImage: `url("${asset.path}")`,
+    backgroundImage: `url("${withDeploymentBasePath(asset.path)}")`,
     backgroundSize: `${geometry.backgroundWidth}px ${geometry.backgroundHeight}px`,
     backgroundPosition: `${geometry.backgroundX}px ${geometry.backgroundY}px`,
   };
@@ -114,7 +115,7 @@ function captureStyle(
     gridRowStart: capture.position.row + 1,
     width: `${geometry.size}px`,
     height: `${geometry.size}px`,
-    backgroundImage: `url("${PIXEL_ASSET_MANIFEST.capture.path}")`,
+    backgroundImage: `url("${withDeploymentBasePath(PIXEL_ASSET_MANIFEST.capture.path)}")`,
     backgroundSize: `${geometry.backgroundWidth}px ${geometry.backgroundHeight}px`,
     backgroundPosition: `${geometry.backgroundX}px ${geometry.backgroundY}px`,
   };
@@ -215,7 +216,7 @@ export function Board({
                   style={{
                     width: `${geometry.cellSize}px`,
                     height: `${geometry.cellSize}px`,
-                    backgroundImage: `url("${asset.path}")`,
+                    backgroundImage: `url("${withDeploymentBasePath(asset.path)}")`,
                     backgroundSize: `${geometry.cellSize}px ${geometry.cellSize}px`,
                   }}
                 />

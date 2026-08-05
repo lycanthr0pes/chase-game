@@ -55,6 +55,14 @@ describe("pinned DotGothic16 assets", () => {
     expect(layout).toContain('style: "normal"');
     expect(layout).toContain('weight: "400"');
     expect(layout).toContain("className={dotGothic16.className}");
+    expect(layout).toContain('import { preload } from "react-dom"');
+    expect(layout).toContain("withDeploymentBasePath");
+    expect(layout).toContain(
+      'preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.headings["stage-clear"].path)',
+    );
+    expect(layout).toContain(
+      'preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.headings["game-clear"].path)',
+    );
 
     expect(typography).toMatch(/html\s*{[^}]*font-size:\s*16px;/);
     expect(typography).toMatch(/body\s*{[^}]*font-size:\s*1rem;/);

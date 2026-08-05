@@ -13,7 +13,7 @@ const ids = [
   "stage-10",
 ] as const satisfies readonly LevelId[];
 
-const optimalMoves = [3, 6, 7, 10, 13, 16, 19, 23, 27, 30] as const;
+const optimalMoves = [8, 11, 14, 17, 20, 23, 26, 29, 32, 36] as const;
 
 export const TEST_LEVELS: readonly LevelDefinition[] = ids.map((id, index) => ({
   id,

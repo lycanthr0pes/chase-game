@@ -80,19 +80,22 @@ describe("HelpDialog", () => {
 
     const dialog = screen.getByRole("dialog", { name: "あそびかた" });
     const closeIcon = within(dialog).getByRole("button", { name: "閉じる" });
-    const closeButton = within(dialog).getByRole("button", { name: "とじる" });
 
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(dialog).toHaveAttribute("data-dialog-variant", "help");
     expect(dialog).toHaveAttribute("data-source-node-id", "97:7300");
+    expect(
+      dialog.querySelector("[data-cat-hood-decor='true']"),
+    ).not.toBeInTheDocument();
+    expect(
+      within(dialog).queryByRole("button", { name: "とじる" }),
+    ).not.toBeInTheDocument();
     expect(document.activeElement).toBe(closeIcon);
 
     fireEvent.keyDown(closeIcon, { key: "Tab" });
-    expect(document.activeElement).toBe(closeButton);
-    fireEvent.keyDown(closeButton, { key: "Tab" });
     expect(document.activeElement).toBe(closeIcon);
     fireEvent.keyDown(closeIcon, { key: "Tab", shiftKey: true });
-    expect(document.activeElement).toBe(closeButton);
+    expect(document.activeElement).toBe(closeIcon);
 
     screen.getByRole("button", { name: "背景のボタン" }).focus();
     expect(document.activeElement).toBe(closeIcon);
@@ -190,6 +193,16 @@ describe("StageClearDialog", () => {
       name: "ステージ選択",
     });
 
+    expect(
+      dialog.querySelectorAll("[data-cat-hood-decor='true']"),
+    ).toHaveLength(1);
+    expect(
+      dialog.querySelector("[data-cat-hood-decor='true']"),
+    ).toHaveAttribute("data-scale", "2");
+    expect(
+      dialog.querySelector("[data-cat-hood-decor='true']"),
+    ).toHaveAttribute("data-variant", "result");
+
     expect(document.activeElement).toBe(next);
     expect(
       within(dialog).getByRole("group", {
@@ -258,6 +271,10 @@ describe("ProgressResetDialog", () => {
     const cancel = within(dialog).getByRole("button", { name: "キャンセル" });
     const reset = within(dialog).getByRole("button", { name: "リセット" });
     const close = within(dialog).getByRole("button", { name: "閉じる" });
+
+    expect(
+      dialog.querySelector("[data-cat-hood-decor='true']"),
+    ).not.toBeInTheDocument();
 
     expect(document.activeElement).toBe(cancel);
     fireEvent.keyDown(cancel, { key: "Tab" });

@@ -42,7 +42,7 @@ describe("PlayBoard", () => {
     render(<PlayBoard levels={LEVELS} scale={2} session={session} />);
 
     const board = screen.getByRole("img", {
-      name: "7行7列の盤面。猫は2行6列。ネズミは4行5列。手数0。猫の番です。",
+      name: "7行7列の盤面。猫は4行5列。ネズミは2行4列。手数0。猫の番です。",
     });
     const tiles = screen.getAllByTestId("board-tile");
     const [cat, mouse] = screen.getAllByTestId("board-actor");
@@ -50,19 +50,19 @@ describe("PlayBoard", () => {
     expect(board).toHaveAttribute("data-scale", "2");
     expect(board).toHaveAttribute("data-state", "ready");
     expect(tiles).toHaveLength(49);
-    expect(tiles[12]).toHaveAttribute("data-kind", "floor");
+    expect(tiles[10]).toHaveAttribute("data-kind", "floor");
     expect(tiles[16]).toHaveAttribute("data-kind", "obstacle");
     expect(cat).toHaveAttribute("data-character", "cat");
     expect(cat).toHaveStyle({
-      gridColumnStart: "6",
-      gridRowStart: "2",
-      backgroundPosition: "0px -128px",
-    });
-    expect(mouse).toHaveAttribute("data-character", "mouse");
-    expect(mouse).toHaveStyle({
       gridColumnStart: "5",
       gridRowStart: "4",
       backgroundPosition: "0px 0px",
+    });
+    expect(mouse).toHaveAttribute("data-character", "mouse");
+    expect(mouse).toHaveStyle({
+      gridColumnStart: "4",
+      gridRowStart: "2",
+      backgroundPosition: "0px -128px",
     });
   });
 

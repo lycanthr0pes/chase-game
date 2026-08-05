@@ -5,8 +5,10 @@
   align-items: center;
   justify-content: center;
   background: var(--color-surface);
-  border: var(--stroke-thin) solid var(--color-border-control);
-  box-shadow: var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
+  border: var(--stroke-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-soft);
+  box-shadow: var(--stroke-focus) var(--stroke-focus) 0
+    var(--color-shadow-soft);
 }
 
 .boardSlot {

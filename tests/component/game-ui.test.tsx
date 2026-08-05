@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   Button,
+  CatHoodDecor,
   DPad,
   HUD,
   IconButton,
@@ -17,6 +18,29 @@ import {
 } from "@/components/game/ui";
 
 afterEach(cleanup);
+
+describe("CatHoodDecor", () => {
+  it("wraps the host with one coherent Figma PNG and no decomposed rails", () => {
+    const { container } = render(
+      <CatHoodDecor scale={2} variant="result" />,
+    );
+
+    const decor = container.querySelector("[data-cat-hood-decor='true']");
+    expect(decor).toHaveAttribute("aria-hidden", "true");
+    expect(decor).toHaveAttribute("data-cat-hood-decor", "true");
+    expect(decor).toHaveAttribute("data-scale", "2");
+    expect(decor).toHaveAttribute("data-variant", "result");
+    expect(decor).toHaveAttribute("data-figma-node-id", "311:17886");
+    expect(decor).toHaveAttribute("data-nine-slice", "124 72 48 80");
+    expect(decor).toHaveAttribute("data-outset", "124 72 48 80");
+    expect(decor).toHaveStyle({
+      "--cat-hood-image":
+        'url("/assets/pixel/decorations/cat-hood-result.png")',
+    });
+    expect(container.children).toHaveLength(1);
+    expect(decor?.childElementCount).toBe(0);
+  });
+});
 
 describe("Button and IconButton", () => {
   it("uses product-default standard sizing, canonical PNG and callbacks", () => {
@@ -221,8 +245,31 @@ describe("DPad and keyboard mapping", () => {
 });
 
 describe("game information components", () => {
-  it("renders HUD phase copy without creating a competing live region", () => {
-    render(<HUD layout="stacked" moves={12} phase="mouse-turn" stage={4} />);
+  it("shows an unrecorded self best alongside the routine game metrics", () => {
+    render(<HUD moves={0} phase="cat-turn" stage={1} />);
+
+    const hud = screen.getByRole("group", { name: "ゲーム情報" });
+    const metrics = hud.querySelectorAll("[data-metric]");
+    expect(within(hud).queryByText("猫の番")).not.toBeInTheDocument();
+    expect(within(hud).getByText("ステージ")).toBeInTheDocument();
+    expect(within(hud).getByText("手数")).toBeInTheDocument();
+    expect(within(hud).getByText("自己ベスト")).toBeInTheDocument();
+    expect(within(hud).getByText("未記録")).toBeInTheDocument();
+    expect(
+      Array.from(metrics, (metric) => metric.getAttribute("data-metric")),
+    ).toEqual(["stage", "moves", "best"]);
+  });
+
+  it("keeps self best visible during mouse movement without competing copy or a live region", () => {
+    render(
+      <HUD
+        bestMoves={9}
+        layout="stacked"
+        moves={12}
+        phase="mouse-turn"
+        stage={4}
+      />,
+    );
 
     const hud = screen.getByRole("group", { name: "ゲーム情報" });
     expect(hud).toHaveAttribute("data-layout", "stacked");
@@ -231,8 +278,35 @@ describe("game information components", () => {
     expect(within(hud).getByText("4")).toBeInTheDocument();
     expect(within(hud).getByText("手数")).toBeInTheDocument();
     expect(within(hud).getByText("12")).toBeInTheDocument();
-    expect(within(hud).getByText("ネズミが移動中")).toBeInTheDocument();
+    expect(within(hud).getByText("自己ベスト")).toBeInTheDocument();
+    expect(within(hud).getByText("9 手")).toBeInTheDocument();
+    expect(within(hud).queryByText("ネズミが移動中")).not.toBeInTheDocument();
     expect(hud).not.toHaveAttribute("aria-live");
+  });
+
+  it("keeps the HUD values visually stronger without synthetic font weight", async () => {
+    const css = await readFile(
+      path.join(process.cwd(), "components", "game", "ui", "GameUI.module.css"),
+      "utf8",
+    );
+
+    expect(css).toMatch(/\.hudMetrics\s*\{[^}]*flex-direction: column;/);
+    expect(css).toMatch(/\.hudStacked \.hudMetrics\s*\{[^}]*gap: var\(--space-sm\);/);
+    expect(css).toMatch(/\.hudMetricValue\s*\{[^}]*font-weight: 400;/);
+    expect(css).toMatch(/\.hudStacked \.hudMetricValue\s*\{[^}]*font-size: 24px;/);
+    expect(css).toMatch(
+      /\.hudHorizontal \.bestMetric\s*\{[^}]*width: 136px;[^}]*height: 48px;/,
+    );
+    expect(css).toMatch(
+      /\.hudStacked \.bestMetric\s*\{[^}]*width: 128px;[^}]*height: 80px;/,
+    );
+    expect(css).toMatch(
+      /\.hudBestIndicator\s*\{[^}]*background: var\(--color-success\);/,
+    );
+    expect(css).toMatch(/\.hudBestLabel\s*\{[^}]*font-size: 16px;/);
+    expect(css).toMatch(/\.hudBestValue\s*\{[^}]*font-size: 20px;/);
+    expect(css).toMatch(/\.hudStacked \.hudBestValue\s*\{[^}]*font-size: 24px;/);
+    expect(css).toContain("font-synthesis: none;");
   });
 
   it("uses a polite atomic status with non-color tone patterns", () => {
@@ -291,10 +365,12 @@ describe("StageCard and utility actions", () => {
     const onUndo = vi.fn();
     const onRestart = vi.fn();
     const onHelp = vi.fn();
+    const onStageSelect = vi.fn();
     const view = render(
       <UtilityActions
         onHelp={onHelp}
         onRestart={onRestart}
+        onStageSelect={onStageSelect}
         onUndo={onUndo}
         undoDisabled
       />,
@@ -308,6 +384,7 @@ describe("StageCard and utility actions", () => {
         layout="vertical"
         onHelp={onHelp}
         onRestart={onRestart}
+        onStageSelect={onStageSelect}
         onUndo={onUndo}
         undoDisabled
       />,
@@ -320,6 +397,7 @@ describe("StageCard and utility actions", () => {
       "1手戻す",
       "最初からやり直す",
       "遊び方を開く",
+      "ステージ選択へ戻る",
     ]);
     for (const button of buttons) {
       fireEvent.click(button);
@@ -327,6 +405,27 @@ describe("StageCard and utility actions", () => {
     expect(onUndo).not.toHaveBeenCalled();
     expect(onRestart).toHaveBeenCalledOnce();
     expect(onHelp).toHaveBeenCalledOnce();
+    expect(onStageSelect).toHaveBeenCalledOnce();
+
+    view.rerender(
+      <UtilityActions
+        disabled
+        onHelp={onHelp}
+        onRestart={onRestart}
+        onStageSelect={onStageSelect}
+        onUndo={onUndo}
+      />,
+    );
+    for (const button of within(
+      screen.getByRole("group", { name: "ゲーム操作" }),
+    ).getAllByRole("button")) {
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+    }
+    expect(onUndo).not.toHaveBeenCalled();
+    expect(onRestart).toHaveBeenCalledOnce();
+    expect(onHelp).toHaveBeenCalledOnce();
+    expect(onStageSelect).toHaveBeenCalledOnce();
   });
 });
 

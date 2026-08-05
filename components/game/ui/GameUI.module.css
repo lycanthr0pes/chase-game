@@ -342,80 +342,113 @@
 .hudStacked {
   height: 104px;
   padding: calc(var(--space-md) - var(--stroke-thin));
-  flex-direction: column;
+  flex-direction: row;
 }
 
 .hudMetrics {
   display: flex;
   flex: 0 0 auto;
+  flex-direction: column;
 }
 
 .hudHorizontal .hudMetrics {
   width: 120px;
   height: 48px;
-  flex-direction: column;
 }
 
 .hudStacked .hudMetrics {
-  width: 256px;
-  height: 24px;
-  flex-direction: row;
-  gap: var(--space-lg);
+  width: 120px;
+  height: 80px;
+  gap: var(--space-sm);
 }
 
 .hudMetric {
   display: flex;
   width: 120px;
-  height: 24px;
+  box-sizing: border-box;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
+  padding-inline: calc(var(--space-xs) - var(--stroke-thin));
+  background: var(--color-canvas);
+  border: var(--stroke-thin) solid var(--color-border-control);
 }
 
 .hudHorizontal .hudMetric {
-  flex-basis: 24px;
+  height: 24px;
 }
 
 .hudStacked .hudMetric {
-  flex-basis: 120px;
+  height: 36px;
+}
+
+.hudMetric::before {
+  width: var(--stroke-heavy);
+  height: 16px;
+  flex: 0 0 var(--stroke-heavy);
+  content: "";
+  background: var(--color-cat);
+}
+
+.hudMetric[data-metric="moves"]::before {
+  background: var(--color-mouse);
+}
+
+.hudStacked .hudMetric::before {
+  height: 28px;
 }
 
 .hudMetricLabel,
 .hudMetricValue {
   display: flex;
-  height: 24px;
   align-items: center;
+  font-style: normal;
+  font-weight: 400;
+  font-synthesis: none;
 }
 
 .hudMetricLabel {
+  height: 22px;
+  color: var(--color-text-muted);
   font-size: 16px;
   line-height: 20px;
 }
 
 .hudMetricValue {
+  height: 22px;
   justify-content: flex-end;
   font-size: 20px;
+  font-variant-numeric: tabular-nums;
   line-height: 24px;
   text-align: right;
 }
 
-.hudMetric:first-child .hudMetricLabel {
+.hudStacked .hudMetricLabel,
+.hudStacked .hudMetricValue {
+  height: 34px;
+}
+
+.hudStacked .hudMetricValue {
+  font-size: 24px;
+}
+
+.hudMetric[data-metric="stage"] .hudMetricLabel {
   width: 64px;
 }
 
-.hudMetric:first-child .hudMetricValue {
-  width: 48px;
+.hudMetric[data-metric="stage"] .hudMetricValue {
+  width: 36px;
 }
 
-.hudMetric:nth-child(2) .hudMetricLabel {
+.hudMetric[data-metric="moves"] .hudMetricLabel {
   width: 32px;
 }
 
-.hudMetric:nth-child(2) .hudMetricValue {
-  width: 80px;
+.hudMetric[data-metric="moves"] .hudMetricValue {
+  width: 68px;
 }
 
-.phaseBadge {
+.bestMetric {
   display: flex;
   height: 48px;
   box-sizing: border-box;
@@ -427,36 +460,72 @@
   border: var(--stroke-thin) solid var(--color-border-control);
 }
 
-.hudHorizontal .phaseBadge {
+.hudHorizontal .bestMetric {
   width: 136px;
+  height: 48px;
 }
 
-.hudStacked .phaseBadge {
-  width: 256px;
+.hudStacked .bestMetric {
+  width: 128px;
+  height: 80px;
 }
 
-.phaseIndicator {
+.hudBestIndicator {
   width: var(--space-xs);
   height: 40px;
   flex: 0 0 var(--space-xs);
-  background: var(--color-cat);
-}
-
-.hud[data-phase="mouse-turn"] .phaseIndicator {
-  background: var(--color-mouse);
-}
-
-.hud[data-phase="cleared"] .phaseIndicator {
   background: var(--color-success);
 }
 
-.phaseLabel {
+.hudStacked .hudBestIndicator {
+  height: 72px;
+}
+
+.hudBestContent {
   display: flex;
   height: 40px;
   min-width: 0;
   flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hudStacked .hudBestContent {
+  height: 72px;
+}
+
+.hudBestLabel,
+.hudBestValue {
+  display: flex;
   align-items: center;
+  font-style: normal;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+.hudBestLabel {
+  height: 20px;
+  color: var(--color-text-muted);
   font-size: 16px;
+  line-height: 20px;
+}
+
+.hudBestValue {
+  height: 20px;
+  justify-content: flex-end;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  text-align: right;
+}
+
+.hudStacked .hudBestLabel {
+  height: 24px;
+}
+
+.hudStacked .hudBestValue {
+  height: 48px;
+  font-size: 24px;
   line-height: 24px;
 }
 
@@ -671,7 +740,11 @@
 }
 
 .utilityActionsVertical {
-  flex-direction: column;
+  display: grid;
+  width: 92px;
+  height: 92px;
+  grid-template-columns: repeat(2, var(--size-control-min));
+  grid-template-rows: repeat(2, var(--size-control-min));
   gap: var(--space-xs);
 }
 

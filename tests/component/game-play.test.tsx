@@ -108,6 +108,9 @@ describe("GamePlay responsive composition", () => {
       expect(root).toHaveAttribute("data-pixel-scale", String(scale));
       expect(root).toHaveAttribute("data-utility-layout", utilityLayout);
       expect(
+        root.querySelector("[data-cat-hood-decor='true']"),
+      ).not.toBeInTheDocument();
+      expect(
         Array.from(root.children).map((element) =>
           element.getAttribute("data-layout-slot"),
         ),
@@ -120,7 +123,7 @@ describe("GamePlay responsive composition", () => {
       expect(document.querySelectorAll("[aria-live]")).toHaveLength(1);
       expect(
         root.querySelector("[data-figma-node-id='88:7306']"),
-      ).not.toHaveAttribute("aria-live");
+      ).not.toBeInTheDocument();
       expect(
         within(root).getByRole("group", { name: "ゲーム情報" }),
       ).toHaveAttribute("data-layout", hudLayout);
@@ -151,6 +154,17 @@ describe("GamePlay responsive composition", () => {
     expect(css).toContain('[data-board-geometry="7x7"]');
     expect(css).not.toContain('[data-stage-index="2"]');
     expect(css).toContain("clip: rect(0 0 0 0);");
+    expect(css).toContain(
+      "border: var(--stroke-thin) solid var(--color-border-subtle);",
+    );
+    expect(css).toContain("border-radius: var(--radius-soft);");
+    expect(css).toContain("var(--color-shadow-soft);");
+    const compactRootRule = css.match(
+      /@media \(max-width: 320px\) and \(max-height: 568px\)[\s\S]*?\.gamePlay\[data-layout-mode="mobile"\]\[data-arrangement="stacked"\]\s*\{([^}]*)\}/,
+    )?.[1];
+    expect(compactRootRule).toContain("border: 0;");
+    expect(compactRootRule).not.toContain("border-radius");
+    expect(compactRootRule).not.toContain("box-shadow");
 
     render(
       <GamePlay
@@ -170,9 +184,10 @@ describe("GamePlay responsive composition", () => {
 });
 
 describe("GamePlay timeline integration", () => {
-  it("plays cat then mouse through four integer jumps for 320ms", () => {
+  it("moves cat and mouse together through four integer jumps for 160ms", () => {
     render(
       <GamePlay
+        bestMoves={9}
         levels={MOVE_LEVELS}
         reducedMotion={false}
         scale={1}
@@ -187,14 +202,17 @@ describe("GamePlay timeline integration", () => {
       "ステージ 1 を開始しました。猫を動かしてください。",
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "ネズミは猫の移動後に逃げます。",
+      "ネズミは猫と同時に逃げます。",
     );
     expect(
       screen
         .getByTestId("game-play")
         .querySelector("[data-figma-node-id='88:7306']"),
-    ).toHaveTextContent("猫を動かしてください");
+    ).not.toBeInTheDocument();
     expect(screen.getByText("手数").nextSibling).toHaveTextContent("0");
+    expect(screen.getByText("自己ベスト").nextSibling).toHaveTextContent(
+      "9 手",
+    );
     expect(screen.getByRole("button", { name: "1手戻す" })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: "最初からやり直す" }),
@@ -206,16 +224,17 @@ describe("GamePlay timeline integration", () => {
     fireEvent.click(directionButton("right"));
 
     const root = screen.getByTestId("game-play");
-    expect(root).toHaveAttribute("data-presentation-phase", "catMove");
+    expect(root).toHaveAttribute("data-presentation-phase", "actorsMove");
     expect(root).toHaveAttribute("data-input-locked", "true");
     expect(root).toHaveAttribute("aria-busy", "true");
     expect(root).not.toContainElement(screen.getByRole("status"));
     expect(screen.getByRole("status").closest('[aria-busy="true"]')).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "猫が移動中です。ネズミは待機しています。",
+      "猫とネズミが同時に移動しています。",
     );
     expect(screen.getByText("手数").nextSibling).toHaveTextContent("1");
     expect(actor("cat")).toHaveStyle({ left: "0px", top: "0px" });
+    expect(actor("mouse")).toHaveStyle({ left: "0px", top: "0px" });
 
     for (const expectedOffset of [8, 16, 24]) {
       act(() => vi.advanceTimersByTime(40));
@@ -223,30 +242,17 @@ describe("GamePlay timeline integration", () => {
         left: `${expectedOffset}px`,
         top: "0px",
       });
-    }
-
-    act(() => vi.advanceTimersByTime(40));
-    expect(root).toHaveAttribute("data-presentation-phase", "mouseMove");
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "猫の移動が完了しました。ネズミが移動中です。",
-    );
-    expect(screen.getByText("ネズミが逃げています…")).toBeInTheDocument();
-    expect(screen.getByText("ネズミが移動中")).toBeInTheDocument();
-    expect(actor("cat")).toHaveStyle({
-      gridColumnStart: "3",
-      gridRowStart: "2",
-      left: "0px",
-    });
-    expect(actor("mouse")).toHaveStyle({ left: "0px", top: "0px" });
-
-    for (const expectedOffset of [-8, -16, -24]) {
-      act(() => vi.advanceTimersByTime(40));
       expect(actor("mouse")).toHaveStyle({
         left: "0px",
-        top: `${expectedOffset}px`,
+        top: `${-expectedOffset}px`,
       });
     }
 
+    expect(screen.queryByText("ネズミが逃げています…")).not.toBeInTheDocument();
+    expect(screen.queryByText("ネズミが移動中")).not.toBeInTheDocument();
+    expect(screen.getByText("自己ベスト").nextSibling).toHaveTextContent(
+      "9 手",
+    );
     act(() => vi.advanceTimersByTime(39));
     expect(root).toHaveAttribute("data-input-locked", "true");
     act(() => vi.advanceTimersByTime(1));
@@ -293,7 +299,7 @@ describe("GamePlay timeline integration", () => {
     fireEvent.keyDown(window, { key: "ArrowDown" });
     fireEvent.keyDown(window, { key: "w" });
 
-    act(() => vi.advanceTimersByTime(320));
+    act(() => vi.advanceTimersByTime(160));
 
     expect(root).toHaveAttribute("data-presentation-phase", "idle");
     expect(screen.getByText("手数").nextSibling).toHaveTextContent("1");
@@ -301,6 +307,40 @@ describe("GamePlay timeline integration", () => {
       gridColumnStart: "3",
       gridRowStart: "2",
     });
+  });
+
+  it("locks stage selection during presentation and restores it after the timeline", () => {
+    const onStageSelect = vi.fn();
+    render(
+      <GamePlay
+        levels={MOVE_LEVELS}
+        onStageSelect={onStageSelect}
+        reducedMotion={false}
+        stageIndex={0}
+      />,
+    );
+
+    const stageSelect = screen.getByRole("button", {
+      name: "ステージ選択へ戻る",
+    });
+    expect(stageSelect).toBeEnabled();
+    fireEvent.click(stageSelect);
+    expect(onStageSelect).toHaveBeenCalledOnce();
+    onStageSelect.mockClear();
+
+    fireEvent.click(directionButton("right"));
+    expect(screen.getByTestId("game-play")).toHaveAttribute(
+      "data-presentation-phase",
+      "actorsMove",
+    );
+    expect(stageSelect).toBeDisabled();
+    fireEvent.click(stageSelect);
+    expect(onStageSelect).not.toHaveBeenCalled();
+
+    act(() => vi.advanceTimersByTime(160));
+    expect(stageSelect).toBeEnabled();
+    fireEvent.click(stageSelect);
+    expect(onStageSelect).toHaveBeenCalledOnce();
   });
 
   it("ends an enemy-stayed turn at 160ms and supports Undo and Restart", () => {
@@ -365,6 +405,9 @@ describe("GamePlay timeline integration", () => {
 
     const root = screen.getByTestId("game-play");
     expect(root).toHaveAttribute("data-presentation-phase", "blocked");
+    expect(
+      root.querySelector("[data-cat-hood-decor='true']"),
+    ).not.toBeInTheDocument();
     expect(root).toHaveAttribute("data-input-locked", "false");
     expect(screen.getByRole("status")).toHaveTextContent(
       "猫はそこには進めません。ネズミは動きません。",
@@ -388,7 +431,7 @@ describe("GamePlay timeline integration", () => {
     expect(root).toHaveAttribute("data-presentation-phase", "idle");
     expect(screen.queryByTestId("board-blocked-feedback")).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "猫を動かしてください。ネズミは有効な移動の後に逃げます。",
+      "猫を動かしてください。ネズミは猫の有効な移動と同時に逃げます。",
     );
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -479,6 +522,11 @@ describe("GamePlay timeline integration", () => {
       "data-presentation-phase",
       "captured",
     );
+    expect(
+      screen
+        .getByTestId("game-play")
+        .querySelector("[data-cat-hood-decor='true']"),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
       "猫がネズミを捕まえました。",
     );

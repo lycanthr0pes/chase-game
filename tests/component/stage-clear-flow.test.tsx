@@ -16,13 +16,17 @@ import {
   type GameAppState,
 } from "@/app/game-screen-state";
 import Home from "@/app/page";
-import { LEVELS, type Direction, type ProgressV1 } from "@/lib/game";
+import { LEVELS, type Direction, type ProgressV2 } from "@/lib/game";
 import {
   createInitialProgress,
   encodeProgress,
   PROGRESS_STORAGE_KEY,
   type ProgressSession,
 } from "@/lib/storage";
+import {
+  CANONICAL_LEVEL_FIXTURES,
+  directionsFromQa,
+} from "../fixtures/canonical-levels";
 
 const DIRECTION_LABELS = {
   up: "上へ移動",
@@ -31,15 +35,11 @@ const DIRECTION_LABELS = {
   left: "左へ移動",
 } as const satisfies Record<Direction, string>;
 
-const STAGE_ONE_SOLUTION = ["right", "right", "up"] as const;
-const STAGE_TEN_SOLUTION = Array.from(
-  "RRDDLLDDDDRRUURRDDRRUUUULLUURR",
-  (input): Direction =>
-    ({ U: "up", R: "right", D: "down", L: "left" })[input] as Direction,
-);
+const STAGE_ONE_SOLUTION = directionsFromQa(CANONICAL_LEVEL_FIXTURES[0].qaInput);
+const STAGE_TEN_SOLUTION = directionsFromQa(CANONICAL_LEVEL_FIXTURES[9].qaInput);
 const originalMatchMedia = window.matchMedia;
 
-function progressSession(progress: ProgressV1, stageIndex: number): ProgressSession {
+function progressSession(progress: ProgressV2, stageIndex: number): ProgressSession {
   return {
     progressStatus: "ready",
     progress,
@@ -98,18 +98,19 @@ describe("stage clear application flow", () => {
   it("persists logical clear immediately and opens the result after 400ms", () => {
     startStageOneFromStoredProgress();
 
-    moveAndFinish("right");
-    moveAndFinish("right");
-    fireEvent.click(directionButton("up"));
+    for (const direction of STAGE_ONE_SOLUTION.slice(0, -1)) {
+      moveAndFinish(direction);
+    }
+    fireEvent.click(directionButton(STAGE_ONE_SOLUTION.at(-1) as Direction));
 
     const persisted = JSON.parse(
       window.localStorage.getItem(PROGRESS_STORAGE_KEY) ?? "null",
-    ) as ProgressV1;
+    ) as ProgressV2;
     expect(persisted).toEqual({
-      version: 1,
+      version: 2,
       highestUnlocked: 2,
       completed: ["stage-01"],
-      bestMovesByStage: { "stage-01": 3 },
+      bestMovesByStage: { "stage-01": 8 },
     });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
@@ -120,7 +121,7 @@ describe("stage clear application flow", () => {
     const dialog = screen.getByRole("dialog", { name: "ステージクリア" });
     expect(
       within(dialog).getByRole("group", {
-        name: "今回3手、自己ベスト3手、ベスト更新",
+        name: "今回8手、自己ベスト8手、ベスト更新",
       }),
     ).toBeInTheDocument();
     expect(document.activeElement).toBe(
@@ -155,7 +156,7 @@ describe("stage clear application flow", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", {
-        name: "ステージ1、クリア済み、ベスト3手",
+        name: "ステージ1、クリア済み、ベスト8手",
       }),
     ).toBeEnabled();
     expect(
@@ -195,8 +196,8 @@ describe("stage clear application flow", () => {
 
   it("routes the final-stage primary action to game clear", () => {
     const completedStages = LEVELS.map((level) => level.id);
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 10,
       completed: completedStages,
       bestMovesByStage: Object.fromEntries(
@@ -210,8 +211,8 @@ describe("stage clear application flow", () => {
     };
     const dispatched = vi.fn();
     const completion: StageCompletionResult = {
-      moves: 30,
-      bestMoves: 30,
+      moves: 36,
+      bestMoves: 36,
       isNewBest: true,
     };
     const onStageCleared = vi.fn(() => completion);
@@ -247,7 +248,7 @@ describe("stage clear application flow", () => {
       gameState: expect.objectContaining({
         phase: "gameCleared",
         stageIndex: 9,
-        turnCount: 30,
+        turnCount: 36,
       }),
     });
     screen.getByRole("heading", {

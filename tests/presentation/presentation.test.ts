@@ -85,7 +85,7 @@ describe("turn presentation plans", () => {
     });
   });
 
-  it("plays the cat before the mouse in integer movement jumps", () => {
+  it("moves the cat and mouse simultaneously in integer movement jumps", () => {
     const events: TurnEvent[] = [
       {
         type: "playerMoved",
@@ -100,26 +100,29 @@ describe("turn presentation plans", () => {
     ];
     const plan = createTurnPresentationPlan(before, events, facings, 8);
 
-    expect(plan.timeline.durationMs).toBe(320);
+    expect(plan.timeline.durationMs).toBe(160);
     expect(plan.timeline.frames.map((frame) => frame.atMs)).toEqual([
-      0, 40, 80, 120, 160, 200, 240, 280, 320,
+      0, 40, 80, 120, 160,
     ]);
     expect(
       plan.timeline.frames.slice(0, 4).map((frame) => [
         frame.state.phase,
         frame.state.cat.jump,
         frame.state.cat.frame,
+        frame.state.mouse.jump,
+        frame.state.mouse.frame,
       ]),
     ).toEqual([
-      ["catMove", 0, "idle"],
-      ["catMove", 1, "stepA"],
-      ["catMove", 2, "stepB"],
-      ["catMove", 3, "stepA"],
+      ["actorsMove", 0, "idle", 0, "idle"],
+      ["actorsMove", 1, "stepA", 1, "stepA"],
+      ["actorsMove", 2, "stepB", 2, "stepB"],
+      ["actorsMove", 3, "stepA", 3, "stepA"],
     ]);
-    expect(plan.timeline.frames[4]?.state).toMatchObject({
-      phase: "mouseMove",
+    expect(plan.timeline.frames[3]?.state).toMatchObject({
+      phase: "actorsMove",
       inputLocked: true,
-      mouse: { jump: 0, frame: "idle", facing: "down" },
+      cat: { jump: 3, frame: "stepA", facing: "up" },
+      mouse: { jump: 3, frame: "stepA", facing: "down" },
     });
     expect(plan.timeline.frames.at(-1)?.state).toMatchObject({
       phase: "idle",
@@ -289,7 +292,7 @@ describe("PresentationTimelinePlayer", () => {
     expect(received.at(-1)).toMatchObject({ phase: "idle", locked: false });
   });
 
-  it("runs cat then mouse for 320ms and capture through 400ms", () => {
+  it("runs both actors for 160ms and capture through 400ms", () => {
     const player = new PresentationTimelinePlayer();
     const normal = createTurnPresentationPlan(
       before,
@@ -315,9 +318,9 @@ describe("PresentationTimelinePlayer", () => {
       locked = state.inputLocked;
     });
 
-    vi.advanceTimersByTime(160);
-    expect({ phase, locked }).toEqual({ phase: "mouseMove", locked: true });
-    vi.advanceTimersByTime(160);
+    vi.advanceTimersByTime(159);
+    expect({ phase, locked }).toEqual({ phase: "actorsMove", locked: true });
+    vi.advanceTimersByTime(1);
     expect({ phase, locked }).toEqual({ phase: "idle", locked: false });
 
     const captureAt = { row: 2, col: 2 };

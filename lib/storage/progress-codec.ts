@@ -2,21 +2,22 @@ import type {
   LevelDefinition,
   LevelId,
   ProgressDecodeResult,
-  ProgressV1,
+  ProgressV2,
 } from "../game/types";
 
-export const PROGRESS_STORAGE_KEY = "chase-game:progress:v1";
+export const PROGRESS_STORAGE_KEY = "chase-game:progress:v2";
+export const LEGACY_PROGRESS_STORAGE_KEY = "chase-game:progress:v1";
 
-export const INITIAL_PROGRESS: Readonly<ProgressV1> = Object.freeze({
-  version: 1,
+export const INITIAL_PROGRESS: Readonly<ProgressV2> = Object.freeze({
+  version: 2,
   highestUnlocked: 1,
   completed: Object.freeze([]) as unknown as LevelId[],
   bestMovesByStage: Object.freeze({}),
 });
 
-export function createInitialProgress(): ProgressV1 {
+export function createInitialProgress(): ProgressV2 {
   return {
-    version: 1,
+    version: 2,
     highestUnlocked: 1,
     completed: [],
     bestMovesByStage: {},
@@ -41,8 +42,8 @@ function invalidResult(): ProgressDecodeResult {
 function parseProgress(
   value: unknown,
   levels: readonly LevelDefinition[],
-): ProgressV1 | null {
-  if (!isRecord(value) || value.version !== 1) {
+): ProgressV2 | null {
+  if (!isRecord(value) || value.version !== 2) {
     return null;
   }
 
@@ -116,7 +117,7 @@ function parseProgress(
   }
 
   return {
-    version: 1,
+    version: 2,
     highestUnlocked: value.highestUnlocked,
     completed: canonicalCompleted,
     bestMovesByStage,
@@ -154,7 +155,7 @@ function compareLevelIds(left: LevelId, right: LevelId): number {
   return 0;
 }
 
-export function encodeProgress(progress: ProgressV1): string {
+export function encodeProgress(progress: ProgressV2): string {
   const completed = [...progress.completed].sort(compareLevelIds);
   const bestMovesByStage: Partial<Record<LevelId, number>> = {};
 
@@ -163,7 +164,7 @@ export function encodeProgress(progress: ProgressV1): string {
   }
 
   return JSON.stringify({
-    version: 1,
+    version: 2,
     highestUnlocked: progress.highestUnlocked,
     completed,
     bestMovesByStage,

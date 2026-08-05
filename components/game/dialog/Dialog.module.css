@@ -30,6 +30,7 @@
   z-index: 1;
   display: flex;
   box-sizing: border-box;
+  min-inline-size: 0;
   flex: 0 0 auto;
   max-inline-size: 100%;
   flex-direction: column;
@@ -42,6 +43,71 @@
   box-shadow: var(--stroke-heavy) var(--stroke-heavy) 0 var(--color-wall);
   outline: none;
   transition: none;
+}
+
+.dialog[data-dialog-variant="stage-clear"] {
+  margin-block-start: 124px;
+  margin-block-end: 48px;
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.dialog[data-dialog-variant="stage-clear"]:has(
+    > [data-cat-hood-decor="true"][data-scale="2"]
+  ) {
+  margin-block-start: 248px;
+  margin-block-end: 96px;
+}
+
+.dialog[data-dialog-variant="stage-clear"]
+  > :not([data-cat-hood-decor="true"]) {
+  position: relative;
+  z-index: 3;
+}
+
+.catHoodDialogContent {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: calc(
+    var(--space-xl) - var(--stroke-heavy) - var(--stroke-heavy)
+  );
+  overflow: visible;
+  border: var(--stroke-heavy) solid var(--color-border-control);
+  background: var(--color-surface);
+  border-radius: var(--radius-frame);
+}
+
+.modalLayer:has(
+    .dialog[data-dialog-variant="stage-clear"][data-dialog-layout="mobile"]
+  ) {
+  padding-block-start: calc(
+    var(--space-lg) + 16px + env(safe-area-inset-top)
+  );
+  padding-block-end: calc(
+    var(--space-lg) + 16px + env(safe-area-inset-bottom)
+  );
+}
+
+.modalLayer:has(
+    .dialog[data-dialog-variant="stage-clear"][data-dialog-layout="desktop"]
+  ) {
+  padding-block-start: calc(
+    var(--space-lg) + 32px + env(safe-area-inset-top)
+  );
+  padding-block-end: calc(
+    var(--space-lg) + 32px + env(safe-area-inset-bottom)
+  );
 }
 
 .dialogDesktop {
@@ -57,9 +123,28 @@
 }
 
 .dialogMobile {
-  width: 342px;
-  width: round(down, min(100%, 342px), 2px);
-  max-width: 100%;
+  width: min(
+    342px,
+    calc(
+      100vw - var(--space-lg) - var(--space-lg) -
+        env(safe-area-inset-left) - env(safe-area-inset-right)
+    )
+  );
+  width: round(
+    down,
+    min(
+      342px,
+      calc(
+        100vw - var(--space-lg) - var(--space-lg) -
+          env(safe-area-inset-left) - env(safe-area-inset-right)
+      )
+    ),
+    2px
+  );
+  max-width: calc(
+    100vw - var(--space-lg) - var(--space-lg) -
+      env(safe-area-inset-left) - env(safe-area-inset-right)
+  );
   margin-inline-start: calc((100% - min(100%, 342px)) / 2);
   margin-inline-start: round(
     down,
@@ -67,6 +152,38 @@
     1px
   );
   padding: calc(var(--space-lg) - var(--stroke-heavy));
+}
+
+.dialogMobile[data-dialog-variant="stage-clear"] {
+  width: min(232px, calc(100vw - 152px));
+  max-width: calc(100vw - 152px);
+  margin-inline-start: calc(
+    (100% - min(232px, calc(100vw - 152px))) / 2
+  );
+  padding: 0;
+}
+
+.dialogMobile[data-dialog-variant="stage-clear"]
+  .catHoodDialogContent {
+  padding: calc(
+    var(--space-lg) - var(--stroke-heavy) - var(--stroke-heavy)
+  );
+}
+
+.dialogMobile[data-dialog-variant="stage-clear"] .resultCard {
+  width: 100%;
+}
+
+.dialogMobile[data-dialog-variant="stage-clear"] .resultContent {
+  left: 7px;
+  width: calc(100% - 14px);
+}
+
+.dialogMobile[data-dialog-variant="stage-clear"] .resultPrimaryRow,
+.dialogMobile[data-dialog-variant="stage-clear"] .resultSecondaryRow {
+  width: 100%;
+  column-gap: var(--space-xs);
+  grid-template-columns: 96px 56px var(--size-icon);
 }
 
 .titleRow {
@@ -164,19 +281,6 @@
 .dialogMobile .dialogActions > button {
   width: 100%;
   flex: 0 0 48px;
-}
-
-/* Figma 97:7489 fixes a two-line label to 24px and lets its glyphs overflow.
-   Keep the live DOM text reflowable, but preserve the canonical y=604 action
-   without overlapping layout boxes. All values derive from registered tokens. */
-.dialogDesktop[data-dialog-variant="help"] .compactCopy:last-of-type {
-  line-height: calc(
-    var(--space-lg) + var(--stroke-thin) + var(--stroke-thin)
-  );
-}
-
-.dialogDesktop[data-dialog-variant="help"] .dialogActions {
-  margin-block-start: calc(-1 * var(--space-md));
 }
 
 .resultRow {
@@ -282,12 +386,75 @@
   left: 11px;
 }
 
+@media (orientation: landscape) and (max-height: 600px) {
+  .modalLayer:has(
+      .dialog[data-dialog-variant="stage-clear"][data-dialog-layout]
+    ) {
+    align-items: flex-start;
+    padding-block-start: calc(
+      var(--space-sm) + 88px + env(safe-area-inset-top)
+    );
+  }
+}
+
 @media (max-width: 389px) {
   .modalLayer {
     padding-block-start: calc(var(--space-sm) + env(safe-area-inset-top));
     padding-inline-end: calc(var(--space-sm) + env(safe-area-inset-right));
     padding-block-end: calc(var(--space-sm) + env(safe-area-inset-bottom));
     padding-inline-start: calc(var(--space-sm) + env(safe-area-inset-left));
+  }
+
+  .modalLayer:has(
+      .dialog[data-dialog-variant="stage-clear"][data-dialog-layout="mobile"]
+    ) {
+    padding-block-start: calc(
+      var(--space-sm) + 44px + env(safe-area-inset-top)
+    );
+    padding-inline-end: calc(
+      var(--space-lg) + env(safe-area-inset-right)
+    );
+    padding-block-end: calc(
+      var(--space-sm) + 16px + env(safe-area-inset-bottom)
+    );
+    padding-inline-start: calc(
+      var(--space-lg) + env(safe-area-inset-left)
+    );
+  }
+
+  .dialogMobile[data-dialog-variant="stage-clear"] {
+    margin-inline-start: calc(
+      (100% - min(232px, calc(100vw - 152px))) / 2
+    );
+  }
+}
+
+@media (max-width: 359px) {
+  .dialog[data-dialog-variant="stage-clear"] {
+    --cat-hood-responsive-left-slice: 64;
+    --cat-hood-responsive-right-slice: 64;
+    --cat-hood-responsive-left-width: 64px;
+    --cat-hood-responsive-right-width: 64px;
+  }
+
+  .dialogMobile[data-dialog-variant="stage-clear"] {
+    width: min(192px, calc(100vw - 128px));
+    max-width: calc(100vw - 128px);
+    margin-inline-start: calc(
+      (100% - min(192px, calc(100vw - 128px))) / 2
+    );
+  }
+
+  .dialogMobile[data-dialog-variant="stage-clear"]
+    .catHoodDialogContent {
+    padding-inline: var(--space-sm);
+  }
+
+  .dialogMobile[data-dialog-variant="stage-clear"]
+    .resultPrimaryRow,
+  .dialogMobile[data-dialog-variant="stage-clear"]
+    .resultSecondaryRow {
+    grid-template-columns: 88px 44px var(--size-icon);
   }
 }
 

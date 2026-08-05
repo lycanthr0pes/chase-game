@@ -3,23 +3,28 @@ import styles from "./GameUI.module.css";
 export type HUDLayout = "horizontal" | "stacked";
 export type HUDPhase = "cat-turn" | "mouse-turn" | "cleared";
 
-const PHASE_LABELS = {
-  "cat-turn": "猫の番",
-  "mouse-turn": "ネズミが移動中",
-  cleared: "つかまえた！",
-} as const satisfies Record<HUDPhase, string>;
-
 export interface HUDProps {
   stage: number;
   moves: number;
+  bestMoves?: number;
   phase?: HUDPhase;
   layout?: HUDLayout;
   className?: string;
 }
 
-function Metric({ label, value }: { label: string; value: number }) {
+type MetricKind = "stage" | "moves";
+
+function Metric({
+  kind,
+  label,
+  value,
+}: {
+  kind: MetricKind;
+  label: string;
+  value: number;
+}) {
   return (
-    <div className={styles.hudMetric}>
+    <div className={styles.hudMetric} data-metric={kind}>
       <span className={styles.hudMetricLabel}>{label}</span>
       <span className={styles.hudMetricValue}>{value}</span>
     </div>
@@ -29,6 +34,7 @@ function Metric({ label, value }: { label: string; value: number }) {
 export function HUD({
   stage,
   moves,
+  bestMoves,
   phase = "cat-turn",
   layout = "horizontal",
   className,
@@ -51,12 +57,17 @@ export function HUD({
       role="group"
     >
       <div className={styles.hudMetrics}>
-        <Metric label="ステージ" value={stage} />
-        <Metric label="手数" value={moves} />
+        <Metric kind="stage" label="ステージ" value={stage} />
+        <Metric kind="moves" label="手数" value={moves} />
       </div>
-      <div className={styles.phaseBadge}>
-        <span aria-hidden="true" className={styles.phaseIndicator} />
-        <span className={styles.phaseLabel}>{PHASE_LABELS[phase]}</span>
+      <div className={styles.bestMetric} data-metric="best">
+        <span aria-hidden="true" className={styles.hudBestIndicator} />
+        <div className={styles.hudBestContent}>
+          <span className={styles.hudBestLabel}>自己ベスト</span>
+          <span className={styles.hudBestValue}>
+            {bestMoves === undefined ? "未記録" : `${bestMoves} 手`}
+          </span>
+        </div>
       </div>
     </div>
   );

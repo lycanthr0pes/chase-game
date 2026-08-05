@@ -61,8 +61,8 @@ function currentStateSummary(
   switch (phase) {
     case "catMove":
       return "猫が移動中です。";
-    case "mouseMove":
-      return "ネズミが移動中です。";
+    case "actorsMove":
+      return "猫とネズミが同時に移動中です。";
     case "capture":
       return "猫がネズミを捕まえています。";
     case "captured":

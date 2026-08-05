@@ -1,8 +1,21 @@
 export {
+  CAT_HOOD_FRAME_CONTRACT,
+  CAT_HOOD_GEOMETRY,
+  CAT_HOOD_SOURCE_WIDTH,
+  CAT_HOOD_VARIANT_ORDER,
   CAPTURE_FRAME_ORDER,
+  CHASE_BACKGROUND_TILE_SIZE,
   PIXEL_ASSET_MANIFEST,
+  PIXEL_ASSET_SCALE_ORDER,
   SPRITE_CELL_SIZE,
 } from "./pixel-assets";
+
+export {
+  DEPLOYMENT_BASE_PATH,
+  joinDeploymentBasePath,
+  normalizeDeploymentBasePath,
+  withDeploymentBasePath,
+} from "../deployment-path";
 
 export {
   PresentationTimelinePlayer,
@@ -12,14 +25,22 @@ export {
   directionBetween,
   reconstructFacings,
   type CaptureFrame,
+  type CatHoodAssetFile,
+  type CatHoodFrameContract,
+  type CatHoodVariant,
   type CharacterFacings,
   type CharacterPresentationState,
   type CharacterVisual,
   type MovementJump,
   type PixelAssetFile,
   type PixelAssetManifest,
+  type PixelAssetManifestV1,
+  type PixelAssetManifestV2,
+  type PixelAssetManifestV3,
+  type PixelEdgeInsets,
   type PixelHeading,
   type PixelScale,
+  type RepeatingPixelAssetFile,
   type PresentationPlan,
   type PresentationPhase,
   type PresentationState,

@@ -6,8 +6,14 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import {
+  CAT_HOOD_FRAME_CONTRACT,
+  CAT_HOOD_GEOMETRY,
+  CAT_HOOD_SOURCE_WIDTH,
+  CAT_HOOD_VARIANT_ORDER,
   CAPTURE_FRAME_ORDER,
+  CHASE_BACKGROUND_TILE_SIZE,
   PIXEL_ASSET_MANIFEST,
+  PIXEL_ASSET_SCALE_ORDER,
   SPRITE_CELL_SIZE,
   type PixelAssetFile,
 } from "@/lib/visual";
@@ -54,7 +60,7 @@ interface BoundaryContrastReport {
   minimumContrast: number;
 }
 
-const ASSETS = [
+const BASE_ASSETS = [
   {
     key: "actors.cat",
     file: PIXEL_ASSET_MANIFEST.actors.cat,
@@ -162,6 +168,34 @@ const ASSETS = [
   },
 ] as const satisfies readonly AssetEntry[];
 
+const MANIFEST = PIXEL_ASSET_MANIFEST;
+const DECORATION_ASSETS: readonly AssetEntry[] = [
+  {
+    key: "backgrounds.chase",
+    file: MANIFEST.backgrounds.chase,
+    alphaValues: [255],
+  },
+  {
+    key: "decorations.catHood.standard",
+    file: MANIFEST.decorations.catHood.standard,
+    alphaValues: [0, 255],
+  },
+  {
+    key: "decorations.catHood.tall",
+    file: MANIFEST.decorations.catHood.tall,
+    alphaValues: [0, 255],
+  },
+  {
+    key: "decorations.catHood.result",
+    file: MANIFEST.decorations.catHood.result,
+    alphaValues: [0, 255],
+  },
+];
+const ASSETS: readonly AssetEntry[] = [
+  ...BASE_ASSETS,
+  ...DECORATION_ASSETS,
+];
+
 const EXPECTED_IDENTITIES = [
   ["actors.cat", "26:77", "/assets/pixel/actors/cat.png", 96, 128],
   ["actors.mouse", "30:1257", "/assets/pixel/actors/mouse.png", 96, 128],
@@ -201,6 +235,34 @@ const EXPECTED_IDENTITIES = [
     "/assets/pixel/headings/game-clear.png",
     100,
     16,
+  ],
+  [
+    "backgrounds.chase",
+    "220:22583",
+    "/assets/pixel/backgrounds/chase-pattern.png",
+    192,
+    192,
+  ],
+  [
+    "decorations.catHood.standard",
+    "306:17888",
+    "/assets/pixel/decorations/cat-hood-standard.png",
+    384,
+    468,
+  ],
+  [
+    "decorations.catHood.tall",
+    "310:17888",
+    "/assets/pixel/decorations/cat-hood-tall.png",
+    384,
+    800,
+  ],
+  [
+    "decorations.catHood.result",
+    "311:17886",
+    "/assets/pixel/decorations/cat-hood-result.png",
+    384,
+    520,
   ],
 ] as const;
 
@@ -540,12 +602,21 @@ function rgbaSha256(width: number, height: number, pixels: Buffer): string {
     .digest("hex");
 }
 
-describe("Figma Pixel Asset Manifest v1", () => {
-  it("keeps all 21 canonical identities unique and pinned", () => {
-    expect(PIXEL_ASSET_MANIFEST.version).toBe(1);
+describe("Figma Pixel Asset Manifest", () => {
+  it("keeps every canonical identity unique and pins the v1 base", () => {
     expect(PIXEL_ASSET_MANIFEST.tileSize).toBe(32);
     expect(PIXEL_ASSET_MANIFEST.actorSize).toBe(24);
-    expect(ASSETS).toHaveLength(21);
+    expect(BASE_ASSETS).toHaveLength(21);
+
+    expect(
+      BASE_ASSETS.map(({ key, file }) => [
+        key,
+        file.figmaNodeId,
+        file.path,
+        file.width,
+        file.height,
+      ]),
+    ).toEqual(EXPECTED_IDENTITIES.slice(0, BASE_ASSETS.length));
 
     expect(
       ASSETS.map(({ key, file }) => [
@@ -557,12 +628,142 @@ describe("Figma Pixel Asset Manifest v1", () => {
       ]),
     ).toEqual(EXPECTED_IDENTITIES);
 
-    expect(new Set(ASSETS.map(({ key }) => key))).toHaveLength(21);
-    expect(new Set(ASSETS.map(({ file }) => file.figmaNodeId))).toHaveLength(21);
-    expect(new Set(ASSETS.map(({ file }) => file.path))).toHaveLength(21);
+    expect(MANIFEST.version).toBe(3);
+    expect(ASSETS).toHaveLength(25);
+    expect(new Set(ASSETS.map(({ key }) => key))).toHaveLength(ASSETS.length);
+    expect(new Set(ASSETS.map(({ file }) => file.figmaNodeId))).toHaveLength(
+      ASSETS.length,
+    );
+    expect(new Set(ASSETS.map(({ file }) => file.path))).toHaveLength(
+      ASSETS.length,
+    );
 
     for (const { file } of ASSETS) {
+      expect(file.figmaNodeId).toMatch(/^\d+:\d+$/);
       expect(file.sha256).toMatch(/^[0-9a-f]{64}$/);
+    }
+  });
+
+  it("makes the chase background and coherent cat-hood variants an atomic v3 extension", () => {
+    const background = MANIFEST.backgrounds.chase;
+    const catHood = MANIFEST.decorations.catHood;
+
+    expect(MANIFEST.version).toBe(3);
+    expect(background).toMatchObject({
+      path: "/assets/pixel/backgrounds/chase-pattern.png",
+      width: CHASE_BACKGROUND_TILE_SIZE,
+      height: CHASE_BACKGROUND_TILE_SIZE,
+      repeat: "repeat",
+      logicalScales: PIXEL_ASSET_SCALE_ORDER,
+    });
+    expect(Object.keys(catHood)).toEqual(CAT_HOOD_VARIANT_ORDER);
+    expect(catHood.standard).toMatchObject({
+      kind: "nine-slice",
+      path: "/assets/pixel/decorations/cat-hood-standard.png",
+      width: CAT_HOOD_SOURCE_WIDTH,
+      height: 468,
+      figmaNodeId: "306:17888",
+      ...CAT_HOOD_GEOMETRY.standard,
+      logicalScales: PIXEL_ASSET_SCALE_ORDER,
+    });
+    expect(catHood.tall).toMatchObject({
+      kind: "nine-slice",
+      path: "/assets/pixel/decorations/cat-hood-tall.png",
+      width: CAT_HOOD_SOURCE_WIDTH,
+      height: 800,
+      figmaNodeId: "310:17888",
+      ...CAT_HOOD_GEOMETRY.tall,
+      logicalScales: PIXEL_ASSET_SCALE_ORDER,
+    });
+    expect(catHood.result).toMatchObject({
+      kind: "nine-slice",
+      path: "/assets/pixel/decorations/cat-hood-result.png",
+      width: CAT_HOOD_SOURCE_WIDTH,
+      height: 520,
+      figmaNodeId: "311:17886",
+      ...CAT_HOOD_GEOMETRY.result,
+      logicalScales: PIXEL_ASSET_SCALE_ORDER,
+    });
+  });
+
+  it("keeps the chase actors on one seamless alternating diagonal", async () => {
+    const [background, cat, mouse] = await Promise.all([
+      normalizedRgba(publicPath(MANIFEST.backgrounds.chase.path)),
+      normalizedRgba(publicPath(MANIFEST.actors.cat.path)),
+      normalizedRgba(publicPath(MANIFEST.actors.mouse.path)),
+    ]);
+    const sky = [199, 234, 244, 255] as const;
+    const placements = [
+      { x: 0, y: 0, actor: "cat", direction: "right" },
+      { x: 48, y: 48, actor: "mouse", direction: "left" },
+      { x: 96, y: 96, actor: "cat", direction: "left" },
+      { x: 144, y: 144, actor: "mouse", direction: "left" },
+    ] as const;
+    const actorSheets = { cat, mouse } as const;
+    const directionRow = { up: 0, right: 1, down: 2, left: 3 } as const;
+    const cropHashes: string[] = [];
+
+    for (const placement of placements) {
+      const crop = cropRgba(
+        background,
+        placement.x,
+        placement.y,
+        SPRITE_CELL_SIZE,
+        SPRITE_CELL_SIZE,
+      );
+      expect(requireOpaqueBounds(crop, 32, 32).opaquePixelCount).toBe(1024);
+      expect(
+        Array.from({ length: crop.length / 4 }).some((_, pixelIndex) =>
+          crop
+            .subarray(pixelIndex * 4, pixelIndex * 4 + 4)
+            .some((channel, channelIndex) => channel !== sky[channelIndex]),
+        ),
+      ).toBe(true);
+
+      const actor = actorSheets[placement.actor];
+      const idle = cropRgba(
+        actor,
+        0,
+        directionRow[placement.direction] * SPRITE_CELL_SIZE,
+        SPRITE_CELL_SIZE,
+        SPRITE_CELL_SIZE,
+      );
+      const sourceSilhouette = Buffer.alloc(SPRITE_CELL_SIZE ** 2);
+      const backgroundSilhouette = Buffer.alloc(SPRITE_CELL_SIZE ** 2);
+      for (let pixelIndex = 0; pixelIndex < sourceSilhouette.length; pixelIndex += 1) {
+        sourceSilhouette[pixelIndex] = idle[pixelIndex * 4 + 3] === 255 ? 1 : 0;
+        backgroundSilhouette[pixelIndex] = crop
+          .subarray(pixelIndex * 4, pixelIndex * 4 + 4)
+          .some((channel, channelIndex) => channel !== sky[channelIndex])
+          ? 1
+          : 0;
+      }
+      expect(backgroundSilhouette, `${placement.actor}/${placement.direction}`).toEqual(
+        sourceSilhouette,
+      );
+      cropHashes.push(cropSha256(crop));
+    }
+
+    expect(cropHashes[0]).not.toBe(cropHashes[2]);
+    expect(cropHashes[1]).toBe(cropHashes[3]);
+
+    for (let y = 0; y < background.height; y += 1) {
+      for (let x = 0; x < background.width; x += 1) {
+        const declared = placements.some(
+          (placement) =>
+            x >= placement.x
+            && x < placement.x + SPRITE_CELL_SIZE
+            && y >= placement.y
+            && y < placement.y + SPRITE_CELL_SIZE,
+        );
+        if (declared) {
+          continue;
+        }
+        const offset = (y * background.width + x) * 4;
+        expect([...background.pixels.subarray(offset, offset + 4)]).toEqual(
+          sky,
+        );
+      }
     }
   });
 
@@ -607,6 +808,72 @@ describe("Figma Pixel Asset Manifest v1", () => {
       SPRITE_CELL_SIZE * CAPTURE_FRAME_ORDER.length,
     );
     expect(PIXEL_ASSET_MANIFEST.capture.height).toBe(SPRITE_CELL_SIZE);
+  });
+
+  it("keeps each whole-head hood opaque-edged with a transparent center", async () => {
+    const decodedVariants = await Promise.all(
+      CAT_HOOD_VARIANT_ORDER.map(async (variant) => ({
+        variant,
+        decoded: await normalizedRgba(
+          publicPath(MANIFEST.decorations.catHood[variant].path),
+        ),
+      })),
+    );
+
+    for (const { variant, decoded } of decodedVariants) {
+      expect(decoded.width, `${variant} source width`).toBe(
+        CAT_HOOD_SOURCE_WIDTH,
+      );
+      expect(
+        requireOpaqueBounds(decoded.pixels, decoded.width, decoded.height)
+          .opaquePixelCount,
+        `${variant} opaque hood pixels`,
+      ).toBeGreaterThan(0);
+      const centerOffset =
+        (Math.floor(decoded.height / 2) * decoded.width +
+          Math.floor(decoded.width / 2)) *
+        4;
+      expect(decoded.pixels[centerOffset + 3], `${variant} center alpha`).toBe(
+        0,
+      );
+      expect(decoded.alphaValues, `${variant} binary alpha`).toEqual([0, 255]);
+      const asset = MANIFEST.decorations.catHood[variant];
+      const encoded = await readFile(publicPath(asset.path));
+      expect(createHash("sha256").update(encoded).digest("hex")).toBe(
+        asset.encodedSha256,
+      );
+    }
+
+    expect(
+      new Set(
+        decodedVariants.map(({ decoded }) =>
+          rgbaSha256(decoded.width, decoded.height, decoded.pixels),
+        ),
+      ),
+    ).toHaveLength(CAT_HOOD_VARIANT_ORDER.length);
+  });
+
+  it("pins the Figma-authored whole-head nine-slice contract", () => {
+    expect(CAT_HOOD_FRAME_CONTRACT).toEqual({
+      figmaComponentSetNodeId: "312:17877",
+      sourceWidth: CAT_HOOD_SOURCE_WIDTH,
+      variantNodeIds: {
+        standard: "306:17888",
+        tall: "310:17888",
+        result: "311:17886",
+      },
+      application: {
+        title: "standard",
+        loading: "standard",
+        stageSelect: "tall",
+        gameClear: "tall",
+        stageClear: "result",
+      },
+      renderMode: "single-layer-nine-slice",
+      variants: CAT_HOOD_VARIANT_ORDER,
+      scales: PIXEL_ASSET_SCALE_ORDER,
+      assets: PIXEL_ASSET_MANIFEST.decorations.catHood,
+    });
   });
 
   it("derives the favicon exactly from the Figma cat down/idle frame", async () => {

@@ -141,17 +141,17 @@ interface VisualBaselineManifest {
 }
 
 const EXPECTED_FINGERPRINT =
-  "d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277";
-const CURRENT_SPEC_VERSION = "1.1.4";
-const VISUAL_BASELINE_SPEC_VERSION = "1.1.3";
+  "b2dc3635cdc250dd4bd80aa44b0c23b057652215253042a7268aa4cf7ed205c6";
+const CURRENT_SPEC_VERSION = "1.2.0";
+const VISUAL_BASELINE_SPEC_VERSION = "1.2.0";
 const EXPECTED_REGISTRY_SHA256 =
-  "dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe";
+  "bda55d0fb0a82a8887d7cfa2c83db85c7feb2da47a171e068cb2deab3248d167";
 const EXPECTED_ASSET_IDENTITY_SHA256 =
-  "4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a";
+  "fbaec44c167704dfd243174fec23d2c2847ea4d4fbaffba579b8158914feaa77";
 const EXPECTED_SCREEN_RGBA_AGGREGATE_SHA256 =
-  "44cb62e7a249a9b379a457e0d1c71957e9daa48be05e4cd98bb47674e4f44ffe";
+  "1bda7596671bc5bc2be4ec6fd1fcb7f030b9f7926f674e7b5f4601f7f777afbb";
 const EXPECTED_AMENDMENT_AGGREGATE_SHA256 =
-  "7d33641b96f4020e318528f6ae620d8e45526d3e69730bd479c439d5880306d9";
+  "15101ff6a00667d06a2c514e91b8451f9457d3465f61b738030076cd3b50696e";
 
 const EXPECTED_PAGES = [
   ["0:1", "00 Cover & Flow"],
@@ -204,6 +204,62 @@ const EXPECTED_AMENDMENTS = [
   [
     "chase_game/ui_baseline_amendment_stagecard_locked_v1",
     "4f7d9b45490b5b4b5b19350761bb611d434a8e575259ae21f4d87f8209facc35",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_simultaneous_motion_v1",
+    "b4a3036501ab8bce161f2ca81dbc58c8d3b51e181c87d01b95babe939531ca05",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_loop_levels_v1",
+    "7de069fe421a7ff19aa52a583a654059cc4a5fe0e1202e66bb73d5313e8132f8",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_cute_frames_v1",
+    "c1dae7330a204992d41524151d0344cac6c600bce3427cd59f97ba55b1455a94",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_mascot_hood_v1",
+    "fe80dc50d0a6e275bd97a18c51fc44ed36496d72e54886e5867e41c6d69ae650",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_full_frame_mascot_hood_v1",
+    "40e9d4eada9d20a5fac611d1c0b6d7c534c4848e7f820c29670e41bd94ce6609",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_diagonal_round_hood_v1",
+    "43a0901c789f6be82901a5ce761ea6ce91ca9706675bf484735c77379ce93b15",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_large_cat_hood_v1",
+    "d5afce366d8c186810ee6186a71cdf66adcebe753a0032e6d1815033a9959fc9",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_whole_head_cat_hood_v1",
+    "94a68c5b78c8d5599e3341bae4b159cf1e69e4c4f216138cb58c3edd8714c24a",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_surface_grid_navigation_v1",
+    "17563b3e0deb3c7b62f1d95d1b2309f1ce37fe0eaed31fc262b66c1c3137e252",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_rounded_bold_inner_frames_v1",
+    "7d5e5cda8769e02f3f8b6b4dfbfe77eacae11e062ea3f83dcc6bb6e0184053f2",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_help_single_close_v1",
+    "c40889cf030f8d00e0f0b8bf0999a4c85f54f5345c91ab1a6f829887e509a7a0",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_hud_edge_slide_v1",
+    "c4802f84a45b465030385e99f5ec8e014b5e21472465a70950ec1e83b5848b83",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_hud_best_fixed_background_v1",
+    "efe29d54e2cb7fe323ed0cd262ef52dd1663462dbbf7c863b4a3049f1a95f460",
+  ],
+  [
+    "chase_game/ui_baseline_amendment_bidirectional_screen_slide_v1",
+    "ec00ff482322d26f2338a3900539f31b7dbca36eb37e132cad0086f0837846ba",
   ],
 ] as const;
 
@@ -271,6 +327,22 @@ function runtimeAssetIdentities(): AssetIdentity[] {
       PIXEL_ASSET_MANIFEST.headings["game-clear"],
     ),
     assetIdentity("favicon", PIXEL_ASSET_MANIFEST.favicon),
+    assetIdentity(
+      "backgrounds.chase",
+      PIXEL_ASSET_MANIFEST.backgrounds.chase,
+    ),
+    assetIdentity(
+      "decorations.catHood.standard",
+      PIXEL_ASSET_MANIFEST.decorations.catHood.standard,
+    ),
+    assetIdentity(
+      "decorations.catHood.tall",
+      PIXEL_ASSET_MANIFEST.decorations.catHood.tall,
+    ),
+    assetIdentity(
+      "decorations.catHood.result",
+      PIXEL_ASSET_MANIFEST.decorations.catHood.result,
+    ),
   ];
 }
 
@@ -346,11 +418,11 @@ describe("Figma visual baselines", () => {
     }).toEqual({
       version: 2,
       figmaFileKey: "pFQr7kaDlATR3MP9YDf1Xz",
-      designBaseline: "UI-Baseline-SPEC-1.1.3-2026-08-01",
+      designBaseline: "UI-Baseline-SPEC-1.2.0-2026-08-02",
       sourceRevisionSchema: "chase-game-ui-baseline-revision-v2",
       fingerprintAlgorithm:
         "SHA-256(UTF-8 JSON.stringify(sourceRevision.canonical))",
-      capturedAt: "2026-08-01",
+      capturedAt: "2026-08-03",
       captureContract: {
         format: "png",
         scale: "css",
@@ -370,7 +442,7 @@ describe("Figma visual baselines", () => {
       schema: "chase-game-ui-baseline-v2",
       baseline: manifest.designBaseline,
       specVersion: VISUAL_BASELINE_SPEC_VERSION,
-      syncDate: "2026-08-01",
+      syncDate: "2026-08-03",
       figmaFileKey: manifest.figmaFileKey,
       pages: EXPECTED_PAGES,
       nativeVersionHistory:
@@ -395,7 +467,7 @@ describe("Figma visual baselines", () => {
     expect(canonical.registrySha256).toBe(EXPECTED_REGISTRY_SHA256);
   });
 
-  it("keeps SPEC 1.1.4 synchronized with the inherited v2 visual baseline", async () => {
+  it("keeps SPEC 1.2.0 synchronized with the twentieth v2 visual amendment", async () => {
     const manifest = await readManifest();
     const spec = await readFile(SPEC_PATH, "utf8");
     const { canonical } = manifest.sourceRevision;
@@ -404,7 +476,61 @@ describe("Figma visual baselines", () => {
       `| \u4ed5\u69d8\u30d0\u30fc\u30b8\u30e7\u30f3 | ${CURRENT_SPEC_VERSION} |`,
     );
     expect(canonical.specVersion).toBe(VISUAL_BASELINE_SPEC_VERSION);
-    expect(spec).toContain("本書1.1.4は16.1のWeb v1リリースwaiverだけを追加");
+    expect(spec).toContain("本書1.2.0は全10ステージのループ化に加え");
+    expect(spec).toContain(
+      "第10補正 — 背景立ち絵の淡色化／猫着ぐるみ頭部輪郭",
+    );
+    expect(spec).toContain(
+      "第11補正 — 全周猫着ぐるみ頭部外枠",
+    );
+    expect(spec).toContain(
+      "第12補正 — 斜め追跡背景／丸型猫着ぐるみ頭部外枠",
+    );
+    expect(spec).toContain(
+      "第13補正 — 承認済み大型猫着ぐるみ頭部外枠",
+    );
+    expect(spec).toContain(
+      "第14補正 — 承認画像準拠の全頭部猫フード",
+    );
+    expect(spec).toContain(
+      "第15補正 — surface角丸／ステージ選択grid／プレイ画面ナビゲーション",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_whole_head_cat_hood_v1",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_surface_grid_navigation_v1",
+    );
+    expect(spec).toContain(
+      "第16補正 — 内枠の大角丸／太線",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_rounded_bold_inner_frames_v1",
+    );
+    expect(spec).toContain(
+      "第17補正 — Help下部「とじる」ボタン削除",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_help_single_close_v1",
+    );
+    expect(spec).toContain(
+      "第18補正 — HUD情報階層／画面端スライド遷移",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_hud_edge_slide_v1",
+    );
+    expect(spec).toContain(
+      "第19補正 — HUD自己ベスト／移動文言整理／固定背景スライド",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_hud_best_fixed_background_v1",
+    );
+    expect(spec).toContain(
+      "第20補正 — 現在画面と次画面の双方向スライド",
+    );
+    expect(spec).toContain(
+      "chase_game/ui_baseline_amendment_bidirectional_screen_slide_v1",
+    );
     expect(spec).toContain(manifest.designBaseline);
     expect(spec).toContain(manifest.sourceRevision.fingerprint);
     expect(spec).toContain(canonical.registrySha256);
@@ -415,17 +541,17 @@ describe("Figma visual baselines", () => {
     expect(spec).toContain(canonical.auditDigests.fig17CrossAuditSha256);
   });
 
-  it("matches all 21 Figma asset identities to PIXEL_ASSET_MANIFEST", async () => {
+  it("matches all 25 Figma asset identities to PIXEL_ASSET_MANIFEST", async () => {
     const manifest = await readManifest();
     const { canonical } = manifest.sourceRevision;
     const assets = runtimeAssetIdentities();
 
     expect(assets).toEqual(canonical.assets);
-    expect(assets).toHaveLength(21);
+    expect(assets).toHaveLength(25);
     expect(assets).toHaveLength(canonical.assetCount);
-    expect(new Set(assets.map(([key]) => key)).size).toBe(21);
-    expect(new Set(assets.map(([, nodeId]) => nodeId)).size).toBe(21);
-    expect(new Set(assets.map(([, , assetPath]) => assetPath)).size).toBe(21);
+    expect(new Set(assets.map(([key]) => key)).size).toBe(25);
+    expect(new Set(assets.map(([, nodeId]) => nodeId)).size).toBe(25);
+    expect(new Set(assets.map(([, , assetPath]) => assetPath)).size).toBe(25);
     expect(sha256Json(assets)).toBe(EXPECTED_ASSET_IDENTITY_SHA256);
     expect(canonical.assetIdentitySha256).toBe(
       EXPECTED_ASSET_IDENTITY_SHA256,
@@ -443,6 +569,24 @@ describe("Figma visual baselines", () => {
       ]),
     ).toEqual(EXPECTED_AMENDMENTS);
     expect(canonical.amendments).toHaveLength(canonical.amendmentCount);
+    expect(canonical.amendmentCount).toBe(20);
+    expect(canonical.amendments.at(-1)).toEqual({
+      sharedDataKey:
+        "chase_game/ui_baseline_amendment_bidirectional_screen_slide_v1",
+      digestSha256:
+        "ec00ff482322d26f2338a3900539f31b7dbca36eb37e132cad0086f0837846ba",
+      evidenceNodeIds: [
+        "138:2",
+        "139:21382",
+        "386:21148",
+        "408:21152",
+        "408:21154",
+        "418:4742",
+        "418:4759",
+        "386:21150",
+        "386:21154",
+      ],
+    });
     expect(sha256Json(canonical.amendments)).toBe(
       EXPECTED_AMENDMENT_AGGREGATE_SHA256,
     );
@@ -452,19 +596,27 @@ describe("Figma visual baselines", () => {
 
     expect(canonical.audits.fig16ManifestAudit).toEqual({
       schema: "chase-game-pixel-asset-manifest-audit-v2",
-      date: canonical.syncDate,
+      date: "2026-08-02",
       status: "PASS",
-      manifestNodeIds: ["143:4559", "144:4559"],
+      manifestNodeIds: [
+        "143:4559",
+        "144:4559",
+        "251:14768",
+        "262:32",
+        "280:71639",
+        "293:18746",
+        "315:21116",
+      ],
       auditNodeId: "144:26624",
       assetCount: canonical.assetCount,
       assetIdentitySha256: canonical.assetIdentitySha256,
       runtimeManifest: "lib/visual/pixel-assets.ts#PIXEL_ASSET_MANIFEST",
       checks: {
-        uniqueKeys: 21,
-        uniqueFigmaNodeIds: 21,
-        uniquePaths: 21,
-        normalizedRgbaSha256Matches: 21,
-        binaryAlphaAssets: 21,
+        uniqueKeys: 25,
+        uniqueFigmaNodeIds: 25,
+        uniquePaths: 25,
+        normalizedRgbaSha256Matches: 25,
+        binaryAlphaAssets: 25,
         failures: 0,
       },
     });

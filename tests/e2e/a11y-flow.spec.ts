@@ -5,11 +5,21 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
+import { LEVELS } from "../../lib/game";
+import { PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import { CANONICAL_LEVEL_FIXTURES } from "../fixtures/canonical-levels";
 
-const PROGRESS_STORAGE_KEY = "chase-game:progress:v1";
 const SAVE_FAILURE_MESSAGE = "保存できません。続けて遊べます";
-const OPTIMAL_MOVES = [3, 6, 7, 10, 13, 16, 19, 23, 27, 30] as const;
-const STAGE_TEN_SOLUTION = "RRDDLLDDDDRRUURRDDRRUUUULLUURR";
+const OPTIMAL_MOVES = LEVELS.map(({ optimalMoves }) => optimalMoves);
+const STAGE_ONE_SOLUTION = CANONICAL_LEVEL_FIXTURES[0].qaInput;
+const STAGE_TWO_SOLUTION = CANONICAL_LEVEL_FIXTURES[1].qaInput;
+const STAGE_TEN_SOLUTION = CANONICAL_LEVEL_FIXTURES[9].qaInput;
+const KEY_FOR_INPUT = {
+  U: "ArrowUp",
+  R: "ArrowRight",
+  D: "ArrowDown",
+  L: "ArrowLeft",
+} as const;
 
 const ACCESSIBILITY_VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
@@ -31,7 +41,7 @@ function encodedProgress(completedCount: number): string {
   );
 
   return JSON.stringify({
-    version: 1,
+    version: 2,
     highestUnlocked: Math.min(completedCount + 1, OPTIMAL_MOVES.length),
     completed,
     bestMovesByStage: Object.fromEntries(
@@ -51,6 +61,29 @@ async function seedReturningProgress(
       value: encodedProgress(completedCount),
     },
   );
+}
+
+async function playQaInput(page: Page, qaInput: string): Promise<void> {
+  for (const input of qaInput) {
+    const gameInfo = page.getByRole("group", { name: "ゲーム情報" });
+    const movesBeforeInput = Number(
+      (await gameInfo.textContent())?.match(/手数(\d+)/)?.[1],
+    );
+    expect(Number.isInteger(movesBeforeInput)).toBe(true);
+
+    await page.keyboard.press(KEY_FOR_INPUT[input as keyof typeof KEY_FOR_INPUT]);
+
+    await expect(gameInfo).toContainText(`手数${movesBeforeInput + 1}`, {
+      timeout: 5_000,
+    });
+
+    const play = page.getByTestId("game-play");
+    if ((await play.count()) > 0) {
+      await expect(play).toHaveAttribute("data-input-locked", "false", {
+        timeout: 5_000,
+      });
+    }
+  }
 }
 
 async function expectNoCriticalOrSeriousAxeViolations(
@@ -100,13 +133,28 @@ async function expectPixelHeading(
   const locator = page.locator(`h${level}[data-heading="${heading}"]`);
   await expect(locator).toHaveCount(1);
   await expect(locator).toHaveAccessibleName(HEADING_COPY[heading]);
-  await expect(locator.locator("img")).toHaveAttribute("alt", "");
-  await expect(locator.locator("img")).toHaveAttribute("aria-hidden", "true");
+  const image = locator.locator("img");
+  await expect(image).toHaveAttribute("alt", "");
+  await expect(image).toHaveAttribute("aria-hidden", "true");
+  await expect(image).toHaveAttribute("loading", "eager");
+  await expect
+    .poll(() =>
+      image.evaluate((node) => ({
+        complete: (node as HTMLImageElement).complete,
+        naturalWidth: (node as HTMLImageElement).naturalWidth,
+      })),
+    )
+    .toEqual({ complete: true, naturalWidth: expect.any(Number) });
+  expect(
+    await image.evaluate(
+      (node) => (node as HTMLImageElement).naturalWidth,
+    ),
+  ).toBeGreaterThan(0);
   return locator;
 }
 
 async function expectSingleH1(page: Page, name: string): Promise<Locator> {
-  const headings = page.locator("h1");
+  const headings = page.getByRole("heading", { level: 1 });
   await expect(headings).toHaveCount(1);
   await expect(headings).toHaveAccessibleName(name);
   return headings;
@@ -127,6 +175,7 @@ async function expectMinimumTargetSize(
           const style = window.getComputedStyle(element);
           const rect = element.getBoundingClientRect();
           return (
+            element.closest('[aria-hidden="true"], [inert]') === null &&
             style.display !== "none" &&
             style.visibility !== "hidden" &&
             rect.width > 0 &&
@@ -146,8 +195,10 @@ async function expectMinimumTargetSize(
         }),
     );
 
+  // Chromium may report a declared 44px target a fraction below 44 due to
+  // device-pixel rounding (for example 43.99988px).
   const undersized = targets.filter(
-    ({ width, height }) => width < 44 || height < 44,
+    ({ width, height }) => width < 43.999 || height < 43.999,
   );
   expect(
     undersized,
@@ -156,12 +207,15 @@ async function expectMinimumTargetSize(
 }
 
 function expectLiveRegionContract(page: Page, expectedCount: 0): Promise<null>;
-function expectLiveRegionContract(page: Page, expectedCount: 1): Promise<Locator>;
+function expectLiveRegionContract(
+  page: Page,
+  expectedCount: 1,
+): Promise<Locator>;
 async function expectLiveRegionContract(
   page: Page,
   expectedCount: 0 | 1,
 ): Promise<Locator | null> {
-  const regions = page.getByTestId("app-root").locator("[aria-live]");
+  const regions = page.getByTestId("app-root").getByRole("status");
   await expect(regions).toHaveCount(expectedCount);
   if (expectedCount === 0) {
     return null;
@@ -215,6 +269,11 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
   }) => {
     await seedReturningProgress(page, 0);
     await page.goto("/");
+    await expect(
+      page.locator(
+        'link[rel="preload"][as="image"][href="/assets/pixel/headings/stage-clear.png"]',
+      ),
+    ).toHaveCount(1);
     await page.getByRole("button", { name: "続きから" }).click();
     const gameInfo = page.getByRole("group", { name: "ゲーム情報" });
     const trigger = page.getByRole("button", { name: "遊び方を開く" });
@@ -228,14 +287,15 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expect(page.locator("h2")).toHaveCount(1);
 
     const iconClose = dialog.getByRole("button", { name: "閉じる" });
-    const textClose = dialog.getByRole("button", { name: "とじる" });
+    await expect(dialog.getByRole("button")).toHaveCount(1);
+    await expect(
+      dialog.getByRole("button", { name: "とじる" }),
+    ).toHaveCount(0);
     await expect(iconClose).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(textClose).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(iconClose).toBeFocused();
     await page.keyboard.press("Shift+Tab");
-    await expect(textClose).toBeFocused();
+    await expect(iconClose).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("d");
     await expect(gameInfo).toContainText("手数0");
@@ -317,12 +377,12 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
 
     const play = page.getByTestId("game-play");
     const board = page.getByRole("img", {
-      name: /5行5列の盤面。猫は\d+行\d+列。ネズミは\d+行\d+列。手数\d+。/,
+      name: /7行7列の盤面。猫は\d+行\d+列。ネズミは\d+行\d+列。手数\d+。/,
     });
     await expect(play).toBeVisible();
     await expectSingleH1(page, "ステージ 1");
     await expect(board).toHaveAccessibleName(
-      /5行5列の盤面。猫は4行2列。ネズミは3行4列。手数0。猫の番です。/,
+      /7行7列の盤面。猫は3行2列。ネズミは6行2列。手数0。猫の番です。/,
     );
 
     const actors = page.locator('[data-testid="board-actor"]');
@@ -363,10 +423,34 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     const dPadCoordinates = actorCoordinates(await board.getAttribute("aria-label"));
     expect(dPadCoordinates).toBe(arrowCoordinates);
 
-    await page.keyboard.press("d");
-    await page.getByRole("button", { name: "上へ移動" }).click();
+    await playQaInput(page, STAGE_ONE_SOLUTION.slice(1));
     const clearDialog = page.getByRole("dialog", { name: "ステージクリア" });
     await expect(clearDialog).toBeVisible();
+  });
+
+  test("play stage-select return is keyboard accessible and focuses the destination heading", async ({
+    page,
+  }) => {
+    await seedReturningProgress(page, 0);
+    await page.goto("/");
+    await page.getByRole("button", { name: "続きから" }).click();
+
+    const stageSelect = page.getByRole("button", {
+      name: "ステージ選択へ戻る",
+    });
+    await expect(stageSelect).toBeEnabled();
+    await stageSelect.focus();
+    await expect(stageSelect).toBeFocused();
+    await expectMinimumTargetSize(page, "play stage-select return");
+
+    await page.keyboard.press("Enter");
+    const heading = await expectPixelHeading(page, 1, "stage-select");
+    await expectSingleH1(page, HEADING_COPY["stage-select"]);
+    await expect(heading).toBeFocused();
+    await expectNoCriticalOrSeriousAxeViolations(
+      page,
+      "play stage-select return",
+    );
   });
 
   test("stage clear blocks Escape, traps focus, and focuses the next screen heading", async ({
@@ -375,16 +459,26 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await seedReturningProgress(page, 0);
     await page.goto("/");
     await page.getByRole("button", { name: "続きから" }).click();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("d");
-    await page.getByRole("button", { name: "上へ移動" }).click();
+    await playQaInput(page, STAGE_ONE_SOLUTION);
 
     const dialog = page.getByRole("dialog", { name: "ステージクリア" });
     const next = dialog.getByRole("button", { name: "次のステージ" });
     const replay = dialog.getByRole("button", { name: "もう一度" });
     const stageSelect = dialog.getByRole("button", { name: "ステージ選択" });
     await expect(dialog).toBeVisible();
-    await expectPixelHeading(page, 2, "stage-clear");
+    const stageClearHeading = await expectPixelHeading(
+      page,
+      2,
+      "stage-clear",
+    );
+    const stageClearImageSource = await stageClearHeading
+      .locator("img")
+      .getAttribute("src");
+    expect(stageClearImageSource).not.toBeNull();
+    const stageClearImageResponse = await page.request.get(
+      new URL(stageClearImageSource ?? "", page.url()).href,
+    );
+    expect(stageClearImageResponse.status()).toBe(200);
     await expectSingleH1(page, "ステージ 1");
     await expect(next).toBeFocused();
 
@@ -403,9 +497,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     const replayHeading = await expectSingleH1(page, "ステージ 1");
     await expect(replayHeading).toBeFocused();
 
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("d");
-    await page.getByRole("button", { name: "上へ移動" }).click();
+    await playQaInput(page, STAGE_ONE_SOLUTION);
     const replayResult = page.getByRole("dialog", { name: "ステージクリア" });
     const replayNext = replayResult.getByRole("button", {
       name: "次のステージ",
@@ -415,16 +507,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     const nextHeading = await expectSingleH1(page, "ステージ 2");
     await expect(nextHeading).toBeFocused();
 
-    for (const key of [
-      "ArrowRight",
-      "ArrowRight",
-      "ArrowDown",
-      "ArrowDown",
-      "ArrowLeft",
-      "ArrowLeft",
-    ]) {
-      await page.keyboard.press(key);
-    }
+    await playQaInput(page, STAGE_TWO_SOLUTION);
     const stageTwoResult = page.getByRole("dialog", {
       name: "ステージクリア",
     });
@@ -446,15 +529,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
       .getByRole("button", { name: "ステージ10、いまのステージ" })
       .click();
 
-    const keyForInput = {
-      U: "ArrowUp",
-      R: "ArrowRight",
-      D: "ArrowDown",
-      L: "ArrowLeft",
-    } as const;
-    for (const input of STAGE_TEN_SOLUTION) {
-      await page.keyboard.press(keyForInput[input as keyof typeof keyForInput]);
-    }
+    await playQaInput(page, STAGE_TEN_SOLUTION);
 
     const dialog = page.getByRole("dialog", { name: "ステージクリア" });
     const gameClear = dialog.getByRole("button", { name: "ゲームクリアへ" });
@@ -500,7 +575,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     });
   }
 
-  test("no-preference motionの無効入力とネズミ移動中を監査する", async ({
+  test("no-preference motionの無効入力と同時移動中を監査する", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -523,18 +598,15 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await page.evaluate(() => window.localStorage.clear());
     await page.goto("/");
     await page.getByRole("button", { name: "ゲームを始める" }).click();
-    await holdPresentationTimers(page, 161);
+    await holdPresentationTimers(page, 40);
     play = page.getByTestId("game-play");
     await page.keyboard.press("ArrowRight");
-    await expect(play).toHaveAttribute("data-presentation-phase", "catMove");
-    await expect(play).toHaveAttribute("data-presentation-phase", "mouseMove", {
-      timeout: 5_000,
-    });
+    await expect(play).toHaveAttribute("data-presentation-phase", "actorsMove");
     await expect(play).toHaveAttribute("data-input-locked", "true");
     await expect(play).toHaveAttribute("aria-busy", "true");
-    const mouseMoveRegion = await expectLiveRegionContract(page, 1);
-    await expect(mouseMoveRegion).toContainText(
-      "猫の移動が完了しました。ネズミが移動中です。",
+    const actorsMoveRegion = await expectLiveRegionContract(page, 1);
+    await expect(actorsMoveRegion).toContainText(
+      "猫とネズミが同時に移動しています。",
     );
     await expectMinimumTargetSize(page, "mouse moving");
     await expectNoCriticalOrSeriousAxeViolations(page, "mouse moving");
@@ -559,7 +631,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     expect(playSnapshot).toContain('- main "猫とネズミのゲーム":');
     expect(playSnapshot.match(/- heading "ステージ 1"/g)).toHaveLength(1);
     expect(
-      playSnapshot.match(/- img "5行5列の盤面。猫は4行2列。ネズミは3行4列。手数0。猫の番です。"/g),
+      playSnapshot.match(/- img "7行7列の盤面。猫は3行2列。ネズミは6行2列。手数0。猫の番です。"/g),
     ).toHaveLength(1);
     expect(playSnapshot.match(/- status:/g)).toHaveLength(1);
     expect(playSnapshot).not.toContain("cat.png");
@@ -606,10 +678,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
       ).toContainText(`手数${expectedMoves}`);
     }
 
-    await page.keyboard.press("Shift+Tab");
-    const up = page.getByRole("button", { name: "上へ移動" });
-    await expect(up).toBeFocused();
-    await page.keyboard.press("Space");
+    await playQaInput(page, STAGE_ONE_SOLUTION.slice(2));
     const result = page.getByRole("dialog", { name: "ステージクリア" });
     await expect(result).toBeVisible({ timeout: 5_000 });
     await expect(
@@ -676,7 +745,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     );
     expect(observed.events.some(({ repeat }) => repeat)).toBe(true);
     expect(observed.scrollY).toBe(initialScrollY);
-    await expect(play).toHaveAttribute("data-presentation-phase", "catMove");
+    await expect(play).toHaveAttribute("data-presentation-phase", "actorsMove");
     await expect(
       page.getByRole("group", { name: "ゲーム情報" }),
     ).toContainText("手数1");
@@ -702,9 +771,7 @@ test.describe("QA-01 / QA-08 accessibility and input flow", () => {
     await expect(page.locator('[data-screen="stage-select"]')).toBeVisible();
     await expect(page.getByTestId("save-failure-notice")).toHaveCount(0);
     await page.getByRole("button", { name: "続きから" }).click();
-    for (const key of ["ArrowRight", "ArrowRight", "ArrowUp"]) {
-      await page.keyboard.press(key);
-    }
+    await playQaInput(page, STAGE_ONE_SOLUTION);
 
     await expect(
       page.getByRole("dialog", { name: "ステージクリア" }),

@@ -21,14 +21,14 @@ const MAXIMUM_BOARD_LEVEL = {
     "#......E#",
     "#########",
   ],
-  optimalMoves: 30,
+  optimalMoves: 36,
 } as const satisfies LevelDefinition;
 
 const LEVELS = [MAXIMUM_BOARD_LEVEL] as const;
 const WARMUP_ITERATIONS = 500;
 const SAMPLE_COUNT = 2_000;
 const TURN_BUDGET_MS = 16;
-const NORMAL_HISTORY_LENGTH = 30;
+const NORMAL_HISTORY_LENGTH = 36;
 
 function percentile(samples: readonly number[], percentileValue: number): number {
   if (samples.length === 0) {

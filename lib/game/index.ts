@@ -20,6 +20,7 @@ export {
 } from "./map";
 export { assertProgress, completeStage, enterGameCleared } from "./progression";
 export { solveLevel } from "./solver";
+export { analyzeLevelTopology, type LevelTopology } from "./topology";
 export type {
   Direction,
   GamePhase,
@@ -30,7 +31,7 @@ export type {
   Position,
   ProgressDecodeResult,
   ProgressStatus,
-  ProgressV1,
+  ProgressV2,
   SolveResult,
   Tile,
   TurnEvent,

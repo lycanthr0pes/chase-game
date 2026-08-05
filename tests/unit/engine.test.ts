@@ -20,8 +20,8 @@ describe("game engine", () => {
   it("creates the exact initial state from P and E", () => {
     expect(createInitialState(LEVELS, 0)).toEqual({
       stageIndex: 0,
-      player: { row: 3, col: 1 },
-      enemy: { row: 2, col: 3 },
+      player: { row: 2, col: 1 },
+      enemy: { row: 5, col: 1 },
       turnCount: 0,
       phase: "playing",
       history: [],

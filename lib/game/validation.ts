@@ -2,6 +2,7 @@ import { DIRECTIONS, movePosition, positionKey } from "./directions";
 import { isTile, isWalkableTile, parseLevel, walkablePositions } from "./map";
 import { LEVEL_IDS } from "./levels";
 import { solveLevel } from "./solver";
+import { analyzeLevelTopology } from "./topology";
 import type {
   LevelDefinition,
   LevelId,
@@ -131,6 +132,36 @@ export function validateLevel(level: LevelDefinition): ValidationResult {
   }
 
   if (canParse && connected) {
+    const topology = analyzeLevelTopology(level);
+    if (topology.cycleRank < 1) {
+      issues.push({
+        code: "NO_WALKABLE_LOOP",
+        levelId: level.id,
+        message: "The walkable graph must contain at least one loop.",
+      });
+    }
+    if (!topology.playerInLoopCore || !topology.enemyInLoopCore) {
+      issues.push({
+        code: "ACTOR_OUTSIDE_LOOP",
+        levelId: level.id,
+        message: "The cat and mouse must both start inside the walkable loop core.",
+      });
+    }
+    if (topology.deadEnds > 0) {
+      issues.push({
+        code: "WALKABLE_DEAD_END",
+        levelId: level.id,
+        message: "Loop stages must not contain walkable dead ends.",
+      });
+    }
+    if (topology.junctions < 2) {
+      issues.push({
+        code: "INSUFFICIENT_DECISION_POINTS",
+        levelId: level.id,
+        message: "Loop stages must contain at least two decision-point junctions.",
+      });
+    }
+
     const solution = solveLevel(level);
     if (solution === null) {
       issues.push({
@@ -190,5 +221,15 @@ export function validateLevelSet(levels: readonly LevelDefinition[]): Validation
   });
 
   levels.forEach((level) => issues.push(...validateLevel(level).issues));
+  levels.forEach((level, index) => {
+    const previous = levels[index - 1];
+    if (previous !== undefined && level.optimalMoves <= previous.optimalMoves) {
+      issues.push({
+        code: "NON_INCREASING_DIFFICULTY",
+        levelId: level.id,
+        message: `${level.id} must require more optimal moves than ${previous.id}.`,
+      });
+    }
+  });
   return result(issues);
 }

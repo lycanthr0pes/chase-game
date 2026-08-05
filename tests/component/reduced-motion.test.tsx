@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -86,5 +89,47 @@ describe("usePrefersReducedMotion", () => {
 
     const { result } = renderHook(() => usePrefersReducedMotion(false));
     expect(result.current).toBe(false);
+  });
+
+  it("removes horizontal screen motion when reduced motion is requested", async () => {
+    const css = await readFile(
+      path.join(process.cwd(), "app", "game-app.module.css"),
+      "utf8",
+    );
+
+    expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(css.match(/240ms steps\(12, end\)/g)?.length).toBeGreaterThanOrEqual(
+      4,
+    );
+    expect(
+      css.match(/translate3d\(100vw, 0, 0\)/g)?.length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      css.match(/translate3d\(-100vw, 0, 0\)/g)?.length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(css).toContain(
+      '.screenTransition[data-transition-direction="forward"]',
+    );
+    expect(css).toContain(
+      '.screenTransition[data-transition-direction="backward"]',
+    );
+    expect(css).toContain(
+      '.screenTransitionOutgoing[data-transition-exit-direction="forward"]',
+    );
+    expect(css).toContain(
+      '.screenTransitionOutgoing[data-transition-exit-direction="backward"]',
+    );
+
+    const reducedMotionRules = css.slice(
+      css.indexOf("@media (prefers-reduced-motion: reduce)"),
+    );
+    expect(reducedMotionRules).toContain(
+      ".screenTransition[data-transition-direction]",
+    );
+    expect(reducedMotionRules).toContain(
+      ".screenTransitionOutgoing[data-transition-exit-direction]",
+    );
+    expect(reducedMotionRules).toMatch(/animation:\s*none;/);
+    expect(reducedMotionRules).toMatch(/transform:\s*none;/);
   });
 });

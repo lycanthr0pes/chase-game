@@ -5,7 +5,7 @@ import {
   type TestInfo,
 } from "@playwright/test";
 
-import { LEVELS, type ProgressV1 } from "../../lib/game";
+import { LEVELS, type ProgressV2 } from "../../lib/game";
 import { encodeProgress, PROGRESS_STORAGE_KEY } from "../../lib/storage";
 
 interface Box {
@@ -41,6 +41,7 @@ interface ViewportContract {
   };
   contentGap: number;
   controlsGap: number;
+  statusTrackHeight: 0 | 48;
   safePadding: { top: number; right: number; bottom: number; left: number };
 }
 
@@ -56,11 +57,12 @@ const VIEWPORT_CONTRACTS = [
     elements: {
       board: { x: 0, y: 72, width: 296, height: 296 },
       hud: { x: 8, y: 0, width: 280, height: 64 },
-      dpad: { x: 48, y: 376, width: 144, height: 144 },
-      utility: { x: 204, y: 378, width: 44, height: 140 },
+      dpad: { x: 24, y: 376, width: 144, height: 144 },
+      utility: { x: 180, y: 402, width: 92, height: 92 },
     },
     contentGap: 8,
     controlsGap: 12,
+    statusTrackHeight: 0,
     safePadding: { top: 24, right: 12, bottom: 24, left: 12 },
   },
   {
@@ -70,16 +72,17 @@ const VIEWPORT_CONTRACTS = [
     arrangement: "stacked",
     scale: 1,
     utilityLayout: "vertical",
-    root: { x: 16, y: 112, width: 358, height: 620 },
+    root: { x: 16, y: 112, width: 358, height: 572 },
     elements: {
-      board: { x: 31, y: 152, width: 296, height: 296 },
+      board: { x: 31, y: 104, width: 296, height: 296 },
       hud: { x: 39, y: 16, width: 280, height: 64 },
-      status: { x: 39, y: 92, width: 280, height: 48 },
-      dpad: { x: 77, y: 460, width: 144, height: 144 },
-      utility: { x: 237, y: 462, width: 44, height: 140 },
+      status: { x: 16, y: 92, width: 326, height: 0 },
+      dpad: { x: 53, y: 412, width: 144, height: 144 },
+      utility: { x: 213, y: 438, width: 92, height: 92 },
     },
     contentGap: 12,
     controlsGap: 16,
+    statusTrackHeight: 0,
     safePadding: { top: 16, right: 16, bottom: 16, left: 16 },
   },
   {
@@ -89,16 +92,17 @@ const VIEWPORT_CONTRACTS = [
     arrangement: "stacked",
     scale: 2,
     utilityLayout: "vertical",
-    root: { x: 56, y: 32, width: 656, height: 960 },
+    root: { x: 56, y: 56, width: 656, height: 912 },
     elements: {
-      board: { x: 32, y: 176, width: 592, height: 592 },
+      board: { x: 32, y: 128, width: 592, height: 592 },
       hud: { x: 188, y: 32, width: 280, height: 64 },
-      status: { x: 188, y: 112, width: 280, height: 48 },
-      dpad: { x: 226, y: 784, width: 144, height: 144 },
-      utility: { x: 386, y: 786, width: 44, height: 140 },
+      status: { x: 32, y: 112, width: 592, height: 0 },
+      dpad: { x: 202, y: 736, width: 144, height: 144 },
+      utility: { x: 362, y: 762, width: 92, height: 92 },
     },
     contentGap: 16,
     controlsGap: 16,
+    statusTrackHeight: 0,
     safePadding: { top: 16, right: 16, bottom: 16, left: 16 },
   },
   {
@@ -112,12 +116,13 @@ const VIEWPORT_CONTRACTS = [
     elements: {
       board: { x: 12, y: 26, width: 296, height: 296 },
       hud: { x: 324, y: 12, width: 280, height: 64 },
-      status: { x: 324, y: 84, width: 280, height: 48 },
+      status: { x: 324, y: 108, width: 280, height: 0 },
       dpad: { x: 392, y: 140, width: 144, height: 144 },
-      utility: { x: 382, y: 292, width: 164, height: 44 },
+      utility: { x: 352, y: 292, width: 224, height: 44 },
     },
     contentGap: 8,
     controlsGap: 16,
+    statusTrackHeight: 48,
     safePadding: { top: 12, right: 12, bottom: 12, left: 12 },
   },
   {
@@ -131,12 +136,13 @@ const VIEWPORT_CONTRACTS = [
     elements: {
       board: { x: 32, y: 32, width: 592, height: 592 },
       hud: { x: 656, y: 134, width: 280, height: 104 },
-      status: { x: 656, y: 254, width: 280, height: 48 },
+      status: { x: 656, y: 278, width: 280, height: 0 },
       dpad: { x: 724, y: 318, width: 144, height: 144 },
-      utility: { x: 714, y: 478, width: 164, height: 44 },
+      utility: { x: 684, y: 478, width: 224, height: 44 },
     },
     contentGap: 16,
     controlsGap: 32,
+    statusTrackHeight: 48,
     safePadding: { top: 16, right: 16, bottom: 16, left: 16 },
   },
   {
@@ -150,19 +156,20 @@ const VIEWPORT_CONTRACTS = [
     elements: {
       board: { x: 32, y: 32, width: 592, height: 592 },
       hud: { x: 656, y: 134, width: 280, height: 104 },
-      status: { x: 656, y: 254, width: 280, height: 48 },
+      status: { x: 656, y: 278, width: 280, height: 0 },
       dpad: { x: 724, y: 318, width: 144, height: 144 },
-      utility: { x: 714, y: 478, width: 164, height: 44 },
+      utility: { x: 684, y: 478, width: 224, height: 44 },
     },
     contentGap: 16,
     controlsGap: 32,
+    statusTrackHeight: 48,
     safePadding: { top: 16, right: 16, bottom: 16, left: 16 },
   },
 ] as const satisfies readonly ViewportContract[];
 
 const completedThroughSeven = LEVELS.slice(0, 7);
-const STAGE_EIGHT_PROGRESS: ProgressV1 = {
-  version: 1,
+const STAGE_EIGHT_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 8,
   completed: completedThroughSeven.map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -185,6 +192,13 @@ async function openStageEight(page: Page): Promise<void> {
     .getByRole("button", { name: "ステージ8、いまのステージ" })
     .click();
   await expect(page.getByTestId("game-play")).toBeVisible();
+  await page
+    .locator('[data-transition-direction="forward"]')
+    .evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map((animation) => animation.finished),
+      );
+    });
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -307,9 +321,7 @@ for (const contract of VIEWPORT_CONTRACTS) {
         elements: {
           board: box(requireElement('[role="img"]')),
           hud: box(hud),
-          status: box(
-            requireElement('[data-figma-node-id="88:7306"]'),
-          ),
+          status: box(statusSlot),
           dpad: box(
             requireElement('[role="group"][aria-label="方向操作"]'),
           ),
@@ -325,6 +337,14 @@ for (const contract of VIEWPORT_CONTRACTS) {
           page: document.querySelectorAll('[role="status"]').length,
           game: root.querySelectorAll('[role="status"]').length,
         },
+        statusSlotContent: {
+          childElementCount: statusSlot.childElementCount,
+          text: statusSlot.textContent?.trim() ?? "",
+        },
+        liveAnnouncement:
+          document
+            .querySelector<HTMLElement>('[role="status"][aria-live="polite"]')
+            ?.textContent?.trim() ?? "",
         statusSlotStyle: {
           position: statusStyle.position,
           width: statusStyle.width,
@@ -402,20 +422,26 @@ for (const contract of VIEWPORT_CONTRACTS) {
         metrics.elements.status,
         metrics.root,
         expectedStatus,
-        "status",
+        "empty status row",
       );
       expect(metrics.statusSlotStyle.clip).toBe("auto");
       expectPixel(
-        metrics.elements.status.y - metrics.elements.hud.bottom,
+        metrics.elements.status.y -
+          contract.statusTrackHeight / 2 -
+          metrics.elements.hud.bottom,
         contract.contentGap,
-        "HUD to status gap",
+        "HUD to empty status row gap",
       );
       expectPixel(
         contract.arrangement === "stacked"
-          ? metrics.elements.board.y - metrics.elements.status.bottom
-          : metrics.elements.dpad.y - metrics.elements.status.bottom,
+          ? metrics.elements.board.y -
+            metrics.elements.status.bottom -
+            contract.statusTrackHeight / 2
+          : metrics.elements.dpad.y -
+            metrics.elements.status.bottom -
+            contract.statusTrackHeight / 2,
         contract.contentGap,
-        "status to next content gap",
+        "empty status row to next content gap",
       );
     }
 
@@ -443,23 +469,42 @@ for (const contract of VIEWPORT_CONTRACTS) {
       );
     }
 
-    const utilityButtonGap = contract.utilityLayout === "vertical" ? 4 : 16;
-    for (let index = 1; index < metrics.utilityButtons.length; index += 1) {
-      const previous = metrics.utilityButtons[index - 1];
-      const current = metrics.utilityButtons[index];
-      if (previous === undefined || current === undefined) {
-        throw new Error("Utility actions must contain three buttons.");
+    expect(metrics.utilityButtons).toHaveLength(4);
+    if (contract.utilityLayout === "vertical") {
+      const [undo, restart, help, stageSelect] = metrics.utilityButtons;
+      if (
+        undo === undefined ||
+        restart === undefined ||
+        help === undefined ||
+        stageSelect === undefined
+      ) {
+        throw new Error("Utility actions must contain four buttons.");
       }
+      expectPixel(restart.x - undo.right, 4, "utility first-row gap");
+      expectPixel(help.y - undo.bottom, 4, "utility first-column gap");
       expectPixel(
-        contract.utilityLayout === "vertical"
-          ? current.y - previous.bottom
-          : current.x - previous.right,
-        utilityButtonGap,
-        `utility button gap ${index}`,
+        stageSelect.y - restart.bottom,
+        4,
+        "utility second-column gap",
       );
+      expectPixel(help.x, undo.x, "utility first-column alignment");
+      expectPixel(stageSelect.x, restart.x, "utility second-column alignment");
+    } else {
+      for (let index = 1; index < metrics.utilityButtons.length; index += 1) {
+        const previous = metrics.utilityButtons[index - 1];
+        const current = metrics.utilityButtons[index];
+        if (previous === undefined || current === undefined) {
+          throw new Error("Utility actions must contain four buttons.");
+        }
+        expectPixel(
+          current.x - previous.right,
+          16,
+          `utility button gap ${index}`,
+        );
+      }
     }
 
-    expect(metrics.controls).toHaveLength(7);
+    expect(metrics.controls).toHaveLength(8);
     for (const [index, control] of metrics.controls.entries()) {
       expect(control.width, `control ${index} width`).toBeGreaterThanOrEqual(44);
       expect(control.height, `control ${index} height`).toBeGreaterThanOrEqual(44);
@@ -499,6 +544,12 @@ for (const contract of VIEWPORT_CONTRACTS) {
       );
     }
     expect(metrics.statusCount).toEqual({ page: 1, game: 0 });
+    expect(metrics.statusSlotContent).toEqual({
+      childElementCount: 0,
+      text: "",
+    });
+    expect(metrics.liveAnnouncement).toContain("ステージ 8 を開始しました");
+    expect(metrics.liveAnnouncement).toContain("猫を動かしてください");
     expect(metrics.viewport).toEqual({
       width: contract.viewport.width,
       height: contract.viewport.height,

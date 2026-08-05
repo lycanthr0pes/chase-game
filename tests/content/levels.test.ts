@@ -2,99 +2,23 @@ import { describe, expect, it } from "vitest";
 
 import {
   LEVELS,
+  analyzeLevelTopology,
   createInitialState,
   resolveTurn,
   solveLevel,
   validateLevel,
   validateLevelSet,
-  type Direction,
   type LevelDefinition,
 } from "@/lib/game";
-
-const EXPECTED_CONTENT = [
-  {
-    id: "stage-01",
-    optimalMoves: 3,
-    qa: "RRU",
-    map: ["#####", "#.#.#", "#.#E#", "#P..#", "#####"],
-  },
-  {
-    id: "stage-02",
-    optimalMoves: 6,
-    qa: "RRDDLL",
-    map: ["#####", "#P.E#", "###.#", "#...#", "#####"],
-  },
-  {
-    id: "stage-03",
-    optimalMoves: 7,
-    qa: "DDLLDDR",
-    map: ["#######", "#....P#", "#OOOO.#", "#.O.E.#", "#.O.OO#", "#.....#", "#######"],
-  },
-  {
-    id: "stage-04",
-    optimalMoves: 10,
-    qa: "RDDLLDDLLU",
-    map: ["#######", "#...P.#", "#OOOO.#", "#.O...#", "#.O.OO#", "#E....#", "#######"],
-  },
-  {
-    id: "stage-05",
-    optimalMoves: 13,
-    qa: "RDDRRDDLLLLUU",
-    map: ["#######", "#.P.O.#", "#OO.O.#", "#.O...#", "#EOOO.#", "#.....#", "#######"],
-  },
-  {
-    id: "stage-06",
-    optimalMoves: 16,
-    qa: "DDDDRRRRUULLUURR",
-    map: ["#######", "#POE..#", "#.O.OO#", "#.O...#", "#.OOO.#", "#.....#", "#######"],
-  },
-  {
-    id: "stage-07",
-    optimalMoves: 19,
-    qa: "DLLLLDDRRDDRRUURRDD",
-    map: ["#########", "#.....O.#", "#OOOOPO.#", "#.....O.#", "#.OOOOO.#", "#...O...#", "#OO.O.OE#", "#.....O.#", "#########"],
-  },
-  {
-    id: "stage-08",
-    optimalMoves: 23,
-    qa: "RRUURRDDRRDDDDLLLLUULLD",
-    map: ["#########", "#.O...O.#", "#.O.O.O.#", "#P..O...#", "#OOOOOO.#", "#.....O.#", "#EO.OOO.#", "#.O.....#", "#########"],
-  },
-  {
-    id: "stage-09",
-    optimalMoves: 27,
-    qa: "DDDDDRRUURRDDRRUUUULLUULLDD",
-    map: ["#########", "#.O.E...#", "#PO.O.OO#", "#.O.O...#", "#.OOOOO.#", "#.O...O.#", "#.O.O.O.#", "#...O...#", "#########"],
-  },
-  {
-    id: "stage-10",
-    optimalMoves: 30,
-    qa: "RRDDLLDDDDRRUURRDDRRUUUULLUURR",
-    map: ["#########", "#P..O...#", "#OO.O.OO#", "#E..O...#", "#.OOOOO.#", "#.O...O.#", "#.O.O.O.#", "#...O...#", "#########"],
-  },
-] as const;
-
-const DIRECTION_BY_LETTER = {
-  U: "up",
-  R: "right",
-  D: "down",
-  L: "left",
-} as const satisfies Readonly<Record<string, Direction>>;
-
-function directions(value: string): readonly Direction[] {
-  return Array.from(value, (letter) => {
-    const direction = DIRECTION_BY_LETTER[letter as keyof typeof DIRECTION_BY_LETTER];
-    if (direction === undefined) {
-      throw new TypeError(`Unknown QA direction ${letter}.`);
-    }
-    return direction;
-  });
-}
+import {
+  CANONICAL_LEVEL_FIXTURES,
+  directionsFromQa,
+} from "../fixtures/canonical-levels";
 
 describe("canonical level content", () => {
   it("matches the specification byte-for-byte", () => {
     expect(LEVELS).toEqual(
-      EXPECTED_CONTENT.map(({ id, map, optimalMoves }) => ({ id, map, optimalMoves })),
+      CANONICAL_LEVEL_FIXTURES.map(({ id, map, optimalMoves }) => ({ id, map, optimalMoves })),
     );
   });
 
@@ -102,7 +26,7 @@ describe("canonical level content", () => {
     expect(validateLevelSet(LEVELS)).toEqual({ valid: true, issues: [] });
   });
 
-  it.each(EXPECTED_CONTENT)(
+  it.each(CANONICAL_LEVEL_FIXTURES)(
     "$id is solvable in exactly $optimalMoves moves",
     ({ id, optimalMoves }) => {
       const level = LEVELS.find((candidate) => candidate.id === id);
@@ -111,11 +35,11 @@ describe("canonical level content", () => {
     },
   );
 
-  it.each(EXPECTED_CONTENT)("$id is cleared by its canonical QA input", ({ id, qa, optimalMoves }) => {
+  it.each(CANONICAL_LEVEL_FIXTURES)("$id is cleared by its canonical QA input", ({ id, qaInput, optimalMoves }) => {
     const stageIndex = LEVELS.findIndex((candidate) => candidate.id === id);
     let state = createInitialState(LEVELS, stageIndex);
 
-    for (const direction of directions(qa)) {
+    for (const direction of directionsFromQa(qaInput)) {
       const result = resolveTurn(LEVELS, state, direction);
       expect(result.consumedTurn).toBe(true);
       state = result.state;
@@ -124,13 +48,35 @@ describe("canonical level content", () => {
     expect(state.phase).toBe("stageCleared");
     expect(state.turnCount).toBe(optimalMoves);
   });
+
+  it.each(CANONICAL_LEVEL_FIXTURES)(
+    "$id is entirely loop-based with multiple decision points",
+    ({ id, cycleRank }) => {
+      const level = LEVELS.find((candidate) => candidate.id === id);
+      expect(level).toBeDefined();
+      const topology = analyzeLevelTopology(level as LevelDefinition);
+
+      expect(topology.cycleRank).toBe(cycleRank);
+      expect(topology.loopCoreTiles).toBe(topology.walkableTiles);
+      expect(topology.deadEnds).toBe(0);
+      expect(topology.junctions).toBeGreaterThanOrEqual(2);
+      expect(topology.playerInLoopCore).toBe(true);
+      expect(topology.enemyInLoopCore).toBe(true);
+    },
+  );
+
+  it("raises difficulty strictly from stage to stage", () => {
+    expect(LEVELS.map(({ optimalMoves }) => optimalMoves)).toEqual([
+      8, 11, 14, 17, 20, 23, 26, 29, 32, 36,
+    ]);
+  });
 });
 
 describe("level validation diagnostics", () => {
   const invalid = (overrides: Partial<LevelDefinition>): LevelDefinition => ({
     id: "stage-01",
-    map: ["PE"],
-    optimalMoves: 1,
+    map: ["#####", "#P.E#", "#...#", "#####"],
+    optimalMoves: 2,
     ...overrides,
   });
 
@@ -142,6 +88,15 @@ describe("level validation diagnostics", () => {
     { overrides: { map: ["P.EP"] }, code: "PLAYER_COUNT" },
     { overrides: { map: ["P..."] }, code: "ENEMY_COUNT" },
     { overrides: { map: ["P#E"] }, code: "DISCONNECTED_WALKABLE" },
+    { overrides: { map: ["P.E"] }, code: "NO_WALKABLE_LOOP" },
+    {
+      overrides: {
+        map: ["#####", "#...#", "#.E.#", "#...#", "###P#", "#####"],
+      },
+      code: "ACTOR_OUTSIDE_LOOP",
+    },
+    { overrides: { map: ["PE", ".."], optimalMoves: 1 }, code: "INSUFFICIENT_DECISION_POINTS" },
+    { overrides: { map: ["P.E", "##.", "..."] }, code: "WALKABLE_DEAD_END" },
     { overrides: { optimalMoves: 0 }, code: "INVALID_OPTIMAL_MOVES" },
     { overrides: { map: ["P.", ".E"] }, code: "UNSOLVABLE" },
     { overrides: { map: ["P.E"], optimalMoves: 1 }, code: "OPTIMAL_MISMATCH" },
@@ -161,6 +116,21 @@ describe("level validation diagnostics", () => {
         "DUPLICATE_LEVEL_ID",
         "MISSING_LEVEL_ID",
         "LEVEL_ORDER",
+      ]),
+    );
+  });
+
+  it("reports a non-increasing optimal-move difficulty curve", () => {
+    const malformed = LEVELS.map((level, index) =>
+      index === 1 ? { ...level, optimalMoves: LEVELS[0]!.optimalMoves } : level,
+    );
+
+    expect(validateLevelSet(malformed).issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "NON_INCREASING_DIFFICULTY",
+          levelId: "stage-02",
+        }),
       ]),
     );
   });

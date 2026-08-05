@@ -4,6 +4,7 @@ import { getActorSpriteGeometry } from "@/components/game/board";
 import {
   PIXEL_ASSET_MANIFEST,
   SPRITE_CELL_SIZE,
+  withDeploymentBasePath,
   type CharacterVisual,
   type PixelScale,
 } from "@/lib/visual";
@@ -32,7 +33,7 @@ function actorStyle(
     left: `${cellIndex * geometry.size}px`,
     width: `${geometry.size}px`,
     height: `${geometry.size}px`,
-    backgroundImage: `url("${asset.path}")`,
+    backgroundImage: `url("${withDeploymentBasePath(asset.path)}")`,
     backgroundSize: `${geometry.backgroundWidth}px ${geometry.backgroundHeight}px`,
     backgroundPosition: `${geometry.backgroundX}px ${geometry.backgroundY}px`,
   };
@@ -42,7 +43,9 @@ export function PixelChaseIllustration({
   scale,
   className,
 }: PixelChaseIllustrationProps) {
-  const floorCount = scale === 1 ? 8 : 6;
+  // Seven 32px cells fit the approved mobile hood opening exactly. The
+  // desktop 2x illustration keeps its registered six-floor composition.
+  const floorCount = 6;
   const cellSize = SPRITE_CELL_SIZE * scale;
   const classes = className
     ? `${styles.pixelChaseIllustration} ${className}`
@@ -50,7 +53,7 @@ export function PixelChaseIllustration({
   const tileStyle = (kind: "floor" | "wall"): CSSProperties => ({
     width: `${cellSize}px`,
     height: `${cellSize}px`,
-    backgroundImage: `url("${PIXEL_ASSET_MANIFEST.tiles[kind].path}")`,
+    backgroundImage: `url("${withDeploymentBasePath(PIXEL_ASSET_MANIFEST.tiles[kind].path)}")`,
     backgroundSize: `${cellSize}px ${cellSize}px`,
   });
 

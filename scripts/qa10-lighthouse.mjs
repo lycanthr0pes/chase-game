@@ -190,7 +190,7 @@ async function main() {
   assertConfiguration();
   const server = spawn(
     process.execPath,
-    ["tests/e2e/support/static-export-server.mjs"],
+    ["scripts/static-export-server.mjs"],
     {
       cwd: process.cwd(),
       env: { ...process.env, CHASE_STATIC_PORT: String(port) },

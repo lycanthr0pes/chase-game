@@ -9,48 +9,16 @@ import {
   solveLevel,
   type Direction,
   type GameState,
-  type ProgressV1,
+  type ProgressV2,
 } from "@/lib/game";
+import {
+  CANONICAL_LEVEL_FIXTURES,
+  directionsFromQa,
+} from "../fixtures/canonical-levels";
 
-const QA_DIRECTIONS: readonly (readonly Direction[])[] = [
-  ["right", "right", "up"],
-  ["right", "right", "down", "down", "left", "left"],
-  ["down", "down", "left", "left", "down", "down", "right"],
-  ["right", "down", "down", "left", "left", "down", "down", "left", "left", "up"],
-  [
-    "right",
-    "down",
-    "down",
-    "right",
-    "right",
-    "down",
-    "down",
-    "left",
-    "left",
-    "left",
-    "left",
-    "up",
-    "up",
-  ],
-  [
-    "down",
-    "down",
-    "down",
-    "down",
-    "right",
-    "right",
-    "right",
-    "right",
-    "up",
-    "up",
-    "left",
-    "left",
-    "up",
-    "up",
-    "right",
-    "right",
-  ],
-];
+const QA_DIRECTIONS: readonly (readonly Direction[])[] = CANONICAL_LEVEL_FIXTURES.map(
+  ({ qaInput }) => directionsFromQa(qaInput),
+);
 
 function clearStage(stageIndex: number, directions: readonly Direction[]): GameState {
   let state = createInitialState(LEVELS, stageIndex);
@@ -62,8 +30,8 @@ function clearStage(stageIndex: number, directions: readonly Direction[]): GameS
 
 describe("stage progression", () => {
   it("unlocks the next stage and records a new best without mutating progress", () => {
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 1,
       completed: [],
       bestMovesByStage: {},
@@ -73,27 +41,27 @@ describe("stage progression", () => {
 
     expect(progress).toEqual(before);
     expect(next).toEqual({
-      version: 1,
+      version: 2,
       highestUnlocked: 2,
       completed: ["stage-01"],
-      bestMovesByStage: { "stage-01": 3 },
+      bestMovesByStage: { "stage-01": 8 },
     });
   });
 
   it("keeps the lower best on deterministic repeat completion", () => {
     const cleared = clearStage(0, QA_DIRECTIONS[0] ?? []);
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 2,
       completed: ["stage-01"],
-      bestMovesByStage: { "stage-01": 4 },
+      bestMovesByStage: { "stage-01": 9 },
     };
 
     expect(completeStage(LEVELS, progress, cleared)).toEqual({
-      version: 1,
+      version: 2,
       highestUnlocked: 2,
       completed: ["stage-01"],
-      bestMovesByStage: { "stage-01": 3 },
+      bestMovesByStage: { "stage-01": 8 },
     });
     expect(completeStage(LEVELS, progress, cleared)).toEqual(
       completeStage(LEVELS, progress, cleared),
@@ -101,8 +69,8 @@ describe("stage progression", () => {
   });
 
   it("rejects locked-stage completion and incomplete progress", () => {
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 1,
       completed: [],
       bestMovesByStage: {},
@@ -117,7 +85,7 @@ describe("stage progression", () => {
         {
           ...progress,
           completed: ["stage-02"],
-          bestMovesByStage: { "stage-02": 6 },
+          bestMovesByStage: { "stage-02": 11 },
         },
         clearStage(0, QA_DIRECTIONS[0] ?? []),
       ),
@@ -125,8 +93,8 @@ describe("stage progression", () => {
   });
 
   it("requires stageCleared when completing a stage", () => {
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 1,
       completed: [],
       bestMovesByStage: {},
@@ -141,8 +109,8 @@ describe("stage progression", () => {
     const solution = solveLevel(LEVELS[9]);
     const clearedFinal = clearStage(9, solution?.directions ?? []);
     const completed = LEVELS.map((level) => level.id);
-    const progress: ProgressV1 = {
-      version: 1,
+    const progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 10,
       completed,
       bestMovesByStage: Object.fromEntries(
@@ -157,7 +125,7 @@ describe("stage progression", () => {
     const completedThroughNine = completed.slice(0, -1);
     expect(() =>
       enterGameCleared(clearedFinal, {
-        version: 1,
+        version: 2,
         highestUnlocked: 10,
         completed: completedThroughNine,
         bestMovesByStage: Object.fromEntries(
@@ -173,8 +141,8 @@ describe("stage progression", () => {
   });
 
   it("updates Stage 10 progress before the explicit game-clear transition", () => {
-    let progress: ProgressV1 = {
-      version: 1,
+    let progress: ProgressV2 = {
+      version: 2,
       highestUnlocked: 1,
       completed: [],
       bestMovesByStage: {},

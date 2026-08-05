@@ -21,9 +21,12 @@
   --primitive-green-700: #39734f;
   --primitive-red-700: #b83e48;
   --primitive-cobalt-700: #1b55c9;
+  --primitive-sky-100: #c7eaf4;
+  --primitive-coral-300: #e99a8e;
 
   /* Semantic Colors / Light */
   --color-canvas: var(--primitive-parchment-50);
+  --color-page-background: var(--primitive-sky-100);
   --color-surface: var(--primitive-parchment-0);
   --color-board: var(--primitive-sand-400);
   --color-floor: var(--primitive-sand-300);
@@ -45,6 +48,8 @@
   --color-action-highlight: var(--primitive-parchment-0);
   --color-text-on-action: var(--primitive-parchment-0);
   --color-text-disabled: var(--primitive-charcoal-800);
+  --color-shadow-soft: var(--primitive-umber-500);
+  --color-cat-accent: var(--primitive-coral-300);
 
   /* Metrics / Value */
   --space-xs: 4px;
@@ -59,6 +64,8 @@
   --size-icon: 16px;
   --size-control-min: 44px;
   --radius-none: 0px;
+  --radius-soft: 8px;
+  --radius-frame: 16px;
   --stroke-thin: 1px;
   --stroke-focus: 2px;
   --stroke-heavy: 4px;

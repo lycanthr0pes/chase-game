@@ -1,0 +1,86 @@
+.decor {
+  --cat-hood-top-width: var(--cat-hood-source-outset-top);
+  --cat-hood-right-width: var(
+    --cat-hood-responsive-right-width,
+    var(--cat-hood-source-outset-right)
+  );
+  --cat-hood-bottom-width: var(--cat-hood-source-outset-bottom);
+  --cat-hood-left-width: var(
+    --cat-hood-responsive-left-width,
+    var(--cat-hood-source-outset-left)
+  );
+  --cat-hood-right-slice: var(
+    --cat-hood-responsive-right-slice,
+    var(--cat-hood-source-slice-right)
+  );
+  --cat-hood-left-slice: var(
+    --cat-hood-responsive-left-slice,
+    var(--cat-hood-source-slice-left)
+  );
+
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(-1 * var(--cat-hood-top-width));
+  inset-inline-end: calc(-1 * var(--cat-hood-right-width));
+  inset-block-end: calc(-1 * var(--cat-hood-bottom-width));
+  inset-inline-start: calc(-1 * var(--cat-hood-left-width));
+  box-sizing: border-box;
+  display: block;
+  pointer-events: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width:
+    var(--cat-hood-top-width) var(--cat-hood-right-width)
+    var(--cat-hood-bottom-width) var(--cat-hood-left-width);
+  border-image-source: var(--cat-hood-image);
+  border-image-slice:
+    var(--cat-hood-source-slice-top) var(--cat-hood-right-slice)
+    var(--cat-hood-source-slice-bottom) var(--cat-hood-left-slice);
+  border-image-width: 1;
+  border-image-outset: 0;
+  border-image-repeat: stretch;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.decor[data-scale="2"] {
+  --cat-hood-top-width: calc(
+    var(--cat-hood-source-outset-top) * 2
+  );
+  --cat-hood-right-width: calc(
+    var(
+        --cat-hood-responsive-right-width,
+        var(--cat-hood-source-outset-right)
+      ) * 2
+  );
+  --cat-hood-bottom-width: calc(
+    var(--cat-hood-source-outset-bottom) * 2
+  );
+  --cat-hood-left-width: calc(
+    var(
+        --cat-hood-responsive-left-width,
+        var(--cat-hood-source-outset-left)
+      ) * 2
+  );
+}
+
+.decor[data-variant="result"] {
+  --cat-hood-result-overlap: 4px;
+
+  inset-block-start: calc(
+    -1 * var(--cat-hood-top-width) + var(--cat-hood-result-overlap)
+  );
+  inset-inline-end: calc(
+    -1 * var(--cat-hood-right-width) + var(--cat-hood-result-overlap)
+  );
+  inset-block-end: calc(
+    -1 * var(--cat-hood-bottom-width) + var(--cat-hood-result-overlap)
+  );
+  inset-inline-start: calc(
+    -1 * var(--cat-hood-left-width) + var(--cat-hood-result-overlap)
+  );
+}
+
+.decor[data-variant="result"][data-scale="2"] {
+  --cat-hood-result-overlap: 8px;
+}

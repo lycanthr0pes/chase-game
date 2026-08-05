@@ -1,7 +1,17 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { LEVELS, type ProgressV1 } from "../../lib/game";
+import { LEVELS, type ProgressV2 } from "../../lib/game";
 import { encodeProgress, PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import {
+  CAT_HOOD_FRAME_CONTRACT,
+  CAT_HOOD_GEOMETRY,
+  PIXEL_ASSET_MANIFEST,
+  type CatHoodVariant,
+} from "../../lib/visual";
+import {
+  CANONICAL_LEVEL_FIXTURES,
+  directionsFromQa,
+} from "../fixtures/canonical-levels";
 
 const VIEWPORTS = [
   { name: "320x568", width: 320, height: 568 },
@@ -12,9 +22,18 @@ const VIEWPORTS = [
   { name: "1440x900", width: 1440, height: 900 },
 ] as const;
 
+const SCREEN_HOOD_VARIANT = {
+  loading: "standard",
+  title: "standard",
+  "stage-select": "tall",
+  "game-clear": "tall",
+} as const satisfies Record<string, CatHoodVariant>;
+const CAT_HOOD_TRANSPARENT_SIDE_MARGIN = 16;
+const CAT_HOOD_RESULT_OVERLAP = 4;
+
 const completedThroughSeven = LEVELS.slice(0, 7);
-const STAGE_SELECT_PROGRESS: ProgressV1 = {
-  version: 1,
+const STAGE_SELECT_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 8,
   completed: completedThroughSeven.map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -22,8 +41,8 @@ const STAGE_SELECT_PROGRESS: ProgressV1 = {
   ),
 };
 
-const GAME_CLEAR_PROGRESS: ProgressV1 = {
-  version: 1,
+const GAME_CLEAR_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: LEVELS.length,
   completed: LEVELS.map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -33,7 +52,7 @@ const GAME_CLEAR_PROGRESS: ProgressV1 = {
 
 async function replaceProgress(
   page: Page,
-  progress: ProgressV1,
+  progress: ProgressV2,
 ): Promise<void> {
   await page.evaluate(
     ({ key, value }) => window.localStorage.setItem(key, value),
@@ -108,18 +127,269 @@ async function expectStageGridContained(
   }
 }
 
+async function expectCatHoodWrapsPanel(
+  page: Page,
+  screenName: "loading" | "title" | "stage-select" | "game-clear",
+): Promise<void> {
+  const decor = page.locator(
+    `[data-screen="${screenName}"] [data-cat-hood-decor="true"]`,
+  );
+  await expectCatHoodWrapsHost(
+    decor,
+    screenName,
+    SCREEN_HOOD_VARIANT[screenName],
+  );
+}
+
+async function expectCatHoodWrapsHost(
+  decor: Locator,
+  label: string,
+  variant: CatHoodVariant,
+): Promise<void> {
+  const asset = PIXEL_ASSET_MANIFEST.decorations.catHood[variant];
+  await expect(decor).toHaveCount(1);
+  await expect(decor).toBeVisible();
+  await expect(decor).toHaveAttribute("aria-hidden", "true");
+  await expect(decor).toHaveAttribute("data-variant", variant);
+  await expect(decor).toHaveAttribute("data-figma-node-id", asset.figmaNodeId);
+  await expect(decor).toHaveAttribute(
+    "data-nine-slice",
+    `${asset.slice.top} ${asset.slice.right} ${asset.slice.bottom} ${asset.slice.left}`,
+  );
+  await expect(decor).toHaveAttribute(
+    "data-outset",
+    `${asset.outset.top} ${asset.outset.right} ${asset.outset.bottom} ${asset.outset.left}`,
+  );
+
+  const metrics = await decor.evaluate((element) => {
+    const box = (target: Element) => {
+      const bounds = target.getBoundingClientRect();
+      return {
+        top: bounds.top,
+        right: bounds.right,
+        bottom: bounds.bottom,
+        left: bounds.left,
+        width: bounds.width,
+        height: bounds.height,
+      };
+    };
+    const host = element.parentElement;
+    if (host === null) {
+      throw new Error("Cat hood is missing its host panel.");
+    }
+    const modalLayer = host.matches('[role="dialog"]')
+      ? host.parentElement
+      : null;
+    const verticalScrollContainer = modalLayer ?? document.documentElement;
+    const style = window.getComputedStyle(element);
+
+    return {
+      scale: Number(element.getAttribute("data-scale")),
+      viewportWidth: document.documentElement.clientWidth,
+      viewportHeight: document.documentElement.clientHeight,
+      scrollWidth: document.documentElement.scrollWidth,
+      verticalScroll: {
+        kind: modalLayer === null ? "document" : "modal",
+        top: verticalScrollContainer.getBoundingClientRect().top,
+        clientHeight: verticalScrollContainer.clientHeight,
+        scrollHeight: verticalScrollContainer.scrollHeight,
+        scrollTop: verticalScrollContainer.scrollTop,
+      },
+      host: box(host),
+      decor: box(element),
+      childElementCount: element.childElementCount,
+      style: {
+        borderTopWidth: Number.parseFloat(style.borderTopWidth),
+        borderRightWidth: Number.parseFloat(style.borderRightWidth),
+        borderBottomWidth: Number.parseFloat(style.borderBottomWidth),
+        borderLeftWidth: Number.parseFloat(style.borderLeftWidth),
+        borderImageSource: style.borderImageSource,
+        imageRendering: style.imageRendering,
+        transform: style.transform,
+      },
+    };
+  });
+
+  expect(CAT_HOOD_FRAME_CONTRACT.scales).toContain(metrics.scale);
+  expect(CAT_HOOD_FRAME_CONTRACT.assets[variant]).toEqual(asset);
+  expect(CAT_HOOD_GEOMETRY[variant]).toEqual({
+    slice: asset.slice,
+    outset: asset.outset,
+    contentInset: asset.contentInset,
+  });
+  expect(metrics.scrollWidth).toBe(metrics.viewportWidth);
+  expect(metrics.childElementCount, `${label} must be one coherent image`).toBe(0);
+  expect(metrics.style.borderImageSource).toContain(asset.path);
+  expect(metrics.style.imageRendering).toBe("pixelated");
+  expect(metrics.style.transform).toBe("none");
+
+  const compactSideOutset = metrics.viewportWidth <= 359 ? 64 : null;
+  const actualOutset = {
+    top: asset.outset.top * metrics.scale,
+    right: (compactSideOutset ?? asset.outset.right) * metrics.scale,
+    bottom: asset.outset.bottom * metrics.scale,
+    left: (compactSideOutset ?? asset.outset.left) * metrics.scale,
+  };
+  const overlap = variant === "result"
+    ? CAT_HOOD_RESULT_OVERLAP * metrics.scale
+    : 0;
+  expect(metrics.style).toMatchObject({
+    borderTopWidth: actualOutset.top,
+    borderRightWidth: actualOutset.right,
+    borderBottomWidth: actualOutset.bottom,
+    borderLeftWidth: actualOutset.left,
+  });
+
+  expect(metrics.decor, `${label} hood wraps its host`).toEqual({
+    top: metrics.host.top - actualOutset.top + overlap,
+    right: metrics.host.right + actualOutset.right - overlap,
+    bottom: metrics.host.bottom + actualOutset.bottom - overlap,
+    left: metrics.host.left - actualOutset.left + overlap,
+    width:
+      metrics.host.width + actualOutset.left + actualOutset.right - 2 * overlap,
+    height:
+      metrics.host.height + actualOutset.top + actualOutset.bottom - 2 * overlap,
+  });
+  const transparentOpening = {
+    top: metrics.decor.top + actualOutset.top,
+    right: metrics.decor.right - actualOutset.right,
+    bottom: metrics.decor.bottom - actualOutset.bottom,
+    left: metrics.decor.left + actualOutset.left,
+    width: metrics.decor.width - actualOutset.left - actualOutset.right,
+    height: metrics.decor.height - actualOutset.top - actualOutset.bottom,
+  };
+  expect(
+    transparentOpening,
+    `${label} decor opening overlaps the host edge`,
+  ).toEqual({
+    top: metrics.host.top + overlap,
+    right: metrics.host.right - overlap,
+    bottom: metrics.host.bottom - overlap,
+    left: metrics.host.left + overlap,
+    width: metrics.host.width - 2 * overlap,
+    height: metrics.host.height - 2 * overlap,
+  });
+
+  expect(
+    metrics.decor.left
+      + CAT_HOOD_TRANSPARENT_SIDE_MARGIN * metrics.scale,
+    `${label} opaque art left viewport containment`,
+  ).toBeGreaterThanOrEqual(0);
+  expect(
+    metrics.decor.right
+      - CAT_HOOD_TRANSPARENT_SIDE_MARGIN * metrics.scale,
+    `${label} opaque art right viewport containment`,
+  ).toBeLessThanOrEqual(metrics.viewportWidth);
+  expect(metrics.decor.top, `${label} top scroll-container containment`).toBeGreaterThanOrEqual(
+    metrics.verticalScroll.top - metrics.verticalScroll.scrollTop,
+  );
+  expect(metrics.decor.bottom, `${label} bottom scroll-container containment`).toBeLessThanOrEqual(
+    metrics.verticalScroll.top
+      - metrics.verticalScroll.scrollTop
+      + metrics.verticalScroll.scrollHeight,
+  );
+  expect(metrics.viewportHeight).toBeGreaterThan(0);
+
+  if (
+    metrics.verticalScroll.kind === "modal"
+    && metrics.viewportWidth === 844
+    && metrics.viewportHeight === 390
+  ) {
+    const bottomScroll = await decor.evaluate((element) => {
+      const dialog = element.parentElement;
+      const modalLayer = dialog?.parentElement;
+      if (modalLayer === null || modalLayer === undefined) {
+        throw new Error("Cat hood dialog is missing its modal layer.");
+      }
+      const maximumScrollTop = modalLayer.scrollHeight - modalLayer.clientHeight;
+      modalLayer.scrollTop = maximumScrollTop;
+      const hood = element.getBoundingClientRect();
+      const result = {
+        actualScrollTop: modalLayer.scrollTop,
+        maximumScrollTop,
+        hoodBottom: hood.bottom,
+        layerBottom: modalLayer.getBoundingClientRect().bottom,
+      };
+      modalLayer.scrollTop = 0;
+      return result;
+    });
+    expect(bottomScroll.maximumScrollTop).toBeGreaterThan(0);
+    expect(bottomScroll.actualScrollTop).toBe(bottomScroll.maximumScrollTop);
+    expect(bottomScroll.hoodBottom).toBeLessThanOrEqual(
+      bottomScroll.layerBottom,
+    );
+  }
+
+  for (const value of [
+    ...Object.values(metrics.host),
+    ...Object.values(metrics.decor),
+    metrics.style.borderTopWidth,
+    metrics.style.borderRightWidth,
+    metrics.style.borderBottomWidth,
+    metrics.style.borderLeftWidth,
+  ]) {
+    expect(Number.isInteger(value)).toBe(true);
+  }
+}
+
 for (const viewport of VIEWPORTS) {
-  test(`stage grids stay horizontally contained at ${viewport.name}`, async ({
+  test(`decorated shells and stage grids stay contained at ${viewport.name}`, async ({
     page,
   }) => {
+    const loadingPage = await page.context().newPage();
+    try {
+      await loadingPage.setViewportSize(viewport);
+      await loadingPage.route("**/*", (route) =>
+        route.request().resourceType() === "script"
+          ? route.abort()
+          : route.continue(),
+      );
+      await loadingPage.goto("/", { waitUntil: "domcontentloaded" });
+      await expect(
+        loadingPage.locator('[data-screen="loading"]'),
+      ).toBeVisible();
+      await expectCatHoodWrapsPanel(loadingPage, "loading");
+    } finally {
+      await loadingPage.close();
+    }
+
     await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "猫とネズミの おいかけっこ" }),
+    ).toBeVisible();
+    await expectCatHoodWrapsPanel(page, "title");
+
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    for (const direction of directionsFromQa(
+      CANONICAL_LEVEL_FIXTURES[0].qaInput,
+    )) {
+      await page.keyboard.press(
+        {
+          up: "ArrowUp",
+          right: "ArrowRight",
+          down: "ArrowDown",
+          left: "ArrowLeft",
+        }[direction],
+      );
+    }
+    const stageClearDialog = page.getByRole("dialog", {
+      name: "ステージクリア",
+    });
+    await expect(stageClearDialog).toBeVisible();
+    await expectCatHoodWrapsHost(
+      stageClearDialog.locator('[data-cat-hood-decor="true"]'),
+      "stage-clear",
+      "result",
+    );
 
     await replaceProgress(page, STAGE_SELECT_PROGRESS);
     await expect(
       page.getByRole("heading", { name: "ステージをえらぶ" }),
     ).toBeVisible();
     await expectStageGridContained(page, "stage-select");
+    await expectCatHoodWrapsPanel(page, "stage-select");
 
     if (viewport.width === 390 && viewport.height === 844) {
       await page
@@ -138,6 +408,7 @@ for (const viewport of VIEWPORTS) {
       page.getByRole("heading", { name: "ゲームクリア" }),
     ).toBeVisible();
     await expectStageGridContained(page, "game-clear");
+    await expectCatHoodWrapsPanel(page, "game-clear");
 
     const mobileCopy = page.getByText(
       "全10ステージ クリア！ 遊んでくれてありがとう。",
@@ -254,8 +525,7 @@ test("a tall help dialog starts inside the landscape safe area and remains scrol
   expect(metrics.dialog.bottom).toBeGreaterThan(metrics.layer.clientHeight);
   expect(metrics.layer.scrollHeight).toBeGreaterThan(metrics.layer.clientHeight);
 
-  const closeButton = dialog.getByRole("button", { name: "とじる" });
-  await closeButton.scrollIntoViewIfNeeded();
+  const closeButton = dialog.getByRole("button", { name: "閉じる" });
   await expect(closeButton).toBeVisible();
   await closeButton.click();
   await expect(dialog).toHaveCount(0);

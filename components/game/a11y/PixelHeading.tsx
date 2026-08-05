@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import {
   PIXEL_ASSET_MANIFEST,
+  withDeploymentBasePath,
   type PixelHeading as PixelHeadingName,
   type PixelScale,
 } from "@/lib/visual";
@@ -60,7 +61,8 @@ export function PixelHeading({
         className={styles.pixelImage}
         draggable={false}
         height={asset.height * scale}
-        src={asset.path}
+        loading="eager"
+        src={withDeploymentBasePath(asset.path)}
         unoptimized
         width={asset.width * scale}
       />

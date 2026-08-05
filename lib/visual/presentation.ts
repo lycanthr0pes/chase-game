@@ -17,6 +17,7 @@ export type PixelHeading =
   | "game-clear";
 export type MovementJump = 0 | 1 | 2 | 3 | 4;
 export type CaptureFrame = 1 | 2 | 3 | 4;
+export type CatHoodVariant = "standard" | "tall" | "result";
 
 export interface PixelAssetFile {
   path: `/assets/pixel/${string}.png`;
@@ -26,8 +27,45 @@ export interface PixelAssetFile {
   sha256: string;
 }
 
-export interface PixelAssetManifest {
-  version: 1;
+export interface RepeatingPixelAssetFile extends PixelAssetFile {
+  repeat: "repeat";
+  logicalScales: readonly [1, 2];
+}
+
+export interface PixelEdgeInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface CatHoodAssetFile extends PixelAssetFile {
+  kind: "nine-slice";
+  encodedSha256: string;
+  slice: Readonly<PixelEdgeInsets>;
+  outset: Readonly<PixelEdgeInsets>;
+  contentInset: Readonly<PixelEdgeInsets>;
+  logicalScales: readonly [1, 2];
+}
+
+export interface CatHoodFrameContract {
+  figmaComponentSetNodeId: string;
+  sourceWidth: 384;
+  variantNodeIds: Readonly<Record<CatHoodVariant, string>>;
+  application: Readonly<{
+    title: "standard";
+    loading: "standard";
+    stageSelect: "tall";
+    gameClear: "tall";
+    stageClear: "result";
+  }>;
+  renderMode: "single-layer-nine-slice";
+  variants: readonly ["standard", "tall", "result"];
+  scales: readonly [1, 2];
+  assets: Readonly<Record<CatHoodVariant, CatHoodAssetFile>>;
+}
+
+interface PixelAssetManifestBase {
   tileSize: 32;
   actorSize: 24;
   directions: readonly ["up", "right", "down", "left"];
@@ -45,10 +83,32 @@ export interface PixelAssetManifest {
   headings: Readonly<Record<PixelHeading, PixelAssetFile>>;
 }
 
+export interface PixelAssetManifestV1 extends PixelAssetManifestBase {
+  version: 1;
+}
+
+export interface PixelAssetManifestV2 extends PixelAssetManifestBase {
+  version: 2;
+  backgrounds: Readonly<Record<"chase", RepeatingPixelAssetFile>>;
+}
+
+export interface PixelAssetManifestV3 extends PixelAssetManifestBase {
+  version: 3;
+  backgrounds: Readonly<Record<"chase", RepeatingPixelAssetFile>>;
+  decorations: Readonly<
+    Record<"catHood", Readonly<Record<CatHoodVariant, CatHoodAssetFile>>>
+  >;
+}
+
+export type PixelAssetManifest =
+  | PixelAssetManifestV1
+  | PixelAssetManifestV2
+  | PixelAssetManifestV3;
+
 export type PresentationPhase =
   | "idle"
   | "catMove"
-  | "mouseMove"
+  | "actorsMove"
   | "capture"
   | "captured"
   | "blocked";
@@ -75,7 +135,7 @@ export type PresentationState =
       inputLocked: false;
     })
   | (PresentationStateBase & {
-      phase: "catMove" | "mouseMove";
+      phase: "catMove" | "actorsMove";
       captureFrame: null;
       inputLocked: true;
     })
@@ -413,25 +473,8 @@ export function createTurnPresentationPlan(
       frames.push({
         atMs: MOVE_TIMES[jump] ?? 0,
         state: {
-          phase: "catMove",
+          phase: "actorsMove",
           cat: moveCharacter("cat", playerMoved, jump as MovementJump),
-          mouse: stationaryCharacter(
-            "mouse",
-            before.enemy,
-            facingsBefore.mouse,
-          ),
-          captureFrame: null,
-          inputLocked: true,
-          epoch,
-        },
-      });
-    }
-    for (let jump = 0; jump < 4; jump += 1) {
-      frames.push({
-        atMs: 160 + (MOVE_TIMES[jump] ?? 0),
-        state: {
-          phase: "mouseMove",
-          cat: stationaryCharacter("cat", playerMoved.to, catFacing),
           mouse: moveCharacter("mouse", response, jump as MovementJump),
           captureFrame: null,
           inputLocked: true,
@@ -440,7 +483,7 @@ export function createTurnPresentationPlan(
       });
     }
     frames.push({
-      atMs: 320,
+      atMs: 160,
       state: finalNormalState(
         playerMoved.to,
         response.to,
@@ -448,7 +491,7 @@ export function createTurnPresentationPlan(
         epoch,
       ),
     });
-    return { facings: nextFacings, timeline: { durationMs: 320, frames } };
+    return { facings: nextFacings, timeline: { durationMs: 160, frames } };
   }
 
   if (response.type === "captured") {

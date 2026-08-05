@@ -10,7 +10,10 @@ import {
   type RefObject,
 } from "react";
 
-import { PIXEL_ASSET_MANIFEST } from "@/lib/visual";
+import {
+  PIXEL_ASSET_MANIFEST,
+  withDeploymentBasePath,
+} from "@/lib/visual";
 
 import styles from "./Dialog.module.css";
 
@@ -223,7 +226,7 @@ export function ModalDialog({
         data-figma-node-id={PIXEL_ASSET_MANIFEST.effects.scrim.figmaNodeId}
         data-testid="modal-scrim"
         style={{
-          backgroundImage: `url("${PIXEL_ASSET_MANIFEST.effects.scrim.path}")`,
+          backgroundImage: `url("${withDeploymentBasePath(PIXEL_ASSET_MANIFEST.effects.scrim.path)}")`,
         }}
       />
       <div

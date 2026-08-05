@@ -44,6 +44,7 @@ import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 
 export interface GamePlayProps {
   stageIndex: number;
+  bestMoves?: number;
   levels?: readonly LevelDefinition[];
   scale?: PixelScale;
   hudLayout?: HUDLayout;
@@ -54,6 +55,7 @@ export interface GamePlayProps {
   interactionDisabled?: boolean;
   externalAnnouncement?: string;
   onHelp?: () => void;
+  onStageSelect?: () => void;
   onStageCleared?: (session: PlaySession) => void;
   onCaptured?: (session: PlaySession) => void;
   helpButtonRef?: Ref<HTMLButtonElement>;
@@ -61,7 +63,7 @@ export interface GamePlayProps {
 }
 
 interface StatusView {
-  message: string;
+  message: string | null;
   tone: StatusTone;
 }
 
@@ -69,8 +71,8 @@ function statusView(session: PlaySession): StatusView {
   switch (session.presentation.phase) {
     case "catMove":
       return { message: "猫が移動中です", tone: "neutral" };
-    case "mouseMove":
-      return { message: "ネズミが逃げています…", tone: "neutral" };
+    case "actorsMove":
+      return { message: null, tone: "neutral" };
     case "capture":
     case "captured":
       return { message: "ネズミをつかまえました！", tone: "success" };
@@ -80,7 +82,7 @@ function statusView(session: PlaySession): StatusView {
       switch (session.outcome) {
         case "enemyStayed":
           return {
-            message: "ネズミは待機しました。猫を動かしてください",
+            message: "ネズミは待機しました",
             tone: "neutral",
           };
         case "undo":
@@ -95,7 +97,7 @@ function statusView(session: PlaySession): StatusView {
         case "ready":
         case "invalidMove":
         case "enemyMoved":
-          return { message: "猫を動かしてください", tone: "neutral" };
+          return { message: null, tone: "neutral" };
       }
   }
 }
@@ -104,8 +106,8 @@ function accessibleStatusMessage(session: PlaySession): string {
   switch (session.presentation.phase) {
     case "catMove":
       return "猫が移動中です。ネズミは待機しています。";
-    case "mouseMove":
-      return "猫の移動が完了しました。ネズミが移動中です。";
+    case "actorsMove":
+      return "猫とネズミが同時に移動しています。";
     case "capture":
     case "captured":
       return "猫がネズミを捕まえました。";
@@ -122,11 +124,11 @@ function accessibleStatusMessage(session: PlaySession): string {
         case "captured":
           return "猫がネズミを捕まえました。";
         case "ready":
-          return `ステージ ${session.game.stageIndex + 1} を開始しました。猫を動かしてください。ネズミは猫の移動後に逃げます。`;
+          return `ステージ ${session.game.stageIndex + 1} を開始しました。猫を動かしてください。ネズミは猫と同時に逃げます。`;
         case "invalidMove":
-          return "猫を動かしてください。ネズミは有効な移動の後に逃げます。";
+          return "猫を動かしてください。ネズミは猫の有効な移動と同時に逃げます。";
         case "enemyMoved":
-          return "ネズミの移動が完了しました。猫を動かしてください。";
+          return "猫とネズミの移動が完了しました。猫を動かしてください。";
       }
   }
 }
@@ -138,7 +140,7 @@ function hudPhase(session: PlaySession): HUDPhase {
   ) {
     return "cleared";
   }
-  return session.presentation.phase === "mouseMove"
+  return session.presentation.phase === "actorsMove"
     ? "mouse-turn"
     : "cat-turn";
 }
@@ -151,6 +153,7 @@ function captureNotificationKey(session: PlaySession): string {
 
 export function GamePlay({
   stageIndex,
+  bestMoves,
   levels = LEVELS,
   scale = 1,
   hudLayout,
@@ -161,6 +164,7 @@ export function GamePlay({
   interactionDisabled = false,
   externalAnnouncement,
   onHelp,
+  onStageSelect,
   onStageCleared,
   onCaptured,
   helpButtonRef,
@@ -407,6 +411,7 @@ export function GamePlay({
         </div>
         <div className={styles.hudSlot} data-layout-slot="hud">
           <HUD
+            bestMoves={bestMoves}
             layout={resolvedHudLayout}
             moves={session.game.turnCount}
             phase={phase}
@@ -414,11 +419,13 @@ export function GamePlay({
           />
         </div>
         <div className={styles.statusSlot} data-layout-slot="status">
-          <StatusBanner
-            announce={false}
-            message={status.message}
-            tone={status.tone}
-          />
+          {status.message === null ? null : (
+            <StatusBanner
+              announce={false}
+              message={status.message}
+              tone={status.tone}
+            />
+          )}
         </div>
         <div className={styles.controlsSlot} data-layout-slot="controls">
           <DPad
@@ -432,8 +439,10 @@ export function GamePlay({
             layout={resolvedUtilityLayout}
             onHelp={onHelp ?? (() => undefined)}
             onRestart={restart}
+            onStageSelect={onStageSelect}
             onUndo={undo}
             restartDisabled={!gate.canRestart}
+            stageSelectDisabled={onStageSelect === undefined}
             undoDisabled={!gate.canUndo}
           />
         </div>

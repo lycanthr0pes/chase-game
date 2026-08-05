@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { ProgressV1 } from "../../lib/game/types";
+import type { ProgressV2 } from "../../lib/game/types";
 import {
   createInitialProgress,
   encodeProgress,
+  LEGACY_PROGRESS_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
 } from "../../lib/storage/progress-codec";
 import {
@@ -19,11 +20,12 @@ import {
 } from "../../lib/storage/progress-storage";
 import { TEST_LEVELS } from "./fixtures";
 
-const COMPLETED_STAGE_ONE: ProgressV1 = {
-  version: 1,
+const STAGE_ONE_OPTIMAL = TEST_LEVELS[0]!.optimalMoves;
+const COMPLETED_STAGE_ONE: ProgressV2 = {
+  version: 2,
   highestUnlocked: 2,
   completed: ["stage-01"],
-  bestMovesByStage: { "stage-01": 4 },
+  bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL + 1 },
 };
 
 class FakeStorage implements StorageLike {
@@ -93,6 +95,88 @@ describe("progress storage session", () => {
     );
   });
 
+  it("ignores and retains the legacy v1 key while initializing fresh v2 progress", () => {
+    const storage = new FakeStorage();
+    const legacyRaw = JSON.stringify({
+      version: 1,
+      highestUnlocked: 2,
+      completed: ["stage-01"],
+      bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL },
+    });
+    storage.values.set(LEGACY_PROGRESS_STORAGE_KEY, legacyRaw);
+
+    const session = initializeProgressSession(
+      createLocalStorageAdapter(storage),
+      TEST_LEVELS,
+    );
+
+    expect(session).toMatchObject({
+      progressStatus: "ready",
+      progress: createInitialProgress(),
+      isFirstVisit: true,
+    });
+    expect(storage.values.get(LEGACY_PROGRESS_STORAGE_KEY)).toBe(legacyRaw);
+    expect(storage.values.get(PROGRESS_STORAGE_KEY)).toBe(
+      encodeProgress(createInitialProgress()),
+    );
+  });
+
+  it("prefers a valid v2 record while leaving a coexisting legacy v1 record untouched", () => {
+    const storage = new FakeStorage();
+    const legacyRaw = JSON.stringify({
+      version: 1,
+      highestUnlocked: 2,
+      completed: ["stage-01"],
+      bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL },
+    });
+    storage.values.set(LEGACY_PROGRESS_STORAGE_KEY, legacyRaw);
+    storage.values.set(PROGRESS_STORAGE_KEY, encodeProgress(COMPLETED_STAGE_ONE));
+
+    const session = initializeProgressSession(
+      createLocalStorageAdapter(storage),
+      TEST_LEVELS,
+    );
+
+    expect(session).toMatchObject({
+      progressStatus: "ready",
+      progress: COMPLETED_STAGE_ONE,
+      isFirstVisit: false,
+    });
+    expect(storage.values.get(LEGACY_PROGRESS_STORAGE_KEY)).toBe(legacyRaw);
+    expect(storage.values.get(PROGRESS_STORAGE_KEY)).toBe(
+      encodeProgress(COMPLETED_STAGE_ONE),
+    );
+    expect(storage.writes).toBe(0);
+  });
+
+  it("repairs a legacy v1 payload accidentally stored under the v2 key", () => {
+    const storage = new FakeStorage();
+    storage.values.set(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        highestUnlocked: 2,
+        completed: ["stage-01"],
+        bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL },
+      }),
+    );
+
+    const session = initializeProgressSession(
+      createLocalStorageAdapter(storage),
+      TEST_LEVELS,
+    );
+
+    expect(session).toMatchObject({
+      progressStatus: "ready",
+      progress: createInitialProgress(),
+      isFirstVisit: true,
+    });
+    expect(storage.values.get(PROGRESS_STORAGE_KEY)).toBe(
+      encodeProgress(createInitialProgress()),
+    );
+    expect(storage.writes).toBe(1);
+  });
+
   it("restores a valid returning visit without rewriting it", () => {
     const storage = new FakeStorage();
     storage.values.set(PROGRESS_STORAGE_KEY, encodeProgress(COMPLETED_STAGE_ONE));
@@ -115,7 +199,7 @@ describe("progress storage session", () => {
     storage.values.set(
       PROGRESS_STORAGE_KEY,
       JSON.stringify({
-        version: 1,
+        version: 2,
         highestUnlocked: 2,
         completed: ["stage-01"],
         bestMovesByStage: {},
@@ -183,9 +267,9 @@ describe("progress storage session", () => {
       encodeProgress(COMPLETED_STAGE_ONE),
     );
 
-    const improved: ProgressV1 = {
+    const improved: ProgressV2 = {
       ...COMPLETED_STAGE_ONE,
-      bestMovesByStage: { "stage-01": 3 },
+      bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL },
     };
     storage.writeError = new DOMException("Quota exceeded", "QuotaExceededError");
     const memoryOnly = persistProgress(saved, improved, adapter);
@@ -209,7 +293,10 @@ describe("progress storage session", () => {
     const writesBefore = storage.writes;
     session = persistProgress(
       firstNotice.session,
-      { ...COMPLETED_STAGE_ONE, bestMovesByStage: { "stage-01": 3 } },
+      {
+        ...COMPLETED_STAGE_ONE,
+        bestMovesByStage: { "stage-01": STAGE_ONE_OPTIMAL },
+      },
       adapter,
     );
     const secondNotice = consumeSaveFailureNotice(session);

@@ -1,26 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { LEVELS, type ProgressV1 } from "../../lib/game";
+import { LEVELS, type ProgressV2 } from "../../lib/game";
 import {
   createInitialProgress,
   encodeProgress,
   PROGRESS_STORAGE_KEY,
 } from "../../lib/storage";
+import { CANONICAL_QA_INPUTS } from "../fixtures/canonical-levels";
 
 type DirectionCode = "U" | "R" | "D" | "L";
 
-const QA_INPUTS = [
-  "RRU",
-  "RRDDLL",
-  "DDLLDDR",
-  "RDDLLDDLLU",
-  "RDDRRDDLLLLUU",
-  "DDDDRRRRUULLUURR",
-  "DLLLLDDRRDDRRUURRDD",
-  "RRUURRDDRRDDDDLLLLUULLD",
-  "DDDDDRRUURRDDRRUUUULLUULLDD",
-  "RRDDLLDDDDRRUURRDDRRUUUULLUURR",
-] as const;
+const QA_INPUTS = CANONICAL_QA_INPUTS;
 
 const DIRECTION_KEYS = {
   U: "ArrowUp",
@@ -44,6 +34,13 @@ function moveMetric(page: Page) {
     .locator("..");
 }
 
+function bestMetric(page: Page) {
+  return playRoot(page)
+    .getByRole("group", { name: "ゲーム情報" })
+    .getByText("自己ベスト", { exact: true })
+    .locator("..");
+}
+
 function directionCode(value: string): DirectionCode {
   if (value !== "U" && value !== "R" && value !== "D" && value !== "L") {
     throw new TypeError(`Unknown QA direction ${value}.`);
@@ -51,11 +48,11 @@ function directionCode(value: string): DirectionCode {
   return value;
 }
 
-function progressThrough(completedCount: number): ProgressV1 {
+function progressThrough(completedCount: number): ProgressV2 {
   const completed = LEVELS.slice(0, completedCount);
 
   return {
-    version: 1,
+    version: 2,
     highestUnlocked: Math.min(completedCount + 1, LEVELS.length),
     completed: completed.map((level) => level.id),
     bestMovesByStage: Object.fromEntries(
@@ -64,21 +61,21 @@ function progressThrough(completedCount: number): ProgressV1 {
   };
 }
 
-async function readProgress(page: Page): Promise<ProgressV1 | null> {
+async function readProgress(page: Page): Promise<ProgressV2 | null> {
   return page.evaluate((storageKey) => {
     const raw = window.localStorage.getItem(storageKey);
-    return raw === null ? null : (JSON.parse(raw) as ProgressV1);
+    return raw === null ? null : (JSON.parse(raw) as ProgressV2);
   }, PROGRESS_STORAGE_KEY);
 }
 
 async function expectStoredProgress(
   page: Page,
-  expected: ProgressV1,
+  expected: ProgressV2,
 ): Promise<void> {
   await expect.poll(() => readProgress(page)).toEqual(expected);
 }
 
-async function seedProgress(page: Page, progress: ProgressV1): Promise<void> {
+async function seedProgress(page: Page, progress: ProgressV2): Promise<void> {
   await page.addInitScript(
     ({ raw, storageKey }) => {
       if (window.localStorage.getItem(storageKey) === null) {
@@ -137,6 +134,7 @@ test("QA-04: Stage 1から10まで正規入力列で順に解き、全クリア�
   test.setTimeout(120_000);
   await page.goto("/");
   await page.getByRole("button", { name: "ゲームを始める" }).click();
+  await expect(bestMetric(page)).toHaveText(/^自己ベスト\s*未記録$/);
 
   for (const [stageIndex, input] of QA_INPUTS.entries()) {
     const stageNumber = stageIndex + 1;
@@ -165,7 +163,7 @@ test("QA-04: Stage 1から10まで正規入力列で順に解き、全クリア�
 
   await expect(page.getByRole("heading", { name: "ゲームクリア" })).toBeVisible();
   await expectStoredProgress(page, {
-    version: 1,
+    version: 2,
     highestUnlocked: 10,
     completed: LEVELS.map((level) => level.id),
     bestMovesByStage: Object.fromEntries(
@@ -180,42 +178,44 @@ test("QA-04: 再挑戦で自己ベストを更新し、遅い記録では上書�
   await page.goto("/");
   await page.getByRole("button", { name: "ゲームを始める" }).click();
 
-  await solveCurrentStage(page, 1, "RLRRU");
+  await solveCurrentStage(page, 1, "RRUDDDUULU");
   const firstResult = page.getByRole("dialog", { name: "ステージクリア" });
   await expect(
     firstResult.getByRole("group", {
-      name: "今回5手、自己ベスト5手、ベスト更新",
+      name: "今回10手、自己ベスト10手、ベスト更新",
     }),
   ).toBeVisible();
   await expectStoredProgress(page, {
-    version: 1,
+    version: 2,
     highestUnlocked: 2,
     completed: ["stage-01"],
-    bestMovesByStage: { "stage-01": 5 },
+    bestMovesByStage: { "stage-01": 10 },
   });
 
   await firstResult.getByRole("button", { name: "もう一度" }).click();
+  await expect(bestMetric(page)).toHaveText(/^自己ベスト\s*10 手$/);
   await solveCurrentStage(page, 1, QA_INPUTS[0]);
   const improvedResult = page.getByRole("dialog", { name: "ステージクリア" });
   await expect(
     improvedResult.getByRole("group", {
-      name: "今回3手、自己ベスト3手、ベスト更新",
+      name: "今回8手、自己ベスト8手、ベスト更新",
     }),
   ).toBeVisible();
-  const improvedProgress: ProgressV1 = {
-    version: 1,
+  const improvedProgress: ProgressV2 = {
+    version: 2,
     highestUnlocked: 2,
     completed: ["stage-01"],
-    bestMovesByStage: { "stage-01": 3 },
+    bestMovesByStage: { "stage-01": 8 },
   };
   await expectStoredProgress(page, improvedProgress);
 
   await improvedResult.getByRole("button", { name: "もう一度" }).click();
-  await solveCurrentStage(page, 1, "RLRRU");
+  await expect(bestMetric(page)).toHaveText(/^自己ベスト\s*8 手$/);
+  await solveCurrentStage(page, 1, "RRUDDDUULU");
   await expect(
     page
       .getByRole("dialog", { name: "ステージクリア" })
-      .getByRole("group", { name: "今回5手、自己ベスト3手" }),
+      .getByRole("group", { name: "今回10手、自己ベスト8手" }),
   ).toBeVisible();
   await expectStoredProgress(page, improvedProgress);
 });
@@ -223,14 +223,14 @@ test("QA-04: 再挑戦で自己ベストを更新し、遅い記録では上書�
 test("QA-04: 確認ダイアログで進捗をリセットし、初回状態を保存する", async ({
   page,
 }) => {
-  const savedProgress: ProgressV1 = {
-    version: 1,
+  const savedProgress: ProgressV2 = {
+    version: 2,
     highestUnlocked: 4,
     completed: ["stage-01", "stage-02", "stage-03"],
     bestMovesByStage: {
-      "stage-01": 5,
-      "stage-02": 8,
-      "stage-03": 9,
+      "stage-01": 8,
+      "stage-02": 11,
+      "stage-03": 14,
     },
   };
   await seedProgress(page, savedProgress);
@@ -264,7 +264,7 @@ test("QA-04: 確認ダイアログで進捗をリセットし、初回状態を�
     page.getByRole("button", { name: "ステージ2、ロック中" }),
   ).toBeDisabled();
   await expectStoredProgress(page, {
-    version: 1,
+    version: 2,
     highestUnlocked: 1,
     completed: [],
     bestMovesByStage: {},

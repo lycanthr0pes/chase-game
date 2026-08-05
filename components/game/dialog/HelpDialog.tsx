@@ -3,7 +3,7 @@
 import type { RefObject } from "react";
 
 import { PixelHeading } from "@/components/game/a11y";
-import { Button, IconButton, KeyHint } from "@/components/game/ui";
+import { IconButton, KeyHint } from "@/components/game/ui";
 
 import {
   ModalDialog,
@@ -57,7 +57,7 @@ export function HelpDialog({
         />
       </div>
       <p className={styles.bodyCopy}>
-        猫を1マス動かすと、ネズミも1マス逃げます。壁や障害物、行き止まりを使って追い詰めましょう。
+        猫を1マス動かすと、ネズミも1マス逃げます。壁や障害物、ループの分岐を読んで追い詰めましょう。
       </p>
       <p className={`${styles.bodyCopy} ${styles.compactCopy}`}>
         ネズミは、移動後の猫から壁込み最短距離が最大になる隣のマスへ逃げます。同率なら上→右→下→左を選びます。
@@ -81,15 +81,6 @@ export function HelpDialog({
       <p className={`${styles.bodyCopy} ${styles.compactCopy}`}>
         同じ方向のD-padでも操作できます。無効な移動はターンを消費しません。
       </p>
-      <div className={styles.dialogActions}>
-        <Button
-          data-modal-focus-order="2"
-          onClick={onClose}
-          variant="secondary"
-        >
-          とじる
-        </Button>
-      </div>
     </ModalDialog>
   );
 }

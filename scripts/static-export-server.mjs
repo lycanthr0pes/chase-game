@@ -3,8 +3,66 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { createBrotliCompress, createGzip } from "node:zlib";
 
-const host = "127.0.0.1";
-const port = Number.parseInt(process.env.CHASE_STATIC_PORT ?? "3200", 10);
+function readLastOption(name) {
+  let value;
+
+  for (let index = 2; index < process.argv.length; index += 1) {
+    const argument = process.argv[index];
+    if (argument === name) {
+      const nextArgument = process.argv[index + 1];
+      if (nextArgument === undefined || nextArgument.startsWith("--")) {
+        throw new Error(`${name} requires a value.`);
+      }
+      value = nextArgument;
+      index += 1;
+    } else if (argument?.startsWith(`${name}=`)) {
+      value = argument.slice(name.length + 1);
+    }
+  }
+
+  return value;
+}
+
+const host =
+  readLastOption("--host") ??
+  process.env.CHASE_STATIC_HOST ??
+  "127.0.0.1";
+const portText =
+  readLastOption("--port") ??
+  process.env.CHASE_STATIC_PORT ??
+  "3200";
+const port = Number(portText);
+const requestedBasePath =
+  readLastOption("--base-path") ??
+  process.env.CHASE_STATIC_BASE_PATH ??
+  "";
+
+function normalizeBasePath(value) {
+  if (value === "") {
+    return "";
+  }
+  if (
+    value !== value.trim() ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.endsWith("/") ||
+    value.includes("//") ||
+    /[?#\\\s]/.test(value) ||
+    value
+      .slice(1)
+      .split("/")
+      .some((segment) => segment === "." || segment === "..")
+  ) {
+    throw new Error(`Invalid base path: ${value}`);
+  }
+  return value;
+}
+
+const basePath = normalizeBasePath(requestedBasePath);
+
+if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+  throw new Error(`Invalid port: ${portText}`);
+}
 const outputRoot = resolve(process.cwd(), "out");
 const outputRootPrefix = `${outputRoot}${sep}`;
 const indexPath = resolve(outputRoot, "index.html");
@@ -84,7 +142,21 @@ function resolveRequestPath(requestUrl) {
   const pathname = decodeURIComponent(
     new URL(requestUrl ?? "/", `http://${host}:${port}`).pathname,
   );
-  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  let mountedPath;
+  if (basePath === "") {
+    mountedPath = pathname;
+  } else if (pathname === basePath || pathname === `${basePath}/`) {
+    mountedPath = "/";
+  } else if (pathname.startsWith(`${basePath}/`)) {
+    mountedPath = pathname.slice(basePath.length);
+  } else {
+    return null;
+  }
+
+  const relativePath =
+    mountedPath === "/"
+      ? "index.html"
+      : mountedPath.replace(/^\/+/, "");
   let candidate = resolve(outputRoot, relativePath);
 
   if (candidate !== outputRoot && !candidate.startsWith(outputRootPrefix)) {
@@ -146,18 +218,27 @@ const server = createServer((request, response) => {
   }
 });
 
+let isShuttingDown = false;
+
 function shutDown() {
+  if (isShuttingDown) {
+    return;
+  }
+  isShuttingDown = true;
   server.close((error) => {
     if (error !== undefined) {
       throw error;
     }
     process.exit(0);
   });
+  server.closeAllConnections();
 }
 
 process.on("SIGINT", shutDown);
 process.on("SIGTERM", shutDown);
 
 server.listen(port, host, () => {
-  process.stdout.write(`Static export available at http://${host}:${port}\n`);
+  process.stdout.write(
+    `Static export available at http://${host}:${port}${basePath}/\n`,
+  );
 });

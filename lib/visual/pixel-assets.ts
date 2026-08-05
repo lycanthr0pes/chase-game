@@ -1,14 +1,97 @@
-import type { PixelAssetManifest } from "./presentation";
+import type {
+  CatHoodFrameContract,
+  PixelAssetManifest,
+} from "./presentation";
 
 export const SPRITE_CELL_SIZE = 32 as const;
 export const CAPTURE_FRAME_ORDER = [1, 2, 3, 4] as const;
+export const PIXEL_ASSET_SCALE_ORDER = [1, 2] as const;
+export const CHASE_BACKGROUND_TILE_SIZE = 192 as const;
+export const CAT_HOOD_SOURCE_WIDTH = 384 as const;
+export const CAT_HOOD_VARIANT_ORDER = [
+  "standard",
+  "tall",
+  "result",
+] as const;
+export const CAT_HOOD_GEOMETRY = {
+  standard: {
+    slice: { top: 124, right: 72, bottom: 48, left: 76 },
+    outset: { top: 124, right: 72, bottom: 48, left: 76 },
+    contentInset: { top: 32, right: 0, bottom: 0, left: 0 },
+  },
+  tall: {
+    slice: { top: 124, right: 72, bottom: 52, left: 80 },
+    outset: { top: 124, right: 72, bottom: 52, left: 80 },
+    contentInset: { top: 0, right: 0, bottom: 0, left: 0 },
+  },
+  result: {
+    slice: { top: 124, right: 72, bottom: 48, left: 80 },
+    outset: { top: 124, right: 72, bottom: 48, left: 80 },
+    contentInset: { top: 0, right: 0, bottom: 0, left: 0 },
+  },
+} as const;
 
 export const PIXEL_ASSET_MANIFEST = {
-  version: 1,
+  version: 3,
   tileSize: 32,
   actorSize: 24,
   directions: ["up", "right", "down", "left"],
   frames: ["idle", "stepA", "stepB"],
+  backgrounds: {
+    chase: {
+      path: "/assets/pixel/backgrounds/chase-pattern.png",
+      width: CHASE_BACKGROUND_TILE_SIZE,
+      height: CHASE_BACKGROUND_TILE_SIZE,
+      figmaNodeId: "220:22583",
+      sha256:
+        "e1194a645e0fe00a54efea7c5ce05e0c7e5384d89ec0daf4e282cba44ec10ea6",
+      repeat: "repeat",
+      logicalScales: PIXEL_ASSET_SCALE_ORDER,
+    },
+  },
+  decorations: {
+    catHood: {
+      standard: {
+        kind: "nine-slice",
+        path: "/assets/pixel/decorations/cat-hood-standard.png",
+        width: CAT_HOOD_SOURCE_WIDTH,
+        height: 468,
+        figmaNodeId: "306:17888",
+        sha256:
+          "b415680f9febadb6afa0769147e81755d4bc146a9243a266bfe696103de8b659",
+        encodedSha256:
+          "3785ccf2702fa41c84a351fba77dceee537fdce32ec78582449790d04c063447",
+        ...CAT_HOOD_GEOMETRY.standard,
+        logicalScales: PIXEL_ASSET_SCALE_ORDER,
+      },
+      tall: {
+        kind: "nine-slice",
+        path: "/assets/pixel/decorations/cat-hood-tall.png",
+        width: CAT_HOOD_SOURCE_WIDTH,
+        height: 800,
+        figmaNodeId: "310:17888",
+        sha256:
+          "ab09260aefeb6bb6a2cd61c3dc1fe6254b8a2d5f98ffd24541c22b931819e168",
+        encodedSha256:
+          "bc81da18a14f81747f7b7549db18d0c46773f6394752f8d541dc6cb0eefd9969",
+        ...CAT_HOOD_GEOMETRY.tall,
+        logicalScales: PIXEL_ASSET_SCALE_ORDER,
+      },
+      result: {
+        kind: "nine-slice",
+        path: "/assets/pixel/decorations/cat-hood-result.png",
+        width: CAT_HOOD_SOURCE_WIDTH,
+        height: 520,
+        figmaNodeId: "311:17886",
+        sha256:
+          "060ef8629ed9e2b0a80754586aa6e9e2251739e03afb9614e793047838fd0208",
+        encodedSha256:
+          "d7583b878bbaae17105712108361e3ef1b56db9430570fe65a7e56cc24e205d4",
+        ...CAT_HOOD_GEOMETRY.result,
+        logicalScales: PIXEL_ASSET_SCALE_ORDER,
+      },
+    },
+  },
   actors: {
     cat: {
       path: "/assets/pixel/actors/cat.png",
@@ -188,3 +271,24 @@ export const PIXEL_ASSET_MANIFEST = {
     },
   },
 } as const satisfies PixelAssetManifest;
+
+export const CAT_HOOD_FRAME_CONTRACT = {
+  figmaComponentSetNodeId: "312:17877",
+  sourceWidth: CAT_HOOD_SOURCE_WIDTH,
+  variantNodeIds: {
+    standard: "306:17888",
+    tall: "310:17888",
+    result: "311:17886",
+  },
+  application: {
+    title: "standard",
+    loading: "standard",
+    stageSelect: "tall",
+    gameClear: "tall",
+    stageClear: "result",
+  },
+  renderMode: "single-layer-nine-slice",
+  variants: CAT_HOOD_VARIANT_ORDER,
+  scales: PIXEL_ASSET_SCALE_ORDER,
+  assets: PIXEL_ASSET_MANIFEST.decorations.catHood,
+} as const satisfies CatHoodFrameContract;

@@ -7,6 +7,7 @@ import {
 } from "@playwright/test";
 
 import { PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import { CANONICAL_LEVEL_FIXTURES } from "../fixtures/canonical-levels";
 
 interface RuntimeFailures {
   consoleErrors: string[];
@@ -25,22 +26,29 @@ interface ProgressSnapshot {
 const APP_HOSTS = new Set(["127.0.0.1", "localhost"]);
 const TOUCH_PREFLIGHT_PREFIX = "ios-webkit-emulation";
 const STAGE_EIGHT_PROGRESS: ProgressSnapshot = {
-  version: 1,
+  version: 2,
   highestUnlocked: 8,
   completed: Array.from(
     { length: 7 },
     (_, index) => `stage-${String(index + 1).padStart(2, "0")}`,
   ),
   bestMovesByStage: {
-    "stage-01": 3,
-    "stage-02": 6,
-    "stage-03": 7,
-    "stage-04": 10,
-    "stage-05": 13,
-    "stage-06": 16,
-    "stage-07": 19,
+    "stage-01": 8,
+    "stage-02": 11,
+    "stage-03": 14,
+    "stage-04": 17,
+    "stage-05": 20,
+    "stage-06": 23,
+    "stage-07": 26,
   },
 };
+
+const DIRECTION_NAME_BY_CODE = {
+  U: "上へ移動",
+  R: "右へ移動",
+  D: "下へ移動",
+  L: "左へ移動",
+} as const;
 
 function isAppHttpUrl(value: string): boolean {
   try {
@@ -349,7 +357,7 @@ test("Linux preflight: 起動、Help、アセット読込に実行時エラー�
   await activate(page.getByRole("button", { name: "遊び方" }), testInfo);
   const dialog = page.getByRole("dialog", { name: "あそびかた" });
   await expect(dialog).toBeVisible();
-  await activate(dialog.getByRole("button", { name: "とじる" }), testInfo);
+  await activate(dialog.getByRole("button", { name: "閉じる" }), testInfo);
   await expect(dialog).toHaveCount(0);
 });
 
@@ -383,17 +391,18 @@ test("Linux preflight: Stage 1主要フローと保存復元", async ({
   );
   await expectMoveCount(page, 0);
 
-  for (const direction of ["右へ移動", "右へ移動", "上へ移動"]) {
+  for (const code of CANONICAL_LEVEL_FIXTURES[0].qaInput) {
+    const direction = DIRECTION_NAME_BY_CODE[code as keyof typeof DIRECTION_NAME_BY_CODE];
     await activate(directionButton(page, direction), testInfo);
   }
 
   const result = page.getByRole("dialog", { name: "ステージクリア" });
   await expect(result).toBeVisible();
   await expect.poll(() => readProgress(page)).toEqual({
-    version: 1,
+    version: 2,
     highestUnlocked: 2,
     completed: ["stage-01"],
-    bestMovesByStage: { "stage-01": 3 },
+    bestMovesByStage: { "stage-01": 8 },
   });
 
   await activate(
@@ -411,17 +420,17 @@ test("Linux preflight: Stage 1主要フローと保存復元", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("button", {
-      name: "ステージ1、クリア済み、ベスト3手",
+      name: "ステージ1、クリア済み、ベスト8手",
     }),
   ).toBeEnabled();
   await expect(
     page.getByRole("button", { name: "ステージ2、いまのステージ" }),
   ).toBeEnabled();
   expect(await readProgress(page)).toEqual({
-    version: 1,
+    version: 2,
     highestUnlocked: 2,
     completed: ["stage-01"],
-    bestMovesByStage: { "stage-01": 3 },
+    bestMovesByStage: { "stage-01": 8 },
   });
 });
 

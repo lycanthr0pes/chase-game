@@ -1,224 +1,1230 @@
 {
   "version": 2,
   "figmaFileKey": "pFQr7kaDlATR3MP9YDf1Xz",
-  "designBaseline": "UI-Baseline-SPEC-1.1.3-2026-08-01",
+  "designBaseline": "UI-Baseline-SPEC-1.2.0-2026-08-02",
   "sourceRevision": {
     "schema": "chase-game-ui-baseline-revision-v2",
-    "fingerprint": "d1a094f067c0ee2a252648b449266743acaa764fdb3fc24210cecf1daa3f4277",
+    "fingerprint": "b2dc3635cdc250dd4bd80aa44b0c23b057652215253042a7268aa4cf7ed205c6",
     "fingerprintAlgorithm": "SHA-256(UTF-8 JSON.stringify(sourceRevision.canonical))",
     "canonical": {
       "schema": "chase-game-ui-baseline-v2",
-      "baseline": "UI-Baseline-SPEC-1.1.3-2026-08-01",
-      "specVersion": "1.1.3",
-      "syncDate": "2026-08-01",
+      "baseline": "UI-Baseline-SPEC-1.2.0-2026-08-02",
+      "specVersion": "1.2.0",
+      "syncDate": "2026-08-03",
       "figmaFileKey": "pFQr7kaDlATR3MP9YDf1Xz",
       "pages": [
-        ["0:1", "00 Cover & Flow"],
-        ["2:2", "01 Foundations"],
-        ["2:3", "02 Components"],
-        ["2:4", "03 Screens"],
-        ["2:5", "04 Prototype & Handoff"]
+        [
+          "0:1",
+          "00 Cover & Flow"
+        ],
+        [
+          "2:2",
+          "01 Foundations"
+        ],
+        [
+          "2:3",
+          "02 Components"
+        ],
+        [
+          "2:4",
+          "03 Screens"
+        ],
+        [
+          "2:5",
+          "04 Prototype & Handoff"
+        ]
       ],
       "registry": [
-        ["Figma固定基準線名", 1, "151:4559"],
-        ["Figma固定基準線名", 2, "150:4559"],
-        ["Figma固定基準線名", 3, "61:3080"],
-        ["Figma固定基準線名", 4, "183:4595"],
-        ["Figma固定基準線名", 5, "183:4596"],
-        ["Desktop正規フレームnode ID", 1, "108:3"],
-        ["Desktop正規フレームnode ID", 2, "108:5"],
-        ["Desktop正規フレームnode ID", 3, "108:7"],
-        ["Desktop正規フレームnode ID", 4, "108:9"],
-        ["Desktop正規フレームnode ID", 5, "108:11"],
-        ["Desktop正規フレームnode ID", 6, "108:13"],
-        ["Desktop正規フレームnode ID", 7, "108:15"],
-        ["Desktop正規フレームnode ID", 8, "108:17"],
-        ["Mobile正規フレームnode ID", 1, "108:4"],
-        ["Mobile正規フレームnode ID", 2, "108:6"],
-        ["Mobile正規フレームnode ID", 3, "108:8"],
-        ["Mobile正規フレームnode ID", 4, "108:10"],
-        ["Mobile正規フレームnode ID", 5, "108:12"],
-        ["Mobile正規フレームnode ID", 6, "108:14"],
-        ["Mobile正規フレームnode ID", 7, "108:16"],
-        ["Mobile正規フレームnode ID", 8, "108:18"],
-        ["補助状態フレームnode ID", 1, "123:2"],
-        ["補助状態フレームnode ID", 2, "123:4"],
-        ["補助状態フレームnode ID", 3, "123:6"],
-        ["補助状態フレームnode ID", 4, "123:3"],
-        ["補助状態フレームnode ID", 5, "123:5"],
-        ["補助状態フレームnode ID", 6, "123:7"],
-        ["補助状態フレームnode ID", 7, "183:4595"],
-        ["補助状態フレームnode ID", 8, "183:4596"],
-        ["Pixel Foundations node ID", 1, "8:2"],
-        ["Pixel Asset component node ID", 1, "15:2"],
-        ["Pixel Asset component node ID", 2, "19:79"],
-        ["Pixel Asset component node ID", 3, "25:466"],
-        ["Pixel Asset component node ID", 4, "25:262"],
-        ["Pixel Asset component node ID", 5, "30:1255"],
-        ["Pixel Asset component node ID", 6, "34:1828"],
-        ["Pixel Asset component node ID", 7, "40:2000"],
-        ["Pixel Asset component node ID", 8, "45:2964"],
-        ["Pixel Asset監査node ID", 1, "52:2947"],
-        ["Reusable UI component node ID", 1, "61:3080"],
-        ["Reusable UI component node ID", 2, "61:3214"],
-        ["Reusable UI component node ID", 3, "66:3300"],
-        ["Reusable UI component node ID", 4, "69:3277"],
-        ["Reusable UI component node ID", 5, "70:3358"],
-        ["Reusable UI component node ID", 6, "73:3446"],
-        ["Reusable UI component node ID", 7, "79:8318"],
-        ["Reusable UI component node ID", 8, "84:7281"],
-        ["Reusable UI component node ID", 9, "87:7568"],
-        ["Reusable UI component node ID", 10, "87:7344"],
-        ["Reusable UI component node ID", 11, "88:7306"],
-        ["Reusable UI component node ID", 12, "89:7368"],
-        ["Reusable UI component node ID", 13, "100:8098"],
-        ["Component Library監査node ID", 1, "106:8098"],
-        ["Canonical Screens監査node ID", 1, "121:2"],
-        ["Auxiliary Screens監査node ID", 1, "124:3027"],
-        ["Responsive検証フレームnode ID", 1, "125:10861"],
-        ["Responsive検証フレームnode ID", 2, "125:10862"],
-        ["Responsive検証フレームnode ID", 3, "125:10863"],
-        ["Responsive検証フレームnode ID", 4, "125:10864"],
-        ["Responsive検証監査node ID", 1, "130:3055"],
-        ["Prototype Flow node ID", 1, "138:2"],
-        ["Prototype Flow node ID", 2, "134:19107"],
-        ["Prototype Flow node ID", 3, "134:19709"],
-        ["Prototype Flow node ID", 4, "136:16190"],
-        ["Prototype Flow node ID", 5, "136:16792"],
-        ["Prototype Flow node ID", 6, "134:3027"],
-        ["Prototype Flow node ID", 7, "134:3808"],
-        ["Prototype／Annotation監査node ID", 1, "139:21382"],
-        ["Pixel Asset Export Manifest", 1, "143:4559"],
-        ["Pixel Asset Export Manifest", 2, "144:4559"],
-        ["Pixel Asset Export Manifest", 3, "25:262"],
-        ["Pixel Asset Export Manifest", 4, "144:26624"],
-        ["Final Cross-File監査node ID", 1, "150:4559"],
-        ["DotGothic16固定版", 1, "56:2"]
+        [
+          "Figma固定基準線名",
+          1,
+          "151:4559"
+        ],
+        [
+          "Figma固定基準線名",
+          2,
+          "150:4559"
+        ],
+        [
+          "Figma固定基準線名",
+          3,
+          "61:3080"
+        ],
+        [
+          "Figma固定基準線名",
+          4,
+          "183:4595"
+        ],
+        [
+          "Figma固定基準線名",
+          5,
+          "183:4596"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          1,
+          "108:3"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          2,
+          "108:5"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          3,
+          "108:7"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          4,
+          "108:9"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          5,
+          "108:11"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          6,
+          "108:13"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          7,
+          "108:15"
+        ],
+        [
+          "Desktop正規フレームnode ID",
+          8,
+          "108:17"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          1,
+          "108:4"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          2,
+          "108:6"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          3,
+          "108:8"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          4,
+          "108:10"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          5,
+          "108:12"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          6,
+          "108:14"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          7,
+          "108:16"
+        ],
+        [
+          "Mobile正規フレームnode ID",
+          8,
+          "108:18"
+        ],
+        [
+          "補助状態フレームnode ID",
+          1,
+          "123:2"
+        ],
+        [
+          "補助状態フレームnode ID",
+          2,
+          "123:4"
+        ],
+        [
+          "補助状態フレームnode ID",
+          3,
+          "123:6"
+        ],
+        [
+          "補助状態フレームnode ID",
+          4,
+          "123:3"
+        ],
+        [
+          "補助状態フレームnode ID",
+          5,
+          "123:5"
+        ],
+        [
+          "補助状態フレームnode ID",
+          6,
+          "123:7"
+        ],
+        [
+          "補助状態フレームnode ID",
+          7,
+          "183:4595"
+        ],
+        [
+          "補助状態フレームnode ID",
+          8,
+          "183:4596"
+        ],
+        [
+          "Pixel Foundations node ID",
+          1,
+          "8:2"
+        ],
+        [
+          "背景・猫顔外枠・Play Shell第9補正node ID",
+          1,
+          "220:22583"
+        ],
+        [
+          "背景・猫顔外枠・Play Shell第9補正node ID",
+          2,
+          "228:11099"
+        ],
+        [
+          "背景・猫顔外枠・Play Shell第9補正node ID",
+          3,
+          "223:9269"
+        ],
+        [
+          "背景・猫顔外枠・Play Shell第9補正node ID",
+          4,
+          "225:11108"
+        ],
+        [
+          "背景・猫顔外枠・Play Shell第9補正node ID",
+          5,
+          "233:6970"
+        ],
+        [
+          "背景淡色化・猫着ぐるみ頭部第10補正node ID",
+          1,
+          "251:14768"
+        ],
+        [
+          "全周猫着ぐるみ頭部第11補正node ID",
+          1,
+          "262:32"
+        ],
+        [
+          "斜め追跡背景・丸型猫着ぐるみ頭部第12補正node ID",
+          1,
+          "280:71639"
+        ],
+        [
+          "大型猫着ぐるみ頭部第13補正node ID",
+          1,
+          "293:18746"
+        ],
+        [
+          "全頭部猫フード第14補正node ID",
+          1,
+          "312:17877"
+        ],
+        [
+          "全頭部猫フード第14補正node ID",
+          2,
+          "306:17888"
+        ],
+        [
+          "全頭部猫フード第14補正node ID",
+          3,
+          "310:17888"
+        ],
+        [
+          "全頭部猫フード第14補正node ID",
+          4,
+          "311:17886"
+        ],
+        [
+          "全頭部猫フード第14補正node ID",
+          5,
+          "315:21116"
+        ],
+        [
+          "Pixel Asset component node ID",
+          1,
+          "15:2"
+        ],
+        [
+          "Pixel Asset component node ID",
+          2,
+          "19:79"
+        ],
+        [
+          "Pixel Asset component node ID",
+          3,
+          "25:466"
+        ],
+        [
+          "Pixel Asset component node ID",
+          4,
+          "25:262"
+        ],
+        [
+          "Pixel Asset component node ID",
+          5,
+          "30:1255"
+        ],
+        [
+          "Pixel Asset component node ID",
+          6,
+          "34:1828"
+        ],
+        [
+          "Pixel Asset component node ID",
+          7,
+          "40:2000"
+        ],
+        [
+          "Pixel Asset component node ID",
+          8,
+          "45:2964"
+        ],
+        [
+          "Pixel Asset監査node ID",
+          1,
+          "52:2947"
+        ],
+        [
+          "Reusable UI component node ID",
+          1,
+          "61:3080"
+        ],
+        [
+          "Reusable UI component node ID",
+          2,
+          "61:3214"
+        ],
+        [
+          "Reusable UI component node ID",
+          3,
+          "66:3300"
+        ],
+        [
+          "Reusable UI component node ID",
+          4,
+          "69:3277"
+        ],
+        [
+          "Reusable UI component node ID",
+          5,
+          "70:3358"
+        ],
+        [
+          "Reusable UI component node ID",
+          6,
+          "73:3446"
+        ],
+        [
+          "Reusable UI component node ID",
+          7,
+          "79:8318"
+        ],
+        [
+          "Reusable UI component node ID",
+          8,
+          "84:7281"
+        ],
+        [
+          "Reusable UI component node ID",
+          9,
+          "87:7568"
+        ],
+        [
+          "Reusable UI component node ID",
+          10,
+          "87:7344"
+        ],
+        [
+          "Reusable UI component node ID",
+          11,
+          "88:7306"
+        ],
+        [
+          "Reusable UI component node ID",
+          12,
+          "89:7368"
+        ],
+        [
+          "Reusable UI component node ID",
+          13,
+          "100:8098"
+        ],
+        [
+          "Component Library監査node ID",
+          1,
+          "106:8098"
+        ],
+        [
+          "Canonical Screens監査node ID",
+          1,
+          "121:2"
+        ],
+        [
+          "Auxiliary Screens監査node ID",
+          1,
+          "124:3027"
+        ],
+        [
+          "Responsive検証フレームnode ID",
+          1,
+          "125:10861"
+        ],
+        [
+          "Responsive検証フレームnode ID",
+          2,
+          "125:10862"
+        ],
+        [
+          "Responsive検証フレームnode ID",
+          3,
+          "125:10863"
+        ],
+        [
+          "Responsive検証フレームnode ID",
+          4,
+          "125:10864"
+        ],
+        [
+          "Responsive検証監査node ID",
+          1,
+          "130:3055"
+        ],
+        [
+          "Prototype Flow node ID",
+          1,
+          "138:2"
+        ],
+        [
+          "Prototype Flow node ID",
+          2,
+          "134:19107"
+        ],
+        [
+          "Prototype Flow node ID",
+          3,
+          "134:19709"
+        ],
+        [
+          "Prototype Flow node ID",
+          4,
+          "136:16190"
+        ],
+        [
+          "Prototype Flow node ID",
+          5,
+          "136:16792"
+        ],
+        [
+          "Prototype Flow node ID",
+          6,
+          "134:3027"
+        ],
+        [
+          "Prototype Flow node ID",
+          7,
+          "134:3808"
+        ],
+        [
+          "Prototype／Annotation監査node ID",
+          1,
+          "139:21382"
+        ],
+        [
+          "Pixel Asset Export Manifest",
+          1,
+          "143:4559"
+        ],
+        [
+          "Pixel Asset Export Manifest",
+          2,
+          "144:4559"
+        ],
+        [
+          "Pixel Asset Export Manifest",
+          3,
+          "25:262"
+        ],
+        [
+          "Pixel Asset Export Manifest",
+          4,
+          "315:21116"
+        ],
+        [
+          "Final Cross-File監査node ID",
+          1,
+          "150:4559"
+        ],
+        [
+          "DotGothic16固定版",
+          1,
+          "56:2"
+        ]
       ],
-      "registryReferenceCount": 74,
-      "registryUniqueNodeCount": 69,
-      "registrySha256": "dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe",
+      "registryReferenceCount": 88,
+      "registryUniqueNodeCount": 82,
+      "registrySha256": "bda55d0fb0a82a8887d7cfa2c83db85c7feb2da47a171e068cb2deab3248d167",
       "assets": [
-        ["actors.cat", "26:77", "/assets/pixel/actors/cat.png", 96, 128, "e9fcd73f07b0d7c20f03fe19fddd2ab3d629bf905c65064d847d226d7ce64246"],
-        ["actors.mouse", "30:1257", "/assets/pixel/actors/mouse.png", 96, 128, "351635207d070f5b0d9e0ec932d4c92ed90f7782fd86c60794d8a4a788a92c01"],
-        ["actors.capture", "34:1830", "/assets/pixel/actors/capture.png", 128, 32, "3d151e99e956e72a62ac23f0f0e1a40168afea32521edff84bcb54040db1c65e"],
-        ["tiles.floor", "19:53", "/assets/pixel/tiles/floor.png", 32, 32, "16028536de2daf649f95de2d0ad9e476231998f8a1726f04eea4a81fc095ef62"],
-        ["tiles.wall", "19:62", "/assets/pixel/tiles/wall.png", 32, 32, "aa96ffb971306a879e212dc7aa68d6760ab85c9ac3892acc45a908e016afc94f"],
-        ["tiles.obstacle", "19:70", "/assets/pixel/tiles/obstacle.png", 32, 32, "07960146ada3eb90ea349e7853b13a3de9d44d4a5d0327ab67a93e098583d818"],
-        ["icons.undo", "14:2", "/assets/pixel/icons/undo.png", 16, 16, "832a208dd6e532a9fa564167d3267bd7c603df53005f6768d0c9689e94e16e78"],
-        ["icons.restart", "14:9", "/assets/pixel/icons/restart.png", 16, 16, "1c7b407094c22ebf4325d3793de4039b0f0b426c39a7e802de908777ecf27002"],
-        ["icons.help", "14:17", "/assets/pixel/icons/help.png", 16, 16, "117dd0dd7b658218929aa108da75624ffc25a1ba5f91964914116d18ec19792f"],
-        ["icons.close", "14:24", "/assets/pixel/icons/close.png", 16, 16, "af2edf7494102ab28dd9c7fb88b82afb501c2b772c62a44aa55432b4a2e9d660"],
-        ["icons.up", "14:37", "/assets/pixel/icons/up.png", 16, 16, "4159608ff3f235c28fe9f8117ca0067bab12fe5b07cdb97b9d8e7797163a8b95"],
-        ["icons.right", "14:42", "/assets/pixel/icons/right.png", 16, 16, "3e649899f6fba5e122a7a3e12017db0053fa2f58aae470cfb0cbb853b57f2a51"],
-        ["icons.down", "14:49", "/assets/pixel/icons/down.png", 16, 16, "05b00c1dc386df69e2b163918e6a1607d5e7aef6295aa5364028e07a3703518f"],
-        ["icons.left", "14:54", "/assets/pixel/icons/left.png", 16, 16, "013bfee08e5c66a21b66e2050019df5ab6559f9c0bdba53d9aea815e3ef0056d"],
-        ["effects.scrim", "40:2000", "/assets/pixel/effects/scrim.png", 4, 4, "6cbd3bc6cfeb09538377b328c7deb7d19c04b73b79f411c6f637d8ee3fabf056"],
-        ["headings.title", "45:2046", "/assets/pixel/headings/title.png", 209, 16, "d1411c8e6192f127734094decb0065e5c9aab9db204219527baaeafdc1c75768"],
-        ["headings.stage-select", "45:2354", "/assets/pixel/headings/stage-select.png", 135, 16, "fd73083755f1ff37bcd4e3c4586285a29ba4e9ec03f33c7ca407c40f75fcc56a"],
-        ["headings.help", "45:2546", "/assets/pixel/headings/help.png", 83, 16, "9ccc7545ffd337dc79e5a248b0aefd755af8a02271f16eb722f27c7209734d9e"],
-        ["headings.stage-clear", "45:2704", "/assets/pixel/headings/stage-clear.png", 117, 16, "6dd019399351d0e60a925633d174d19926ebc471dfc3229b5c6ba3b24a573470"],
-        ["headings.game-clear", "45:2843", "/assets/pixel/headings/game-clear.png", 100, 16, "b294081d99ded76446b0ec283f8823bd385e3d25fbd7b8e1613348e8ed1caebc"],
-        ["favicon", "25:262", "/assets/pixel/icons/favicon.png", 32, 32, "5836635de070a00ab7be790c7d7af97b01434dd53d9ad3c9bba19e5e533d027f"]
+        [
+          "actors.cat",
+          "26:77",
+          "/assets/pixel/actors/cat.png",
+          96,
+          128,
+          "e9fcd73f07b0d7c20f03fe19fddd2ab3d629bf905c65064d847d226d7ce64246"
+        ],
+        [
+          "actors.mouse",
+          "30:1257",
+          "/assets/pixel/actors/mouse.png",
+          96,
+          128,
+          "351635207d070f5b0d9e0ec932d4c92ed90f7782fd86c60794d8a4a788a92c01"
+        ],
+        [
+          "actors.capture",
+          "34:1830",
+          "/assets/pixel/actors/capture.png",
+          128,
+          32,
+          "3d151e99e956e72a62ac23f0f0e1a40168afea32521edff84bcb54040db1c65e"
+        ],
+        [
+          "tiles.floor",
+          "19:53",
+          "/assets/pixel/tiles/floor.png",
+          32,
+          32,
+          "16028536de2daf649f95de2d0ad9e476231998f8a1726f04eea4a81fc095ef62"
+        ],
+        [
+          "tiles.wall",
+          "19:62",
+          "/assets/pixel/tiles/wall.png",
+          32,
+          32,
+          "aa96ffb971306a879e212dc7aa68d6760ab85c9ac3892acc45a908e016afc94f"
+        ],
+        [
+          "tiles.obstacle",
+          "19:70",
+          "/assets/pixel/tiles/obstacle.png",
+          32,
+          32,
+          "07960146ada3eb90ea349e7853b13a3de9d44d4a5d0327ab67a93e098583d818"
+        ],
+        [
+          "icons.undo",
+          "14:2",
+          "/assets/pixel/icons/undo.png",
+          16,
+          16,
+          "832a208dd6e532a9fa564167d3267bd7c603df53005f6768d0c9689e94e16e78"
+        ],
+        [
+          "icons.restart",
+          "14:9",
+          "/assets/pixel/icons/restart.png",
+          16,
+          16,
+          "1c7b407094c22ebf4325d3793de4039b0f0b426c39a7e802de908777ecf27002"
+        ],
+        [
+          "icons.help",
+          "14:17",
+          "/assets/pixel/icons/help.png",
+          16,
+          16,
+          "117dd0dd7b658218929aa108da75624ffc25a1ba5f91964914116d18ec19792f"
+        ],
+        [
+          "icons.close",
+          "14:24",
+          "/assets/pixel/icons/close.png",
+          16,
+          16,
+          "af2edf7494102ab28dd9c7fb88b82afb501c2b772c62a44aa55432b4a2e9d660"
+        ],
+        [
+          "icons.up",
+          "14:37",
+          "/assets/pixel/icons/up.png",
+          16,
+          16,
+          "4159608ff3f235c28fe9f8117ca0067bab12fe5b07cdb97b9d8e7797163a8b95"
+        ],
+        [
+          "icons.right",
+          "14:42",
+          "/assets/pixel/icons/right.png",
+          16,
+          16,
+          "3e649899f6fba5e122a7a3e12017db0053fa2f58aae470cfb0cbb853b57f2a51"
+        ],
+        [
+          "icons.down",
+          "14:49",
+          "/assets/pixel/icons/down.png",
+          16,
+          16,
+          "05b00c1dc386df69e2b163918e6a1607d5e7aef6295aa5364028e07a3703518f"
+        ],
+        [
+          "icons.left",
+          "14:54",
+          "/assets/pixel/icons/left.png",
+          16,
+          16,
+          "013bfee08e5c66a21b66e2050019df5ab6559f9c0bdba53d9aea815e3ef0056d"
+        ],
+        [
+          "effects.scrim",
+          "40:2000",
+          "/assets/pixel/effects/scrim.png",
+          4,
+          4,
+          "6cbd3bc6cfeb09538377b328c7deb7d19c04b73b79f411c6f637d8ee3fabf056"
+        ],
+        [
+          "headings.title",
+          "45:2046",
+          "/assets/pixel/headings/title.png",
+          209,
+          16,
+          "d1411c8e6192f127734094decb0065e5c9aab9db204219527baaeafdc1c75768"
+        ],
+        [
+          "headings.stage-select",
+          "45:2354",
+          "/assets/pixel/headings/stage-select.png",
+          135,
+          16,
+          "fd73083755f1ff37bcd4e3c4586285a29ba4e9ec03f33c7ca407c40f75fcc56a"
+        ],
+        [
+          "headings.help",
+          "45:2546",
+          "/assets/pixel/headings/help.png",
+          83,
+          16,
+          "9ccc7545ffd337dc79e5a248b0aefd755af8a02271f16eb722f27c7209734d9e"
+        ],
+        [
+          "headings.stage-clear",
+          "45:2704",
+          "/assets/pixel/headings/stage-clear.png",
+          117,
+          16,
+          "6dd019399351d0e60a925633d174d19926ebc471dfc3229b5c6ba3b24a573470"
+        ],
+        [
+          "headings.game-clear",
+          "45:2843",
+          "/assets/pixel/headings/game-clear.png",
+          100,
+          16,
+          "b294081d99ded76446b0ec283f8823bd385e3d25fbd7b8e1613348e8ed1caebc"
+        ],
+        [
+          "favicon",
+          "25:262",
+          "/assets/pixel/icons/favicon.png",
+          32,
+          32,
+          "5836635de070a00ab7be790c7d7af97b01434dd53d9ad3c9bba19e5e533d027f"
+        ],
+        [
+          "backgrounds.chase",
+          "220:22583",
+          "/assets/pixel/backgrounds/chase-pattern.png",
+          192,
+          192,
+          "e1194a645e0fe00a54efea7c5ce05e0c7e5384d89ec0daf4e282cba44ec10ea6"
+        ],
+        [
+          "decorations.catHood.standard",
+          "306:17888",
+          "/assets/pixel/decorations/cat-hood-standard.png",
+          384,
+          468,
+          "b415680f9febadb6afa0769147e81755d4bc146a9243a266bfe696103de8b659"
+        ],
+        [
+          "decorations.catHood.tall",
+          "310:17888",
+          "/assets/pixel/decorations/cat-hood-tall.png",
+          384,
+          800,
+          "ab09260aefeb6bb6a2cd61c3dc1fe6254b8a2d5f98ffd24541c22b931819e168"
+        ],
+        [
+          "decorations.catHood.result",
+          "311:17886",
+          "/assets/pixel/decorations/cat-hood-result.png",
+          384,
+          520,
+          "060ef8629ed9e2b0a80754586aa6e9e2251739e03afb9614e793047838fd0208"
+        ]
       ],
-      "assetCount": 21,
-      "assetIdentitySha256": "4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a",
+      "assetCount": 25,
+      "assetIdentitySha256": "fbaec44c167704dfd243174fec23d2c2847ea4d4fbaffba579b8158914feaa77",
       "fontWoff2Sha256": "ba8513004fcb6c03c831d7eefd7fffe457426346820054a2481c278076796b32",
       "screens": [
-        ["title-desktop", "108:3", 1440, 900, "400b0f8d1dee6c6bf10b9375587b088b8c68feacf6dcc40ba04cc2e1a6255ad6"],
-        ["title-mobile", "108:4", 390, 844, "cfec9c750f9f8bd21b1323b2f8f514974e4cb193bf4d800a5c55cda25634cf3a"],
-        ["stage-select-desktop", "108:5", 1440, 900, "f2de656a5da69adf38c0569b37cdd3e67beee4d9dce945b7cc8ae8165cff9d30"],
-        ["stage-select-mobile", "108:6", 390, 844, "68427356cd2fb5c9c535fbe0ef39034481fb892155263a892b3b9f54d3084a00"],
-        ["play-ready-desktop", "108:7", 1440, 900, "2908b90d9563148bdec19b5291778164853a51ccb27f11565483c2b4db20b2a2"],
-        ["play-ready-mobile", "108:8", 390, 844, "d6c1edb699dc6fefc055c87e969499cbab3ab40e9a2fe938058a5a6551c8b015"],
-        ["mouse-moving-desktop", "108:9", 1440, 900, "d26b3ef00252e305c2692a4edc2f4d7f1e1b82ad10f6b307942d35e9099521d9"],
-        ["mouse-moving-mobile", "108:10", 390, 844, "551d6f7ab49e2af0765c08d4fe9b2269d5ba45c1b0efea07a0c8f63f26eeb574"],
-        ["invalid-desktop", "108:11", 1440, 900, "fa21ffdcaf3582e7dc584b924303f419520a517a852b6bb02f549fe2ab681545"],
-        ["invalid-mobile", "108:12", 390, 844, "dd3cf07122a375c2f528306b3758594bc58f03dc3ed4617b53e3476b1b20990c"],
-        ["help-desktop", "108:13", 1440, 900, "b615c9c8e14f08caf3739f4558f864e59e3052574e12580126a07c1982dcbd94"],
-        ["help-mobile", "108:14", 390, 844, "c90257fc35d40a2a214aad75a45d6e86171357e76fb4258aba3080d63aae0549"],
-        ["stage-clear-desktop", "108:15", 1440, 900, "9186cd8bd6f2a585806c11d365b60001805a8401723dca3ff15ef1328597fe6e"],
-        ["stage-clear-mobile", "108:16", 390, 844, "f948b6a2b919f34b3beffbdc5dc6d16bcac636790d74be6b5afe5179f545ec61"],
-        ["game-clear-desktop", "108:17", 1440, 900, "c578be2f7c43f1352248f331fa422c0896663c614f50f401fe1bcfb5003b87b1"],
-        ["game-clear-mobile", "108:18", 390, 844, "e7536e807011afc92e7849f99968de383a5397885df9201be01870493bb50201"]
+        [
+          "title-desktop",
+          "108:3",
+          1440,
+          900,
+          "5fd4f660d742db1de92e988b083451f02422a70b9f0c5db56b18545811aefb94"
+        ],
+        [
+          "title-mobile",
+          "108:4",
+          390,
+          844,
+          "a165c1e9442d69fa186253a87a59126f5accb1321e9a5b5d21798dfa57738730"
+        ],
+        [
+          "stage-select-desktop",
+          "108:5",
+          1440,
+          900,
+          "f4e1343d9459e491ea07e65c20a1bf14e2fceb27f0d0b2408328a5f80dbc9dab"
+        ],
+        [
+          "stage-select-mobile",
+          "108:6",
+          390,
+          844,
+          "52780a859ca9602192a7ea9c78dff80d4984248bde897316e458816b872b76a9"
+        ],
+        [
+          "play-ready-desktop",
+          "108:7",
+          1440,
+          900,
+          "54c1e461f5960f5bf7d9abfc6bac3f8cb24bb053ae56fa99f368d61a5e09e8b1"
+        ],
+        [
+          "play-ready-mobile",
+          "108:8",
+          390,
+          844,
+          "239dfa38f7965ad9591a46b8caf9ac57f2179ea5a729fef27fc5e97b9da2efed"
+        ],
+        [
+          "mouse-moving-desktop",
+          "108:9",
+          1440,
+          900,
+          "f6c5d330fffe066e2e2ebc60d01261d6e93ee318e9430b87df317b52a0192787"
+        ],
+        [
+          "mouse-moving-mobile",
+          "108:10",
+          390,
+          844,
+          "c1b256d505c33413d0b53970a21a150b02a130ecc99e59f8424f23be3325b856"
+        ],
+        [
+          "invalid-desktop",
+          "108:11",
+          1440,
+          900,
+          "419adda473433edf5698eb287f7742247091aed55f97a15843aff491e46bbc96"
+        ],
+        [
+          "invalid-mobile",
+          "108:12",
+          390,
+          844,
+          "058df5642f3dda1e7dc52b5bea663c42ffc9b7d85761ab58b54a7ac4b07ec04b"
+        ],
+        [
+          "help-desktop",
+          "108:13",
+          1440,
+          900,
+          "7de43d9cd09b84d3b490c0ed9906e9e37d630baa9b12fc8d603ddf3ec543ad06"
+        ],
+        [
+          "help-mobile",
+          "108:14",
+          390,
+          844,
+          "4a7eacac8a685a3afd8e280e69b33ea29531fa32bf2498da77b578738b30a498"
+        ],
+        [
+          "stage-clear-desktop",
+          "108:15",
+          1440,
+          900,
+          "e2407f0918a97755ebbda29ece4898641f0f21a463f9af7110450b5f43df4be9"
+        ],
+        [
+          "stage-clear-mobile",
+          "108:16",
+          390,
+          844,
+          "c197da7d92bdccb326b8ca888b6fea7ce94e9fcc380b939846105d3e154091de"
+        ],
+        [
+          "game-clear-desktop",
+          "108:17",
+          1440,
+          900,
+          "87950a1328c4a449b4c4d291a1334beaf60edc644a82e3090d480cd63601f142"
+        ],
+        [
+          "game-clear-mobile",
+          "108:18",
+          390,
+          844,
+          "6f749e8005ade212cc4e48daf8f4b958b3288f8f33a331c56a640e0ce2ee7e78"
+        ]
       ],
       "canonicalScreenCount": 16,
-      "canonicalScreenRgbaAggregateSha256": "44cb62e7a249a9b379a457e0d1c71957e9daa48be05e4cd98bb47674e4f44ffe",
+      "canonicalScreenRgbaAggregateSha256": "1bda7596671bc5bc2be4ec6fd1fcb7f030b9f7926f674e7b5f4601f7f777afbb",
       "amendments": [
         {
           "sharedDataKey": "chase_game/ui_baseline_amendment_help_v1",
           "digestSha256": "0ab42c139e209cb35920ba3524f30de15be9f10abdbea0e5b1da62c55cae5fa8",
-          "evidenceNodeIds": ["151:4559", "100:8098", "108:13", "108:14"]
+          "evidenceNodeIds": [
+            "151:4559",
+            "100:8098",
+            "108:13",
+            "108:14"
+          ]
         },
         {
           "sharedDataKey": "chase_game/ui_baseline_amendment_stage3_board_v1",
           "digestSha256": "95739ffc7e94f943b1b2e587887b59d595aa62121e0d389606083592c1020e08",
-          "evidenceNodeIds": ["151:4559", "108:7", "108:8", "108:9", "108:10", "108:11", "108:12", "108:13", "108:14", "108:15", "108:16"]
+          "evidenceNodeIds": [
+            "151:4559",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16"
+          ]
         },
         {
           "sharedDataKey": "chase_game/ui_baseline_amendment_qa08_focus_v1",
           "digestSha256": "64373f523dfd4780726af80ac0984b899c369f4743a0ef4945ee888ce6d9aee7",
-          "evidenceNodeIds": ["61:3080"]
+          "evidenceNodeIds": [
+            "61:3080"
+          ]
         },
         {
           "sharedDataKey": "chase_game/qa10_loading_shell_v1",
           "digestSha256": "2570d47a1058b851af39c338399e85a1b9529f08c571c2fc1eaa1f2411d01301",
-          "evidenceNodeIds": ["123:2", "123:8", "123:3", "123:17117"]
+          "evidenceNodeIds": [
+            "123:2",
+            "123:8",
+            "123:3",
+            "123:17117"
+          ]
         },
         {
           "sharedDataKey": "chase_game/favicon_asset_v1",
           "digestSha256": "c60089169e11cd50233a88a30f36853893ea963f051af11c8d697aaa7c2cb133",
-          "evidenceNodeIds": ["25:262", "144:26624"]
+          "evidenceNodeIds": [
+            "25:262",
+            "144:26624"
+          ]
         },
         {
           "sharedDataKey": "chase_game/ui_baseline_amendment_stagecard_locked_v1",
           "digestSha256": "4f7d9b45490b5b4b5b19350761bb611d434a8e575259ae21f4d87f8209facc35",
-          "evidenceNodeIds": ["87:7568", "87:7344", "108:5", "108:6"]
+          "evidenceNodeIds": [
+            "87:7568",
+            "87:7344",
+            "108:5",
+            "108:6"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_simultaneous_motion_v1",
+          "digestSha256": "b4a3036501ab8bce161f2ca81dbc58c8d3b51e181c87d01b95babe939531ca05",
+          "evidenceNodeIds": [
+            "151:4559",
+            "79:4834",
+            "108:9",
+            "108:10",
+            "138:2",
+            "45:2704"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_loop_levels_v1",
+          "digestSha256": "7de069fe421a7ff19aa52a583a654059cc4a5fe0e1202e66bb73d5313e8132f8",
+          "evidenceNodeIds": [
+            "151:4559",
+            "79:4288",
+            "79:4834",
+            "79:5334",
+            "79:5880",
+            "79:6708",
+            "79:7490",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18",
+            "125:10861",
+            "125:10862",
+            "125:10863",
+            "125:10864"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_cute_frames_v1",
+          "digestSha256": "c1dae7330a204992d41524151d0344cac6c600bce3427cd59f97ba55b1455a94",
+          "evidenceNodeIds": [
+            "233:6970",
+            "220:22583",
+            "228:11099",
+            "223:9269",
+            "225:11108",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18",
+            "123:2",
+            "123:3",
+            "123:4",
+            "123:5",
+            "123:6",
+            "123:7",
+            "125:10861",
+            "125:10862",
+            "125:10863",
+            "125:10864"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_mascot_hood_v1",
+          "digestSha256": "fe80dc50d0a6e275bd97a18c51fc44ed36496d72e54886e5867e41c6d69ae650",
+          "evidenceNodeIds": [
+            "251:14768",
+            "220:22583",
+            "228:11099",
+            "223:9269",
+            "246:12738",
+            "246:14295",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_full_frame_mascot_hood_v1",
+          "digestSha256": "40e9d4eada9d20a5fac611d1c0b6d7c534c4848e7f820c29670e41bd94ce6609",
+          "evidenceNodeIds": [
+            "262:32",
+            "221:8579",
+            "222:9269",
+            "228:11099",
+            "223:9269",
+            "246:12738",
+            "246:14295",
+            "123:2",
+            "123:3",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_diagonal_round_hood_v1",
+          "digestSha256": "43a0901c789f6be82901a5ce761ea6ce91ca9706675bf484735c77379ce93b15",
+          "evidenceNodeIds": [
+            "280:71639",
+            "220:22583",
+            "221:8579",
+            "222:9269",
+            "223:9269",
+            "228:11099",
+            "246:12738",
+            "246:14295",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_large_cat_hood_v1",
+          "digestSha256": "d5afce366d8c186810ee6186a71cdf66adcebe753a0032e6d1815033a9959fc9",
+          "evidenceNodeIds": [
+            "293:18746",
+            "221:8579",
+            "222:9269",
+            "223:9269",
+            "228:11099",
+            "246:12738",
+            "246:14295",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_whole_head_cat_hood_v1",
+          "digestSha256": "94a68c5b78c8d5599e3341bae4b159cf1e69e4c4f216138cb58c3edd8714c24a",
+          "evidenceNodeIds": [
+            "151:4559",
+            "315:21116",
+            "312:17877",
+            "306:17888",
+            "310:17888",
+            "311:17886",
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_surface_grid_navigation_v1",
+          "digestSha256": "17563b3e0deb3c7b62f1d95d1b2309f1ce37fe0eaed31fc262b66c1c3137e252",
+          "evidenceNodeIds": [
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_rounded_bold_inner_frames_v1",
+          "digestSha256": "7d5e5cda8769e02f3f8b6b4dfbfe77eacae11e062ea3f83dcc6bb6e0184053f2",
+          "evidenceNodeIds": [
+            "108:3",
+            "108:4",
+            "108:5",
+            "108:6",
+            "108:15",
+            "108:16",
+            "108:17",
+            "108:18"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_help_single_close_v1",
+          "digestSha256": "c40889cf030f8d00e0f0b8bf0999a4c85f54f5345c91ab1a6f829887e509a7a0",
+          "evidenceNodeIds": [
+            "100:8098",
+            "97:7300",
+            "97:7595",
+            "108:13",
+            "108:14"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_hud_edge_slide_v1",
+          "digestSha256": "c4802f84a45b465030385e99f5ec8e014b5e21472465a70950ec1e83b5848b83",
+          "evidenceNodeIds": [
+            "84:7281",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "138:2",
+            "139:21382"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_hud_best_fixed_background_v1",
+          "digestSha256": "efe29d54e2cb7fe323ed0cd262ef52dd1663462dbbf7c863b4a3049f1a95f460",
+          "evidenceNodeIds": [
+            "84:7281",
+            "108:7",
+            "108:8",
+            "108:9",
+            "108:10",
+            "108:11",
+            "108:12",
+            "108:13",
+            "108:14",
+            "108:15",
+            "108:16",
+            "117:3181",
+            "117:12041",
+            "138:2",
+            "139:21382",
+            "386:21148",
+            "408:21152",
+            "408:21154",
+            "412:22934"
+          ]
+        },
+        {
+          "sharedDataKey": "chase_game/ui_baseline_amendment_bidirectional_screen_slide_v1",
+          "digestSha256": "ec00ff482322d26f2338a3900539f31b7dbca36eb37e132cad0086f0837846ba",
+          "evidenceNodeIds": [
+            "138:2",
+            "139:21382",
+            "386:21148",
+            "408:21152",
+            "408:21154",
+            "418:4742",
+            "418:4759",
+            "386:21150",
+            "386:21154"
+          ]
         }
       ],
-      "amendmentCount": 6,
-      "amendmentAggregateSha256": "7d33641b96f4020e318528f6ae620d8e45526d3e69730bd479c439d5880306d9",
+      "amendmentCount": 20,
+      "amendmentAggregateSha256": "15101ff6a00667d06a2c514e91b8451f9457d3465f61b738030076cd3b50696e",
       "audits": {
         "fig16ManifestAudit": {
           "schema": "chase-game-pixel-asset-manifest-audit-v2",
-          "date": "2026-08-01",
+          "date": "2026-08-02",
           "status": "PASS",
-          "manifestNodeIds": ["143:4559", "144:4559"],
+          "manifestNodeIds": [
+            "143:4559",
+            "144:4559",
+            "251:14768",
+            "262:32",
+            "280:71639",
+            "293:18746",
+            "315:21116"
+          ],
           "auditNodeId": "144:26624",
-          "assetCount": 21,
-          "assetIdentitySha256": "4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a",
+          "assetCount": 25,
+          "assetIdentitySha256": "fbaec44c167704dfd243174fec23d2c2847ea4d4fbaffba579b8158914feaa77",
           "runtimeManifest": "lib/visual/pixel-assets.ts#PIXEL_ASSET_MANIFEST",
           "checks": {
-            "uniqueKeys": 21,
-            "uniqueFigmaNodeIds": 21,
-            "uniquePaths": 21,
-            "normalizedRgbaSha256Matches": 21,
-            "binaryAlphaAssets": 21,
+            "uniqueKeys": 25,
+            "uniqueFigmaNodeIds": 25,
+            "uniquePaths": 25,
+            "normalizedRgbaSha256Matches": 25,
+            "binaryAlphaAssets": 25,
             "failures": 0
           }
         },
         "fig17CrossAudit": {
           "schema": "chase-game-cross-file-audit-v2",
-          "date": "2026-08-01",
+          "date": "2026-08-03",
           "status": "PASS",
-          "specVersion": "1.1.3",
+          "specVersion": "1.2.0",
           "figmaFileKey": "pFQr7kaDlATR3MP9YDf1Xz",
           "pageCount": 5,
-          "registryReferenceCount": 74,
-          "registryUniqueNodeCount": 69,
-          "registrySha256": "dac47b9126bd17a74669360d34730e5825d36a4a3f0511390caf74d71a235dfe",
-          "assetCount": 21,
-          "assetIdentitySha256": "4e5eae2143130389038a993838708a9c61453dc98fad1b14fc4c070efa903d2a",
+          "registryReferenceCount": 88,
+          "registryUniqueNodeCount": 82,
+          "registrySha256": "bda55d0fb0a82a8887d7cfa2c83db85c7feb2da47a171e068cb2deab3248d167",
+          "assetCount": 25,
+          "assetIdentitySha256": "fbaec44c167704dfd243174fec23d2c2847ea4d4fbaffba579b8158914feaa77",
           "canonicalScreenCount": 16,
-          "canonicalScreenRgbaAggregateSha256": "44cb62e7a249a9b379a457e0d1c71957e9daa48be05e4cd98bb47674e4f44ffe",
-          "amendmentCount": 6,
-          "amendmentAggregateSha256": "7d33641b96f4020e318528f6ae620d8e45526d3e69730bd479c439d5880306d9",
+          "canonicalScreenRgbaAggregateSha256": "1bda7596671bc5bc2be4ec6fd1fcb7f030b9f7926f674e7b5f4601f7f777afbb",
+          "amendmentCount": 20,
+          "amendmentAggregateSha256": "15101ff6a00667d06a2c514e91b8451f9457d3465f61b738030076cd3b50696e",
           "failures": 0
         }
       },
       "auditDigests": {
-        "fig16ManifestAuditSha256": "fd670029f5f7b394d0e3574ffef1cf412561b27c0ad9c516afd25690707bdf1b",
-        "fig17CrossAuditSha256": "8547582443c4b0d6803552bc9d9b7aa3dc92ff91e8880316678813ef2f4fbf4b"
+        "fig16ManifestAuditSha256": "3c5ba5f19a6b32337995294204d38482b2af2be07858632a51d15cdbb07e4d08",
+        "fig17CrossAuditSha256": "b59cb892559c45e368587d413453a2a43b0a352231d7e3a042862f7a3c5ecc4d"
       },
       "algorithms": {
         "canonicalJson": "UTF-8 JSON.stringify without replacer or spacing; insertion order is authoritative",
@@ -231,29 +1237,147 @@
       "nativeVersionHistory": "unsupported-by-available-figma-mcp-plugin-api"
     }
   },
-  "capturedAt": "2026-08-01",
+  "capturedAt": "2026-08-03",
   "captureContract": {
     "format": "png",
     "scale": "css",
-    "desktop": { "width": 1440, "height": 900 },
-    "mobile": { "width": 390, "height": 844 }
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
   },
   "screens": [
-    { "name": "title-desktop", "nodeId": "108:3", "width": 1440, "height": 900, "encodedSha256": "2d00648bbdd9011fd94dffb6636a650136035c1cbbf1793c63b5406eef0d9257", "normalizedRgbaSha256": "400b0f8d1dee6c6bf10b9375587b088b8c68feacf6dcc40ba04cc2e1a6255ad6" },
-    { "name": "title-mobile", "nodeId": "108:4", "width": 390, "height": 844, "encodedSha256": "b01ba0ba686f19da603f4bc5ed9c833e35d9a26535f6ae468ec0d69c5fcc1e6f", "normalizedRgbaSha256": "cfec9c750f9f8bd21b1323b2f8f514974e4cb193bf4d800a5c55cda25634cf3a" },
-    { "name": "stage-select-desktop", "nodeId": "108:5", "width": 1440, "height": 900, "encodedSha256": "0eb719ae3eba663f9449c2c9f7950e825811597930ab941205599b4835ff5f9b", "normalizedRgbaSha256": "f2de656a5da69adf38c0569b37cdd3e67beee4d9dce945b7cc8ae8165cff9d30" },
-    { "name": "stage-select-mobile", "nodeId": "108:6", "width": 390, "height": 844, "encodedSha256": "31a81abaf28f1d1fdd64f67e455c9acf42a432a2689480e3301d04758cf4bf41", "normalizedRgbaSha256": "68427356cd2fb5c9c535fbe0ef39034481fb892155263a892b3b9f54d3084a00" },
-    { "name": "play-ready-desktop", "nodeId": "108:7", "width": 1440, "height": 900, "encodedSha256": "4ef41604516caf9e0dc1b206fc56b0e293feaff0c340863f49bcef09ccfd572b", "normalizedRgbaSha256": "2908b90d9563148bdec19b5291778164853a51ccb27f11565483c2b4db20b2a2" },
-    { "name": "play-ready-mobile", "nodeId": "108:8", "width": 390, "height": 844, "encodedSha256": "e03bf66a58e797e4bf8b4ca6d0289ae08b9227e0a3a6be8ec733b0b73386de64", "normalizedRgbaSha256": "d6c1edb699dc6fefc055c87e969499cbab3ab40e9a2fe938058a5a6551c8b015" },
-    { "name": "mouse-moving-desktop", "nodeId": "108:9", "width": 1440, "height": 900, "encodedSha256": "5142552e691297d88d46b12545d0632cdfb78dd8a7ac2b51939eae8307548824", "normalizedRgbaSha256": "d26b3ef00252e305c2692a4edc2f4d7f1e1b82ad10f6b307942d35e9099521d9" },
-    { "name": "mouse-moving-mobile", "nodeId": "108:10", "width": 390, "height": 844, "encodedSha256": "fc2fede6c854826f7159d212974627a95c4a0a135479cc7f87d837056aba23df", "normalizedRgbaSha256": "551d6f7ab49e2af0765c08d4fe9b2269d5ba45c1b0efea07a0c8f63f26eeb574" },
-    { "name": "invalid-desktop", "nodeId": "108:11", "width": 1440, "height": 900, "encodedSha256": "420d30475fd055e442f94d89740218f5b0adabff2fd988db2bd8a52dffb775b5", "normalizedRgbaSha256": "fa21ffdcaf3582e7dc584b924303f419520a517a852b6bb02f549fe2ab681545" },
-    { "name": "invalid-mobile", "nodeId": "108:12", "width": 390, "height": 844, "encodedSha256": "14e74eefca5a1cba4aee414372b058af5b86fe9fac47e044a17124939575695a", "normalizedRgbaSha256": "dd3cf07122a375c2f528306b3758594bc58f03dc3ed4617b53e3476b1b20990c" },
-    { "name": "help-desktop", "nodeId": "108:13", "width": 1440, "height": 900, "encodedSha256": "e5a7227ade8cbaa20b06df44c7fc2e00fea374239c991d7767e5a41d021be7b0", "normalizedRgbaSha256": "b615c9c8e14f08caf3739f4558f864e59e3052574e12580126a07c1982dcbd94" },
-    { "name": "help-mobile", "nodeId": "108:14", "width": 390, "height": 844, "encodedSha256": "c8177768a806f05a10e46fe4c3690dbaf42f3a1c69fe2e28ffa42b1b37a29909", "normalizedRgbaSha256": "c90257fc35d40a2a214aad75a45d6e86171357e76fb4258aba3080d63aae0549" },
-    { "name": "stage-clear-desktop", "nodeId": "108:15", "width": 1440, "height": 900, "encodedSha256": "f4a6352716231c20dccb38dab5bc334918562374d291602320f5804d64d35513", "normalizedRgbaSha256": "9186cd8bd6f2a585806c11d365b60001805a8401723dca3ff15ef1328597fe6e" },
-    { "name": "stage-clear-mobile", "nodeId": "108:16", "width": 390, "height": 844, "encodedSha256": "e7417d4cc06cba57ad9d5daa48253520a9f84320475b4ece01f37c87c6f5881f", "normalizedRgbaSha256": "f948b6a2b919f34b3beffbdc5dc6d16bcac636790d74be6b5afe5179f545ec61" },
-    { "name": "game-clear-desktop", "nodeId": "108:17", "width": 1440, "height": 900, "encodedSha256": "cc5f13fafce96f24b4aeaea54a6b83fde4347a565402aea65183184573cd983d", "normalizedRgbaSha256": "c578be2f7c43f1352248f331fa422c0896663c614f50f401fe1bcfb5003b87b1" },
-    { "name": "game-clear-mobile", "nodeId": "108:18", "width": 390, "height": 844, "encodedSha256": "fe0b5db321374511d155ce45863d6b75b31dea481a36315660b18328a5a0c1c1", "normalizedRgbaSha256": "e7536e807011afc92e7849f99968de383a5397885df9201be01870493bb50201" }
+    {
+      "name": "title-desktop",
+      "nodeId": "108:3",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "ed72d991b4e60441667a5f8d3907416a12573545794ba83ae5a9e0505887fb7e",
+      "normalizedRgbaSha256": "5fd4f660d742db1de92e988b083451f02422a70b9f0c5db56b18545811aefb94"
+    },
+    {
+      "name": "title-mobile",
+      "nodeId": "108:4",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "6e1ddc762fd588d5ec062c0bee24687894cdf0ca4a1d6bc213f9258ed111be60",
+      "normalizedRgbaSha256": "a165c1e9442d69fa186253a87a59126f5accb1321e9a5b5d21798dfa57738730"
+    },
+    {
+      "name": "stage-select-desktop",
+      "nodeId": "108:5",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "e602e35380475e1299b6c7958179bdb075bc5c02e7a6f15c8691d51c02582b56",
+      "normalizedRgbaSha256": "f4e1343d9459e491ea07e65c20a1bf14e2fceb27f0d0b2408328a5f80dbc9dab"
+    },
+    {
+      "name": "stage-select-mobile",
+      "nodeId": "108:6",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "334c3129b031ee33c173c27b64e96b606ae35e7c8847fc62f17661c8023b401d",
+      "normalizedRgbaSha256": "52780a859ca9602192a7ea9c78dff80d4984248bde897316e458816b872b76a9"
+    },
+    {
+      "name": "play-ready-desktop",
+      "nodeId": "108:7",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "3b33418ab4d0dc438d823661ca53e5c45f12d5e932a81300b471be1045f2fc2f",
+      "normalizedRgbaSha256": "54c1e461f5960f5bf7d9abfc6bac3f8cb24bb053ae56fa99f368d61a5e09e8b1"
+    },
+    {
+      "name": "play-ready-mobile",
+      "nodeId": "108:8",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "1bf6c8cacbc3e0c13c3844c36f8f6a99be6cd7621dec1596610cfcde30401ee8",
+      "normalizedRgbaSha256": "239dfa38f7965ad9591a46b8caf9ac57f2179ea5a729fef27fc5e97b9da2efed"
+    },
+    {
+      "name": "mouse-moving-desktop",
+      "nodeId": "108:9",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "5b4a5b2fac518a65ce0df47a072261f7e0c3f25c084465c446ae74dec3902322",
+      "normalizedRgbaSha256": "f6c5d330fffe066e2e2ebc60d01261d6e93ee318e9430b87df317b52a0192787"
+    },
+    {
+      "name": "mouse-moving-mobile",
+      "nodeId": "108:10",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "8ea755c408ed052c11afc34630976fdd6d70a7d291c24537ddba6a9d58c91408",
+      "normalizedRgbaSha256": "c1b256d505c33413d0b53970a21a150b02a130ecc99e59f8424f23be3325b856"
+    },
+    {
+      "name": "invalid-desktop",
+      "nodeId": "108:11",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "defe172c71a1e1a0cf2658e345ba6bacc5ad687b31c45caa358850aca5c8c074",
+      "normalizedRgbaSha256": "419adda473433edf5698eb287f7742247091aed55f97a15843aff491e46bbc96"
+    },
+    {
+      "name": "invalid-mobile",
+      "nodeId": "108:12",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "cceaa670cf024933be20adb3f5d8c506319ce76a8d9cb558c3e8c69b867a5641",
+      "normalizedRgbaSha256": "058df5642f3dda1e7dc52b5bea663c42ffc9b7d85761ab58b54a7ac4b07ec04b"
+    },
+    {
+      "name": "help-desktop",
+      "nodeId": "108:13",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "92bc534c2187e058e14099a1c71c9727b78077c4d515eaaed344396d190c810f",
+      "normalizedRgbaSha256": "7de43d9cd09b84d3b490c0ed9906e9e37d630baa9b12fc8d603ddf3ec543ad06"
+    },
+    {
+      "name": "help-mobile",
+      "nodeId": "108:14",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "1e7ef14a519fcc3dac9d6dfb2cde71372e336640f4a953a0cfe051cd13034358",
+      "normalizedRgbaSha256": "4a7eacac8a685a3afd8e280e69b33ea29531fa32bf2498da77b578738b30a498"
+    },
+    {
+      "name": "stage-clear-desktop",
+      "nodeId": "108:15",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "e364f79818178522210646a4daf1e2d50c68810bb60a91f27fd04bc1ec307090",
+      "normalizedRgbaSha256": "e2407f0918a97755ebbda29ece4898641f0f21a463f9af7110450b5f43df4be9"
+    },
+    {
+      "name": "stage-clear-mobile",
+      "nodeId": "108:16",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "5cbdecd94303422ae26900a724aad5dc0ac70a1d86c4e78d3b6657fa37645c52",
+      "normalizedRgbaSha256": "c197da7d92bdccb326b8ca888b6fea7ce94e9fcc380b939846105d3e154091de"
+    },
+    {
+      "name": "game-clear-desktop",
+      "nodeId": "108:17",
+      "width": 1440,
+      "height": 900,
+      "encodedSha256": "b8a6da2c6fb97353870f0a3bd2ea0d0a1fb1e0a0d24c96c87d84c93246828db8",
+      "normalizedRgbaSha256": "87950a1328c4a449b4c4d291a1334beaf60edc644a82e3090d480cd63601f142"
+    },
+    {
+      "name": "game-clear-mobile",
+      "nodeId": "108:18",
+      "width": 390,
+      "height": 844,
+      "encodedSha256": "b56d1d8bdd0798f69a16b275f31dae4523f2665c3053326d87cc76dd3ecc37ab",
+      "normalizedRgbaSha256": "6f749e8005ade212cc4e48daf8f4b958b3288f8f33a331c56a640e0ce2ee7e78"
+    }
   ]
 }

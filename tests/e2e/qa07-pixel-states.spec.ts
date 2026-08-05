@@ -7,8 +7,18 @@ import {
 } from "@playwright/test";
 import sharp from "sharp";
 
-import { LEVELS, type ProgressV1 } from "../../lib/game";
+import { LEVELS, type ProgressV2 } from "../../lib/game";
 import { encodeProgress, PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import {
+  CAT_HOOD_FRAME_CONTRACT,
+  CAT_HOOD_GEOMETRY,
+  PIXEL_ASSET_MANIFEST,
+  type CatHoodVariant,
+} from "../../lib/visual";
+import {
+  CANONICAL_LEVEL_FIXTURES,
+  directionsFromQa,
+} from "../fixtures/canonical-levels";
 
 type PixelProjectContract = {
   viewport: { width: 390 | 1440; height: 844 | 900 };
@@ -39,6 +49,29 @@ const COLORS = {
   textOnAction: "rgb(255, 250, 240)",
   textPrimary: "rgb(37, 35, 42)",
 } as const;
+
+const EXPECTED_CAT_HOOD_CONTRACT = {
+  figmaComponentSetNodeId: "312:17877",
+  geometry: {
+    standard: {
+      slice: { top: 124, right: 72, bottom: 48, left: 76 },
+      outset: { top: 124, right: 72, bottom: 48, left: 76 },
+      contentInset: { top: 32, right: 0, bottom: 0, left: 0 },
+    },
+    tall: {
+      slice: { top: 124, right: 72, bottom: 52, left: 80 },
+      outset: { top: 124, right: 72, bottom: 52, left: 80 },
+      contentInset: { top: 0, right: 0, bottom: 0, left: 0 },
+    },
+    result: {
+      slice: { top: 124, right: 72, bottom: 48, left: 80 },
+      outset: { top: 124, right: 72, bottom: 48, left: 80 },
+      contentInset: { top: 0, right: 0, bottom: 0, left: 0 },
+    },
+  },
+  scales: [1, 2],
+} as const;
+const CAT_HOOD_TRANSPARENT_SIDE_MARGIN = 16;
 
 // Resolved through Figma MCP from the component sets named in SPEC Design Source.
 // These IDs make each asserted browser pseudo-state traceable to its visual truth.
@@ -118,18 +151,18 @@ const PROJECTS = {
   },
 } as const satisfies Record<string, PixelProjectContract>;
 
-const STAGE_SELECT_PROGRESS: ProgressV1 = {
-  version: 1,
+const STAGE_SELECT_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 3,
   completed: ["stage-01", "stage-02"],
   bestMovesByStage: {
-    "stage-01": 3,
-    "stage-02": 6,
+    "stage-01": 8,
+    "stage-02": 11,
   },
 };
 
-const STAGE_EIGHT_PROGRESS: ProgressV1 = {
-  version: 1,
+const STAGE_EIGHT_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 8,
   completed: LEVELS.slice(0, 7).map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -137,8 +170,8 @@ const STAGE_EIGHT_PROGRESS: ProgressV1 = {
   ),
 };
 
-const GAME_CLEAR_PROGRESS: ProgressV1 = {
-  version: 1,
+const GAME_CLEAR_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: LEVELS.length,
   completed: LEVELS.map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -240,10 +273,14 @@ function board(page: Page): Locator {
   return page.locator('[role="img"][data-figma-node-id="79:8318"]');
 }
 
-function directionButton(page: Page, direction: "up" | "right" | "left"): Locator {
+function directionButton(
+  page: Page,
+  direction: "up" | "right" | "down" | "left",
+): Locator {
   const labels = {
     up: "上へ移動",
     right: "右へ移動",
+    down: "下へ移動",
     left: "左へ移動",
   } as const;
   return page.getByRole("button", { name: labels[direction] });
@@ -321,52 +358,78 @@ async function expectDevicePixelCrispness(
   cssMagnification: 1 | 2,
   dpr: 1 | 2,
   label: string,
+  transparentBackdrop?: string,
 ): Promise<void> {
-  const box = await locator.boundingBox();
-  if (box === null) {
-    throw new Error(`${label} is not visible.`);
-  }
-  for (const [name, value] of Object.entries(box)) {
-    expect(Number.isInteger(value), `${label} ${name} must be an integer`).toBe(
-      true,
+  // A solid test-only backdrop keeps independently aligned pixel decoration
+  // visible through PNG transparency from being counted as image resampling.
+  const originalBackgroundColor =
+    transparentBackdrop === undefined
+      ? undefined
+      : await locator.evaluate((element, backgroundColor) => {
+          if (!(element instanceof HTMLElement)) {
+            throw new Error("Pixel crispness target must be an HTMLElement.");
+          }
+          const original = element.style.backgroundColor;
+          element.style.backgroundColor = backgroundColor;
+          return original;
+        }, transparentBackdrop);
+
+  try {
+    const box = await locator.boundingBox();
+    if (box === null) {
+      throw new Error(`${label} is not visible.`);
+    }
+    for (const [name, value] of Object.entries(box)) {
+      expect(
+        Number.isInteger(value),
+        `${label} ${name} must be an integer`,
+      ).toBe(true);
+    }
+
+    const cssBuffer = await locator.screenshot({
+      animations: "disabled",
+      caret: "hide",
+      scale: "css",
+    });
+    const deviceBuffer = await locator.screenshot({
+      animations: "disabled",
+      caret: "hide",
+      scale: "device",
+    });
+    const [css, device] = await Promise.all([
+      decodeRgba(cssBuffer),
+      decodeRgba(deviceBuffer),
+    ]);
+
+    expect(css.width, `${label} CSS screenshot width`).toBe(box.width);
+    expect(css.height, `${label} CSS screenshot height`).toBe(box.height);
+    expect(device.width, `${label} device screenshot width`).toBe(
+      css.width * dpr,
     );
+    expect(device.height, `${label} device screenshot height`).toBe(
+      css.height * dpr,
+    );
+    expect(
+      nonUniformChannelCount(css, cssMagnification),
+      `${label} CSS pixels must be nearest-neighbor blocks`,
+    ).toBe(0);
+    expect(
+      nonUniformChannelCount(device, cssMagnification * dpr),
+      `${label} device pixels must be nearest-neighbor blocks`,
+    ).toBe(0);
+    expect(
+      cssDeviceSampleMismatch(css, device, dpr),
+      `${label} CSS and device rasters must have identical sampled RGBA`,
+    ).toBe(0);
+  } finally {
+    if (originalBackgroundColor !== undefined) {
+      await locator.evaluate((element, backgroundColor) => {
+        if (element instanceof HTMLElement) {
+          element.style.backgroundColor = backgroundColor;
+        }
+      }, originalBackgroundColor);
+    }
   }
-
-  const cssBuffer = await locator.screenshot({
-    animations: "disabled",
-    caret: "hide",
-    scale: "css",
-  });
-  const deviceBuffer = await locator.screenshot({
-    animations: "disabled",
-    caret: "hide",
-    scale: "device",
-  });
-  const [css, device] = await Promise.all([
-    decodeRgba(cssBuffer),
-    decodeRgba(deviceBuffer),
-  ]);
-
-  expect(css.width, `${label} CSS screenshot width`).toBe(box.width);
-  expect(css.height, `${label} CSS screenshot height`).toBe(box.height);
-  expect(device.width, `${label} device screenshot width`).toBe(
-    css.width * dpr,
-  );
-  expect(device.height, `${label} device screenshot height`).toBe(
-    css.height * dpr,
-  );
-  expect(
-    nonUniformChannelCount(css, cssMagnification),
-    `${label} CSS pixels must be nearest-neighbor blocks`,
-  ).toBe(0);
-  expect(
-    nonUniformChannelCount(device, cssMagnification * dpr),
-    `${label} device pixels must be nearest-neighbor blocks`,
-  ).toBe(0);
-  expect(
-    cssDeviceSampleMismatch(css, device, dpr),
-    `${label} CSS and device rasters must have identical sampled RGBA`,
-  ).toBe(0);
 }
 
 async function expectDevicePixelClip(
@@ -575,9 +638,10 @@ async function expectControlStyle(
       expectedHeight = 44;
     } else if (dataVariant !== null) {
       expectedHeight = dataSize === "compact" ? 44 : 48;
+      const parentWidth = element.parentElement?.getBoundingClientRect().width;
       expectedWidth =
         dataWidth === "fill"
-          ? 240
+          ? Math.min(240, parentWidth ?? 240)
           : labelWidth === undefined
             ? undefined
             : labelWidth + (dataSize === "compact" ? 24 : 32);
@@ -949,6 +1013,163 @@ async function expectEvenIntegerBoundingBox(
   expect(box.width % 2, `${label} width must be even`).toBe(0);
 }
 
+async function expectFullFrameCatHood(
+  host: Locator,
+  scale: 1 | 2,
+  label: string,
+  variant: CatHoodVariant,
+): Promise<void> {
+  const asset = PIXEL_ASSET_MANIFEST.decorations.catHood[variant];
+  const decor = host.locator('[data-cat-hood-decor="true"]');
+  await expect(decor, `${label} cat hood`).toHaveCount(1);
+  await expect(decor, `${label} cat hood`).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(decor, `${label} cat hood`).toHaveAttribute(
+    "data-scale",
+    String(scale),
+  );
+  await expect(decor, `${label} cat hood`).toHaveAttribute(
+    "data-variant",
+    variant,
+  );
+  await expect(decor, `${label} Figma source`).toHaveAttribute(
+    "data-figma-node-id",
+    asset.figmaNodeId,
+  );
+  await expect(decor, `${label} nine-slice`).toHaveAttribute(
+    "data-nine-slice",
+    `${asset.slice.top} ${asset.slice.right} ${asset.slice.bottom} ${asset.slice.left}`,
+  );
+  await expect(decor, `${label} outset`).toHaveAttribute(
+    "data-outset",
+    `${asset.outset.top} ${asset.outset.right} ${asset.outset.bottom} ${asset.outset.left}`,
+  );
+
+  const geometry = await decor.evaluate((root) => {
+    const rect = (element: Element) => {
+      const bounds = element.getBoundingClientRect();
+      return {
+        x: bounds.x,
+        y: bounds.y,
+        width: bounds.width,
+        height: bounds.height,
+        right: bounds.right,
+        bottom: bounds.bottom,
+      };
+    };
+    const style = window.getComputedStyle(root);
+    const panel = root.parentElement;
+    if (panel === null) {
+      throw new Error("Cat hood is missing its host panel.");
+    }
+
+    return {
+      viewportWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      root: rect(root),
+      panel: rect(panel),
+      childElementCount: root.childElementCount,
+      style: {
+        borderTopWidth: Number.parseFloat(style.borderTopWidth),
+        borderRightWidth: Number.parseFloat(style.borderRightWidth),
+        borderBottomWidth: Number.parseFloat(style.borderBottomWidth),
+        borderLeftWidth: Number.parseFloat(style.borderLeftWidth),
+        borderImageSource: style.borderImageSource,
+        imageRendering: style.imageRendering,
+        transform: style.transform,
+      },
+    };
+  });
+
+  expect(geometry.scrollWidth, `${label} must not create horizontal scroll`).toBe(
+    geometry.viewportWidth,
+  );
+  expect(CAT_HOOD_FRAME_CONTRACT).toMatchObject({
+    figmaComponentSetNodeId:
+      EXPECTED_CAT_HOOD_CONTRACT.figmaComponentSetNodeId,
+    scales: EXPECTED_CAT_HOOD_CONTRACT.scales,
+  });
+  expect(CAT_HOOD_FRAME_CONTRACT.assets[variant]).toEqual(asset);
+  expect(CAT_HOOD_GEOMETRY).toEqual(EXPECTED_CAT_HOOD_CONTRACT.geometry);
+  expect(EXPECTED_CAT_HOOD_CONTRACT.scales).toContain(scale);
+  expect(geometry.childElementCount, `${label} coherent image only`).toBe(0);
+  expect(geometry.style.borderImageSource, `${label} PNG source`).toContain(
+    asset.path,
+  );
+  expect(geometry.style.imageRendering, `${label} pixel rendering`).toBe(
+    "pixelated",
+  );
+  expect(geometry.style.transform, `${label} must not transform`).toBe("none");
+
+  const compactSideOutset = geometry.viewportWidth <= 359 ? 64 : null;
+  const actualOutset = {
+    top: asset.outset.top * scale,
+    right: (compactSideOutset ?? asset.outset.right) * scale,
+    bottom: asset.outset.bottom * scale,
+    left: (compactSideOutset ?? asset.outset.left) * scale,
+  };
+  const overlap = variant === "result" ? 4 * scale : 0;
+  expect(geometry.style).toMatchObject({
+    borderTopWidth: actualOutset.top,
+    borderRightWidth: actualOutset.right,
+    borderBottomWidth: actualOutset.bottom,
+    borderLeftWidth: actualOutset.left,
+  });
+
+  expect(geometry.root, `${label} hood wraps host`).toEqual({
+    x: geometry.panel.x - actualOutset.left + overlap,
+    y: geometry.panel.y - actualOutset.top + overlap,
+    width:
+      geometry.panel.width + actualOutset.left + actualOutset.right - 2 * overlap,
+    height:
+      geometry.panel.height + actualOutset.top + actualOutset.bottom - 2 * overlap,
+    right: geometry.panel.right + actualOutset.right - overlap,
+    bottom: geometry.panel.bottom + actualOutset.bottom - overlap,
+  });
+  const transparentOpening = {
+    x: geometry.root.x + actualOutset.left,
+    y: geometry.root.y + actualOutset.top,
+    width: geometry.root.width - actualOutset.left - actualOutset.right,
+    height: geometry.root.height - actualOutset.top - actualOutset.bottom,
+    right: geometry.root.right - actualOutset.right,
+    bottom: geometry.root.bottom - actualOutset.bottom,
+  };
+  expect(transparentOpening, `${label} transparent opening`).toEqual({
+    x: geometry.panel.x + overlap,
+    y: geometry.panel.y + overlap,
+    width: geometry.panel.width - 2 * overlap,
+    height: geometry.panel.height - 2 * overlap,
+    right: geometry.panel.right - overlap,
+    bottom: geometry.panel.bottom - overlap,
+  });
+  expect(
+    geometry.root.x + CAT_HOOD_TRANSPARENT_SIDE_MARGIN * scale,
+    `${label} opaque art left viewport containment`,
+  ).toBeGreaterThanOrEqual(0);
+  expect(
+    geometry.root.right - CAT_HOOD_TRANSPARENT_SIDE_MARGIN * scale,
+    `${label} opaque art right viewport containment`,
+  ).toBeLessThanOrEqual(geometry.viewportWidth);
+
+  for (const [name, value] of Object.entries({
+    ...geometry.root,
+    ...Object.fromEntries(
+      Object.entries(geometry.panel).map(([key, value]) => [
+        `panel-${key}`,
+        value,
+      ]),
+    ),
+    ...actualOutset,
+  })) {
+    expect(
+      Number.isInteger(value),
+      `${label} ${name} must be an integer CSS pixel`,
+    ).toBe(true);
+  }
+}
+
 async function expectScaleOneHeadingAtViewport(
   page: Page,
   headingRoot: Locator,
@@ -956,17 +1177,173 @@ async function expectScaleOneHeadingAtViewport(
   viewport: { width: number; height: number },
   dpr: 1 | 2,
   label: string,
+  transparentBackdrop?: string,
 ): Promise<void> {
   await page.setViewportSize(viewport);
   await expect(headingRoot).toHaveAttribute("data-scale", "1");
   await waitForPixelAssets(page);
   await blurActiveElement(page);
   const image = headingRoot.locator("img");
-  await expectDevicePixelCrispness(image, 1, dpr, label);
+  await expectDevicePixelCrispness(
+    image,
+    1,
+    dpr,
+    label,
+    transparentBackdrop,
+  );
   await expectFloorCenteredPixelImage(image, panel, label);
 }
 
+async function expectRoundedHeavyInnerFrame(
+  host: Locator,
+  label: string,
+): Promise<void> {
+  const innerFrame = host
+    .locator('[data-cat-hood-decor="true"] + div')
+    .first();
+
+  await expect(innerFrame, `${label} inner frame`).toBeVisible();
+  for (const side of ["top", "right", "bottom", "left"] as const) {
+    await expect(innerFrame, `${label} ${side} border width`).toHaveCSS(
+      `border-${side}-width`,
+      "4px",
+    );
+    await expect(innerFrame, `${label} ${side} border style`).toHaveCSS(
+      `border-${side}-style`,
+      "solid",
+    );
+    await expect(innerFrame, `${label} ${side} border color`).toHaveCSS(
+      `border-${side}-color`,
+      COLORS.borderControl,
+    );
+  }
+  for (const corner of [
+    "top-left",
+    "top-right",
+    "bottom-right",
+    "bottom-left",
+  ] as const) {
+    await expect(innerFrame, `${label} ${corner} radius`).toHaveCSS(
+      `border-${corner}-radius`,
+      "16px",
+    );
+  }
+}
+
 test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
+  test("full-frame cat hood wraps decorated states and stays off Play and Help", async ({
+    page,
+  }, testInfo) => {
+    const contract = projectContract(testInfo);
+    const loadingPage = await page.context().newPage();
+    try {
+      await loadingPage.setViewportSize(contract.viewport);
+      await loadingPage.route("**/*", (route) =>
+        route.request().resourceType() === "script"
+          ? route.abort()
+          : route.continue(),
+      );
+      await loadingPage.goto("/", { waitUntil: "domcontentloaded" });
+      const loadingScreen = loadingPage.locator('[data-screen="loading"]');
+      await expect(loadingScreen).toBeVisible();
+      await waitForPixelAssets(loadingPage);
+      await expectFullFrameCatHood(
+        loadingScreen,
+        1,
+        "loading",
+        "standard",
+      );
+    } finally {
+      await loadingPage.close();
+    }
+
+    await installFrozenClock(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTitle(page);
+    await expectRuntimeContract(page, contract);
+    await expectFullFrameCatHood(
+      page.locator('[data-screen="title"]'),
+      contract.pixelScale,
+      "title",
+      "standard",
+    );
+    await expectRoundedHeavyInnerFrame(
+      page.locator('[data-screen="title"]'),
+      "title",
+    );
+
+    await page.getByRole("button", { name: "ゲームを始める" }).click();
+    const play = page.getByTestId("game-play");
+    await expect(play).toBeVisible();
+    await expect(
+      play.locator('[data-cat-hood-decor="true"]'),
+      "Play must not use the mascot hood",
+    ).toHaveCount(0);
+
+    await page.getByRole("button", { name: "遊び方を開く" }).click();
+    const helpDialog = page.getByRole("dialog", { name: "あそびかた" });
+    await expect(helpDialog).toBeVisible();
+    await expect(
+      page.locator('[data-cat-hood-decor="true"]'),
+      "Play Help state must remain undecorated",
+    ).toHaveCount(0);
+    await helpDialog.getByRole("button", { name: "閉じる" }).click();
+    await expect(helpDialog).toBeHidden();
+
+    for (const direction of directionsFromQa(
+      CANONICAL_LEVEL_FIXTURES[0].qaInput,
+    )) {
+      await directionButton(page, direction).click();
+    }
+    const stageClearDialog = page.getByRole("dialog", {
+      name: "ステージクリア",
+    });
+    await expect(stageClearDialog).toBeVisible();
+    await expectFullFrameCatHood(
+      stageClearDialog,
+      contract.pixelScale,
+      "stage-clear",
+      "result",
+    );
+    await expectRoundedHeavyInnerFrame(stageClearDialog, "stage-clear");
+    await expect(
+      play.locator('[data-cat-hood-decor="true"]'),
+      "captured Play must remain undecorated below the result dialog",
+    ).toHaveCount(0);
+
+    await stageClearDialog
+      .getByRole("button", { name: "ステージ選択" })
+      .click();
+    const stageSelectScreen = page.locator('[data-screen="stage-select"]');
+    await expect(stageSelectScreen).toBeVisible();
+    await expectFullFrameCatHood(
+      stageSelectScreen,
+      contract.pixelScale,
+      "stage-select",
+      "tall",
+    );
+    await expectRoundedHeavyInnerFrame(stageSelectScreen, "stage-select");
+
+    await page.evaluate(
+      ({ key, value }) => window.localStorage.setItem(key, value),
+      {
+        key: PROGRESS_STORAGE_KEY,
+        value: encodeProgress(GAME_CLEAR_PROGRESS),
+      },
+    );
+    await page.goto("/");
+    const gameClearScreen = page.locator('[data-screen="game-clear"]');
+    await expect(gameClearScreen).toBeVisible();
+    await waitForPixelAssets(page);
+    await expectFullFrameCatHood(
+      gameClearScreen,
+      contract.pixelScale,
+      "game-clear",
+      "tall",
+    );
+    await expectRoundedHeavyInnerFrame(gameClearScreen, "game-clear");
+  });
+
   test("ready and 40ms movement steps use uniform device-pixel blocks", async ({
     page,
   }, testInfo) => {
@@ -1025,6 +1402,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       contract.pixelScale,
       contract.dpr,
       "title PixelHeading",
+      COLORS.surface,
     );
     await expectFloorCenteredPixelImage(heading, titlePanel, "title PixelHeading");
 
@@ -1069,7 +1447,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       contract.dpr,
       "help",
     );
-    await helpDialog.getByRole("button", { name: "とじる" }).click();
+    await helpDialog.getByRole("button", { name: "閉じる" }).click();
     await expect(helpDialog).toBeHidden();
 
     await page.setViewportSize({ width: 700, height: 1024 });
@@ -1083,6 +1461,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       2,
       contract.dpr,
       "700px responsive title PixelHeading",
+      COLORS.surface,
     );
     await expectFloorCenteredPixelImage(
       responsiveHeading,
@@ -1099,6 +1478,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       1,
       contract.dpr,
       "844x390 title PixelHeading",
+      COLORS.surface,
     );
     await expectFloorCenteredPixelImage(
       responsiveHeading,
@@ -1116,6 +1496,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
         viewport,
         contract.dpr,
         `${viewport.width}x${viewport.height} title PixelHeading`,
+        COLORS.surface,
       );
       const oddIllustration = page.locator(
         '[data-screen="title"] [data-figma-node-id="111:756"]',
@@ -1171,7 +1552,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       contract.dpr,
       "393x844 help",
     );
-    await helpDialog.getByRole("button", { name: "とじる" }).click();
+    await helpDialog.getByRole("button", { name: "閉じる" }).click();
     await expect(helpDialog).toBeHidden();
     await page.setViewportSize(contract.viewport);
     await expect(responsiveHeadingRoot).toHaveAttribute(
@@ -1199,38 +1580,41 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
 
     await expectVisiblePixelIcons(
       page,
-      ["undo", "restart", "help", "up", "right", "down", "left"],
+      ["undo", "restart", "help", "close", "up", "right", "down", "left"],
       contract.dpr,
       "play controls",
     );
 
     await directionButton(page, "right").click();
-    await expect(play).toHaveAttribute("data-presentation-phase", "catMove");
+    await expect(play).toHaveAttribute("data-presentation-phase", "actorsMove");
     const cat = page.locator('[data-testid="board-actor"][data-character="cat"]');
+    const mouse = page.locator('[data-testid="board-actor"][data-character="mouse"]');
 
     for (const jump of [0, 1, 2, 3] as const) {
       if (jump > 0) {
         await page.clock.runFor(40);
       }
       await expect(cat).toHaveCSS("left", `${jump * 8 * contract.pixelScale}px`);
+      await expect(mouse).toHaveCSS("left", `${jump * 8 * contract.pixelScale}px`);
       await expectIntegerBoardGeometry(page);
       await expectDevicePixelCrispness(
         board(page),
         contract.pixelScale,
         contract.dpr,
-        `cat movement jump ${jump}`,
+        `simultaneous movement jump ${jump}`,
       );
     }
 
     await page.clock.runFor(40);
-    await expect(play).toHaveAttribute("data-presentation-phase", "mouseMove");
+    await expect(play).toHaveAttribute("data-presentation-phase", "idle");
     await expect(cat).toHaveCSS("left", "0px");
+    await expect(mouse).toHaveCSS("top", "0px");
     await expectIntegerBoardGeometry(page);
     await expectDevicePixelCrispness(
       board(page),
       contract.pixelScale,
       contract.dpr,
-      "160ms movement boundary",
+      "160ms simultaneous movement completion",
     );
 
   });
@@ -1258,7 +1642,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       "blocked Board",
     );
 
-    for (const direction of ["right", "right", "up"] as const) {
+    for (const direction of directionsFromQa(CANONICAL_LEVEL_FIXTURES[0].qaInput)) {
       await directionButton(page, direction).click();
     }
     await expect(page.getByTestId("game-play")).toHaveAttribute(
@@ -1902,7 +2286,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
     );
     await expectVisiblePixelIcons(
       page,
-      ["undo", "restart", "help", "up", "right", "down", "left"],
+      ["undo", "restart", "help", "close", "up", "right", "down", "left"],
       contract.dpr,
       "375x844 play controls",
     );
@@ -1936,6 +2320,13 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       );
       await expect(board(page)).toHaveAttribute("data-cell-size", "64");
       await waitForPixelAssets(page);
+      await page
+        .locator('[data-transition-direction="forward"]')
+        .evaluate(async (element) => {
+          await Promise.all(
+            element.getAnimations().map((animation) => animation.finished),
+          );
+        });
       await expectEvenIntegerBoundingBox(
         oddDesktopPlay,
         "1441x900 Stage 8 GamePlay",
@@ -1953,7 +2344,7 @@ test.describe("QA-07 DPR and exact pixel-state acceptance", () => {
       );
       await expectVisiblePixelIcons(
         page,
-        ["undo", "restart", "help", "up", "right", "down", "left"],
+        ["undo", "restart", "help", "close", "up", "right", "down", "left"],
         contract.dpr,
         "1441x900 play controls",
       );

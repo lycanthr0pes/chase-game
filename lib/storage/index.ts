@@ -1,5 +1,6 @@
 export {
   INITIAL_PROGRESS,
+  LEGACY_PROGRESS_STORAGE_KEY,
   PROGRESS_STORAGE_KEY,
   createInitialProgress,
   decodeProgress,

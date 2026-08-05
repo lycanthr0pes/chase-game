@@ -1,4 +1,7 @@
-import { PIXEL_ASSET_MANIFEST } from "@/lib/visual";
+import {
+  PIXEL_ASSET_MANIFEST,
+  withDeploymentBasePath,
+} from "@/lib/visual";
 
 import styles from "./GameUI.module.css";
 
@@ -21,7 +24,9 @@ export function PixelIcon({ icon, className }: PixelIconProps) {
       className={classes}
       data-figma-node-id={asset.figmaNodeId}
       data-icon={icon}
-      style={{ backgroundImage: `url("${asset.path}")` }}
+      style={{
+        backgroundImage: `url("${withDeploymentBasePath(asset.path)}")`,
+      }}
     />
   );
 }

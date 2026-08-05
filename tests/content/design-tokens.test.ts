@@ -5,6 +5,18 @@ import { describe, expect, it } from "vitest";
 
 const GLOBALS_PATH = path.join(process.cwd(), "app", "globals.css");
 const LAYOUT_PATH = path.join(process.cwd(), "app", "layout.tsx");
+const GAME_APP_STYLES_PATH = path.join(
+  process.cwd(),
+  "app",
+  "game-app.module.css",
+);
+const DIALOG_STYLES_PATH = path.join(
+  process.cwd(),
+  "components",
+  "game",
+  "dialog",
+  "Dialog.module.css",
+);
 
 const FIGMA_PRIMITIVES = {
   "--primitive-parchment-50": "#f8eed8",
@@ -23,10 +35,13 @@ const FIGMA_PRIMITIVES = {
   "--primitive-green-700": "#39734f",
   "--primitive-red-700": "#b83e48",
   "--primitive-cobalt-700": "#1b55c9",
+  "--primitive-sky-100": "#c7eaf4",
+  "--primitive-coral-300": "#e99a8e",
 } as const;
 
 const FIGMA_SEMANTIC_ALIASES = {
   "--color-canvas": "--primitive-parchment-50",
+  "--color-page-background": "--primitive-sky-100",
   "--color-surface": "--primitive-parchment-0",
   "--color-board": "--primitive-sand-400",
   "--color-floor": "--primitive-sand-300",
@@ -48,6 +63,8 @@ const FIGMA_SEMANTIC_ALIASES = {
   "--color-action-highlight": "--primitive-parchment-0",
   "--color-text-on-action": "--primitive-parchment-0",
   "--color-text-disabled": "--primitive-charcoal-800",
+  "--color-shadow-soft": "--primitive-umber-500",
+  "--color-cat-accent": "--primitive-coral-300",
 } as const;
 
 const FIGMA_METRICS = {
@@ -63,6 +80,8 @@ const FIGMA_METRICS = {
   "--size-icon": "16px",
   "--size-control-min": "44px",
   "--radius-none": "0px",
+  "--radius-soft": "8px",
+  "--radius-frame": "16px",
   "--stroke-thin": "1px",
   "--stroke-focus": "2px",
   "--stroke-heavy": "4px",
@@ -246,7 +265,7 @@ describe("Figma CSS custom properties", () => {
       ...semanticTokens,
       ...FIGMA_METRICS,
     });
-    expect(Object.keys(tokens)).toHaveLength(57);
+    expect(Object.keys(tokens)).toHaveLength(64);
   });
 
   it("preserves Figma semantic aliases and their resolved light values", async () => {
@@ -285,5 +304,31 @@ describe("Figma CSS custom properties", () => {
     const layout = await readFile(LAYOUT_PATH, "utf8");
 
     expect(layout).toContain('import "./globals.css";');
+  });
+
+  it("uses the approved rounded heavy inner-frame tokens on decorated screens and results", async () => {
+    const [gameAppStyles, dialogStyles] = await Promise.all([
+      readFile(GAME_APP_STYLES_PATH, "utf8"),
+      readFile(DIALOG_STYLES_PATH, "utf8"),
+    ]);
+    const screenInnerFrame = gameAppStyles.match(
+      /\.catHoodContent\s*{([\s\S]*?)}/,
+    )?.[1];
+    const resultInnerFrame = dialogStyles.match(
+      /\.catHoodDialogContent\s*{([\s\S]*?)}/,
+    )?.[1];
+
+    expect(screenInnerFrame).toContain(
+      "border: var(--stroke-heavy) solid var(--color-border-control);",
+    );
+    expect(screenInnerFrame).toContain("border-radius: var(--radius-frame);");
+    expect(gameAppStyles).toContain(".titlePanel .catHoodContent {");
+    expect(gameAppStyles).toContain(".stageSelectPanel .catHoodContent {");
+    expect(gameAppStyles).toContain(".gameClearPanel .catHoodContent {");
+
+    expect(resultInnerFrame).toContain(
+      "border: var(--stroke-heavy) solid var(--color-border-control);",
+    );
+    expect(resultInnerFrame).toContain("border-radius: var(--radius-frame);");
   });
 });

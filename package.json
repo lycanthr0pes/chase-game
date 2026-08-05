@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:university": "node scripts/build-university.mjs",
+    "preview": "npm run build && node scripts/static-export-server.mjs --port 4173",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -16,6 +18,7 @@
     "test:e2e:qa09": "playwright test --config=playwright.qa09.config.ts",
     "test:e2e:qa10": "playwright test --config=playwright.qa10.config.ts",
     "test:e2e:static": "playwright test --config=playwright.static.config.ts",
+    "test:e2e:university": "playwright test --config=playwright.university.config.ts",
     "test:lighthouse": "node scripts/qa10-lighthouse.mjs",
     "test:performance": "npm run build && vitest run tests/unit/performance.test.ts && npm run test:e2e:qa10 && npm run test:lighthouse",
     "audit": "npm audit --omit=dev"

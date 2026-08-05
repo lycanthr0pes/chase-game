@@ -45,6 +45,7 @@ describe("PixelHeading", () => {
       expect(image).toHaveAttribute("src", asset.path);
       expect(image).toHaveAttribute("width", String(asset.width));
       expect(image).toHaveAttribute("height", String(asset.height));
+      expect(image).toHaveAttribute("loading", "eager");
       expect(image).toHaveAttribute("alt", "");
       expect(image).toHaveAttribute("aria-hidden", "true");
       expect(semanticHeading.querySelector("span")).toHaveTextContent(copy);

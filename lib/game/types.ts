@@ -56,8 +56,8 @@ export interface TurnResult {
   events: readonly TurnEvent[];
 }
 
-export interface ProgressV1 {
-  version: 1;
+export interface ProgressV2 {
+  version: 2;
   highestUnlocked: number;
   completed: LevelId[];
   bestMovesByStage: Partial<Record<LevelId, number>>;
@@ -71,13 +71,18 @@ export type LevelValidationCode =
   | "PLAYER_COUNT"
   | "ENEMY_COUNT"
   | "DISCONNECTED_WALKABLE"
+  | "NO_WALKABLE_LOOP"
+  | "ACTOR_OUTSIDE_LOOP"
+  | "WALKABLE_DEAD_END"
+  | "INSUFFICIENT_DECISION_POINTS"
   | "INVALID_OPTIMAL_MOVES"
   | "UNSOLVABLE"
   | "OPTIMAL_MISMATCH"
   | "LEVEL_COUNT"
   | "DUPLICATE_LEVEL_ID"
   | "MISSING_LEVEL_ID"
-  | "LEVEL_ORDER";
+  | "LEVEL_ORDER"
+  | "NON_INCREASING_DIFFICULTY";
 
 export interface ValidationIssue {
   code: LevelValidationCode;
@@ -97,7 +102,7 @@ export interface SolveResult {
 }
 
 export interface ProgressDecodeResult {
-  progress: ProgressV1;
+  progress: ProgressV2;
   recoveredFromInvalid: boolean;
 }
 
@@ -118,4 +123,3 @@ export class GameInvariantError extends Error {
     Object.setPrototypeOf(this, new.target.prototype);
   }
 }
-

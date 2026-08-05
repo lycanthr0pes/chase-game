@@ -5,7 +5,7 @@ import {
   type GameState,
   type LevelDefinition,
   type LevelId,
-  type ProgressV1,
+  type ProgressV2,
 } from "./types";
 
 function progressError(message: string): never {
@@ -14,9 +14,9 @@ function progressError(message: string): never {
 
 export function assertProgress(
   levels: readonly LevelDefinition[],
-  progress: ProgressV1,
+  progress: ProgressV2,
 ): void {
-  if (progress.version !== 1 || levels.length === 0) {
+  if (progress.version !== 2 || levels.length === 0) {
     progressError("Progress version or level registry is invalid.");
   }
 
@@ -71,9 +71,9 @@ export function assertProgress(
 
 export function completeStage(
   levels: readonly LevelDefinition[],
-  progress: ProgressV1,
+  progress: ProgressV2,
   clearedState: GameState,
-): ProgressV1 {
+): ProgressV2 {
   assertGameState(levels, clearedState);
   assertProgress(levels, progress);
 
@@ -106,8 +106,8 @@ export function completeStage(
         ? clearedState.turnCount
         : Math.min(previousBest, clearedState.turnCount),
   };
-  const nextProgress: ProgressV1 = {
-    version: 1,
+  const nextProgress: ProgressV2 = {
+    version: 2,
     highestUnlocked: Math.min(completed.length + 1, levels.length),
     completed,
     bestMovesByStage,
@@ -116,7 +116,7 @@ export function completeStage(
   return nextProgress;
 }
 
-export function enterGameCleared(state: GameState, progress: ProgressV1): GameState {
+export function enterGameCleared(state: GameState, progress: ProgressV2): GameState {
   assertGameState(LEVELS, state);
   assertProgress(LEVELS, progress);
 

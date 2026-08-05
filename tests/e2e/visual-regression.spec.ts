@@ -11,8 +11,9 @@ import {
 } from "@playwright/test";
 import sharp from "sharp";
 
-import { LEVELS, type ProgressV1 } from "../../lib/game";
+import { LEVELS, type ProgressV2 } from "../../lib/game";
 import { encodeProgress, PROGRESS_STORAGE_KEY } from "../../lib/storage";
+import { CANONICAL_LEVEL_FIXTURES } from "../fixtures/canonical-levels";
 
 type DirectionCode = "U" | "R" | "D" | "L";
 type VisualState =
@@ -28,12 +29,12 @@ type VisualViewport = "desktop" | "mobile";
 
 const CLOCK_START = new Date("2026-08-01T09:59:59+09:00");
 const CLOCK_PAUSE = new Date("2026-08-01T10:00:00+09:00");
-const STAGE_THREE_READY_INPUT = "DDLL";
-const STAGE_THREE_SOLUTION = "DDLLDDR";
+const STAGE_THREE_READY_INPUT = CANONICAL_LEVEL_FIXTURES[2].qaInput.slice(0, 4);
+const STAGE_THREE_SOLUTION = CANONICAL_LEVEL_FIXTURES[2].qaInput;
 // Figma and Chromium rasterize live DotGothic16 text differently. Pixel assets
 // are hash/pixel verified separately, so this threshold only absorbs text AA.
 const COLOR_THRESHOLD = 0.22;
-const MOBILE_HELP_LIVE_TEXT_THRESHOLD = 0.263;
+const MOBILE_DENSE_LIVE_TEXT_THRESHOLD = 0.35;
 const MAX_DIFF_PIXEL_RATIO = 0.01;
 
 const VISUAL_STATES = [
@@ -84,19 +85,19 @@ const DIRECTION_BUTTON_NAMES = {
   L: "左へ移動",
 } as const satisfies Record<DirectionCode, string>;
 
-const STAGE_SELECT_PROGRESS: ProgressV1 = {
-  version: 1,
+const STAGE_SELECT_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: 3,
   completed: ["stage-01", "stage-02"],
   bestMovesByStage: {
-    "stage-01": 3,
-    "stage-02": 7,
+    "stage-01": 8,
+    "stage-02": 11,
   },
 };
 
-const GAME_CLEAR_BESTS = [3, 7, 9, 12, 15, 18, 22, 26, 31, 35] as const;
-const GAME_CLEAR_PROGRESS: ProgressV1 = {
-  version: 1,
+const GAME_CLEAR_BESTS = LEVELS.map(({ optimalMoves }) => optimalMoves);
+const GAME_CLEAR_PROGRESS: ProgressV2 = {
+  version: 2,
   highestUnlocked: LEVELS.length,
   completed: LEVELS.map((level) => level.id),
   bestMovesByStage: Object.fromEntries(
@@ -138,10 +139,13 @@ function screenshotColorThreshold(
   state: VisualState,
   viewport: VisualViewport,
 ): number {
-  // The mobile Help frame has the largest live-text area. Its measured layout
-  // is exact, while Figma and Chromium rasterize those glyph edges differently.
-  return state === "help" && viewport === "mobile"
-    ? MOBILE_HELP_LIVE_TEXT_THRESHOLD
+  // Mobile Help, Stage Select, and Game Clear carry the densest live-text
+  // areas. Their
+  // measured layouts and pixel assets are verified separately; this only
+  // absorbs the Figma/Chromium glyph-edge rasterization difference.
+  return (state === "help" || state === "stage-select" || state === "game-clear")
+    && viewport === "mobile"
+    ? MOBILE_DENSE_LIVE_TEXT_THRESHOLD
     : COLOR_THRESHOLD;
 }
 
@@ -176,70 +180,58 @@ async function assertMobileHelpContract(page: Page): Promise<void> {
 
   await expectBox(
     dialog,
-    { x: 24, y: 166, width: 342, height: 512 },
+    { x: 24, y: 196, width: 342, height: 452 },
     "mobile Help dialog",
   );
   await expectBox(
     dialog.getByRole("button", { name: "閉じる" }),
-    { x: 306, y: 184, width: 44, height: 44 },
+    { x: 306, y: 214, width: 44, height: 44 },
     "mobile Help close button",
   );
   await expectBox(
     bodyCopy.first(),
-    { x: 40, y: 242, width: 310, height: 72 },
+    { x: 40, y: 272, width: 310, height: 72 },
     "mobile Help first paragraph",
   );
   await expectBox(
     bodyCopy.last(),
-    { x: 40, y: 562, width: 310, height: 40 },
+    { x: 40, y: 592, width: 310, height: 40 },
     "mobile Help final paragraph",
   );
-  await expectBox(
+  await expect(dialog.getByRole("button")).toHaveCount(1);
+  await expect(
     dialog.getByRole("button", { name: "とじる" }),
-    { x: 40, y: 614, width: 310, height: 48 },
-    "mobile Help action",
-  );
+  ).toHaveCount(0);
   await expect(dialog).toHaveCSS("background-color", "rgb(255, 250, 240)");
   await expect(dialog).toHaveCSS("border-top-width", "4px");
   await expect(dialog).toHaveCSS("border-top-color", "rgb(56, 49, 58)");
   await expect(dialog).toHaveCSS("color", "rgb(37, 35, 42)");
-  await expect(dialog.getByRole("button", { name: "とじる" })).toHaveCSS(
-    "background-color",
-    "rgb(255, 250, 240)",
-  );
 }
 
 async function assertDesktopHelpContract(page: Page): Promise<void> {
   const dialog = page.getByRole("dialog", { name: "あそびかた" });
   const finalCopy = dialog.locator(":scope > p").last();
-  const action = dialog.getByRole("button", { name: "とじる" });
 
   await expectBox(
     dialog,
-    { x: 460, y: 224, width: 520, height: 452 },
+    { x: 460, y: 246, width: 520, height: 408 },
     "desktop Help dialog",
   );
   await expectBox(
-    finalCopy,
-    { x: 484, y: 568, width: 472, height: 36 },
-    "desktop Help final paragraph",
+    dialog.getByRole("button", { name: "閉じる" }),
+    { x: 912, y: 272, width: 44, height: 44 },
+    "desktop Help close button",
   );
   await expectBox(
-    action,
-    { x: 484, y: 604, width: 472, height: 48 },
-    "desktop Help action",
+    finalCopy,
+    { x: 484, y: 590, width: 472, height: 40 },
+    "desktop Help final paragraph",
   );
-  await expect(finalCopy).toHaveCSS("line-height", "18px");
-
-  const finalCopyBox = await finalCopy.boundingBox();
-  const actionBox = await action.boundingBox();
-  if (finalCopyBox === null || actionBox === null) {
-    throw new Error("Desktop Help overlap targets must be visible.");
-  }
-  expect(
-    finalCopyBox.y + finalCopyBox.height,
-    "desktop Help live copy must not overlap its action",
-  ).toBeLessThanOrEqual(actionBox.y);
+  await expect(finalCopy).toHaveCSS("line-height", "20px");
+  await expect(dialog.getByRole("button")).toHaveCount(1);
+  await expect(
+    dialog.getByRole("button", { name: "とじる" }),
+  ).toHaveCount(0);
 }
 
 async function requireFigmaBaseline(
@@ -274,7 +266,7 @@ async function requireFigmaBaseline(
   }
 }
 
-async function seedProgress(page: Page, progress: ProgressV1): Promise<void> {
+async function seedProgress(page: Page, progress: ProgressV2): Promise<void> {
   await page.addInitScript(
     ({ key, value }) => window.localStorage.setItem(key, value),
     {
@@ -287,7 +279,7 @@ async function seedProgress(page: Page, progress: ProgressV1): Promise<void> {
 async function openApp(
   page: Page,
   expectedScreen: "title" | "stage-select" | "game-clear",
-  progress?: ProgressV1,
+  progress?: ProgressV2,
 ): Promise<void> {
   if (progress !== undefined) {
     await seedProgress(page, progress);
@@ -330,7 +322,7 @@ async function completeTurn(
   direction: DirectionCode,
 ): Promise<void> {
   await clickMove(page, direction);
-  await page.clock.runFor(320);
+  await page.clock.runFor(160);
   await expect(playRoot(page)).toHaveAttribute(
     "data-presentation-phase",
     "idle",
@@ -360,7 +352,7 @@ async function prepareReadyStageThree(page: Page): Promise<void> {
   await playInput(page, STAGE_THREE_READY_INPUT);
   await expect(moveMetric(page)).toHaveText(/^手数\s*4$/);
   await expect(page.getByRole("img", { name: /7行7列の盤面/ })).toHaveAccessibleName(
-    /猫は4行4列。ネズミは6行5列。手数4。猫の番です。/,
+    /猫は3行2列。ネズミは2行6列。手数4。猫の番です。/,
   );
 }
 
@@ -385,10 +377,10 @@ async function preparePlayReady(page: Page): Promise<void> {
 async function prepareMouseMoving(page: Page): Promise<void> {
   await prepareReadyStageThree(page);
   await clickMove(page, "D");
-  await page.clock.runFor(160);
+  await page.clock.runFor(80);
   await expect(playRoot(page)).toHaveAttribute(
     "data-presentation-phase",
-    "mouseMove",
+    "actorsMove",
   );
   await expect(playRoot(page)).toHaveAttribute("data-input-locked", "true");
   await expect(moveMetric(page)).toHaveText(/^手数\s*5$/);
@@ -442,9 +434,33 @@ const PREPARE_STATE = {
   "game-clear": prepareGameClear,
 } as const satisfies Record<VisualState, (page: Page) => Promise<void>>;
 
+async function settleScreenTransition(page: Page): Promise<void> {
+  const outgoing = page.locator('[data-transition-layer="outgoing"]');
+  if ((await outgoing.count()) === 0) {
+    return;
+  }
+
+  await page.evaluate(async () => {
+    const layers = document.querySelectorAll<HTMLElement>(
+      '[data-transition-layer="incoming"], [data-transition-layer="outgoing"]',
+    );
+    const animations = Array.from(layers).flatMap((layer) =>
+      layer.getAnimations(),
+    );
+    for (const animation of animations) {
+      animation.play();
+    }
+    await Promise.all(
+      animations.map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
+  await expect(outgoing).toHaveCount(0);
+}
+
 async function stabilizeForScreenshot(page: Page): Promise<void> {
   await page.waitForLoadState("networkidle");
   await page.mouse.move(0, 0);
+  await settleScreenTransition(page);
   await page.addStyleTag({ content: VISUAL_STYLES });
   await page.evaluate(async () => {
     await document.fonts.ready;

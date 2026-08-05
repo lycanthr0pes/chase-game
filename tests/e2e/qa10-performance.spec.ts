@@ -357,7 +357,7 @@ test("valid keyboard input begins visual feedback within 100ms without moving th
     const sample = await measureKeyboardFeedback(page);
     samples.push(sample);
 
-    expect(sample.phase).toBe("catMove");
+    expect(sample.phase).toBe("actorsMove");
     expect(sample.atMutation).toEqual(baselineGeometry);
     expect(sample.atNextRaf).toEqual(baselineGeometry);
 

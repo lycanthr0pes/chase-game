@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { preload } from "react-dom";
 
-import { PIXEL_ASSET_MANIFEST } from "@/lib/visual";
+import {
+  PIXEL_ASSET_MANIFEST,
+  withDeploymentBasePath,
+} from "@/lib/visual";
 
 import "./globals.css";
 import "./typography.css";
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: PIXEL_ASSET_MANIFEST.favicon.path,
+        url: withDeploymentBasePath(PIXEL_ASSET_MANIFEST.favicon.path),
         type: "image/png",
         sizes: "32x32",
       },
@@ -40,9 +44,35 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.backgrounds.chase.path), {
+    as: "image",
+    type: "image/png",
+  });
+  preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.decorations.catHood.standard.path), {
+    as: "image",
+    type: "image/png",
+  });
+  preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.headings["stage-clear"].path), {
+    as: "image",
+    type: "image/png",
+  });
+  preload(withDeploymentBasePath(PIXEL_ASSET_MANIFEST.headings["game-clear"].path), {
+    as: "image",
+    type: "image/png",
+  });
+
   return (
     <html lang="ja">
-      <body className={dotGothic16.className}>{children}</body>
+      <body
+        className={dotGothic16.className}
+        style={
+          {
+            "--asset-chase-background": `url("${withDeploymentBasePath(PIXEL_ASSET_MANIFEST.backgrounds.chase.path)}")`,
+          } as CSSProperties
+        }
+      >
+        {children}
+      </body>
     </html>
   );
 }

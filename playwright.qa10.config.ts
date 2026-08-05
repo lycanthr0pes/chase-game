@@ -34,7 +34,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "node tests/e2e/support/static-export-server.mjs",
+    command: "node scripts/static-export-server.mjs",
     env: { CHASE_STATIC_PORT: "3300" },
     reuseExistingServer: false,
     timeout: 30_000,
