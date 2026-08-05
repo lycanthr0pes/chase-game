@@ -35,21 +35,47 @@ function requireSafeSegment(value, optionName) {
 if (process.argv.includes("--help")) {
   process.stdout.write(
     [
-      "Usage: npm run build:university -- --user USER [--site chase-game]",
+      "Usage:",
+      "  npm run build:university -- --user USER [--site chase-game]",
+      "  npm run build:university -- --team TEAM [--site chase-game]",
       "",
-      "Builds the static export for /~USER/pcr8/SITE.",
+      "--user builds a personal export for /~USER/pcr8/SITE.",
+      "--team builds a shared export for /~apc/r8/TEAM/SITE.",
       "",
     ].join("\n"),
   );
   process.exit(0);
 }
 
-const user = requireSafeSegment(readLastOption("--user"), "--user");
+const userOption = readLastOption("--user");
+const teamOption = readLastOption("--team");
+if ((userOption === undefined) === (teamOption === undefined)) {
+  throw new Error("Specify exactly one of --user or --team.");
+}
+
 const site = requireSafeSegment(
   readLastOption("--site") ?? "chase-game",
   "--site",
 );
-const basePath = `/~${user}/pcr8/${site}`;
+let basePath;
+let publishTarget;
+let publicUrl;
+
+if (teamOption !== undefined) {
+  if (!/^[A-Za-z]$/.test(teamOption)) {
+    throw new Error("--team must be exactly one letter.");
+  }
+  const team = teamOption.toUpperCase();
+  basePath = `/~apc/r8/${team}/${site}`;
+  publishTarget = `~/public_html/pcr8/${team}/${site}/`;
+  publicUrl = `http://165.242.90.60/~apc/r8/${team}/${site}/`;
+} else {
+  const user = requireSafeSegment(userOption, "--user");
+  basePath = `/~${user}/pcr8/${site}`;
+  publishTarget = `~/public_html/pcr8/${site}/`;
+  publicUrl = `http://165.242.90.60/~${user}/pcr8/${site}/`;
+}
+
 const npmExecutable = process.env.npm_execpath;
 const command = npmExecutable === undefined ? "npm" : process.execPath;
 const args =
@@ -78,8 +104,8 @@ process.stdout.write(
   [
     "",
     `Static export: ${process.cwd()}/out`,
-    `Publish target: ~/public_html/pcr8/${site}/`,
-    `Public URL: http://165.242.90.60/~${user}/pcr8/${site}/`,
+    `Publish target: ${publishTarget}`,
+    `Public URL: ${publicUrl}`,
     "",
   ].join("\n"),
 );
